@@ -948,7 +948,7 @@ func _initialize() -> void:
 	# Legnaia (decisione di Fede del 25/11/2026; legna rifatta il 26/11/2026 sera): senza legnaia non si
 	# raccoglie legna; la legna da ardere si raccoglie senza abbattere; i tronchi vengono dagli alberi
 	# abbattuti uno alla volta, dal più vicino, e il fronte del taglio avanza piano.
-	controlla(is_equal_approx(SimVillaggio.valore_albero(0, 1.15), 16.0) and SimVillaggio.valore_albero(7, 1.15) < 2.0 and SimVillaggio.valore_albero(9, 1.15) == 0.0, "ogni albero ha il suo valore: quercia media 16 m³, arbusto poco, canne niente")
+	controlla(is_equal_approx(SimVillaggio.valore_albero(0, 1.15), 24.0) and SimVillaggio.valore_albero(7, 1.15) < 3.0 and SimVillaggio.valore_albero(9, 1.15) == 0.0, "ogni albero ha il suo valore: quercia media 24 m³, arbusto poco, canne niente")
 	var tl := SimVillaggio.new(d, 3)
 	tl.fonda(Vector2i(d.siti[2]["px"]))
 	tl.decisioni.clear()
@@ -993,7 +993,7 @@ func _initialize() -> void:
 	var vm := tl.valore_medio_legnaia(l0)
 	controlla(vm > 0.5 and cap0 > 0.0 and cap0 <= SimVillaggio.ALBERI_TAGLIO * vm * 1.1 + 0.01, "una legnaia abbatte fino a %d alberi l'anno da %.1f m³ in media (%.0f m³)" % [roundi(SimVillaggio.ALBERI_TAGLIO), vm, cap0])
 	controlla(tl.fatica_legna > 0.0 and tl.fatica_legna <= SimVillaggio.BOSCAIOLI_LEGNAIA * fam + 0.01, "i boscaioli sono tolti ai campi solo quando tagliano (%.1f su %d)" % [tl.fatica_legna, roundi(SimVillaggio.BOSCAIOLI_LEGNAIA)])
-	controlla(SimVillaggio.valore_albero(0, 1.15) == 16.0 and SimVillaggio.valore_albero(0, 2.3) == 64.0, "una quercia media vale 16 m³, una grande il quadruplo")
+	controlla(SimVillaggio.valore_albero(0, 1.15) == 24.0 and SimVillaggio.valore_albero(0, 2.3) == 96.0, "una quercia media vale 24 m³, una grande il quadruplo")
 	controlla(primo_taglio >= 0.0 and primo_taglio < 60.0, "si comincia dagli alberi attorno alla legnaia (primo taglio a %d m)" % roundi(primo_taglio))
 	controlla(not tl.celle_tagliate.is_empty() and tl.capacita_legnaia(l0) / fam < cap0 and float(l0["raggio"]) < 400.0, "il fronte avanza piano e i tronchi calano (%.1f → %.1f l'anno a famiglie uguali, fronte a %d m)" % [cap0, tl.capacita_legnaia(l0) / fam, roundi(float(l0["raggio"]))])
 	var vicine_in_piedi := 0
@@ -1002,11 +1002,14 @@ func _initialize() -> void:
 			vicine_in_piedi += 1
 	controlla(vicine_in_piedi == 0, "dietro il fronte non restano alberi da tagliare (gli abbattuti non ricrescono)")
 	var una: Vector2i = (l0["fatte"] as Dictionary).keys()[0]
-	# Senza risemina il bosco tagliato resta radura, per sempre (Fede, 27/11/2026 sera).
-	controlla(tl.celle_spoglie.has(una) and tl.celle_zona_attiva.has(una), "senza risemina la cella tagliata resta spoglia (%s)" % tl.stato_legnaia(l0))
+	# Senza risemina il bosco torna da solo, lento (28/11/2026 sera, Fede: niente radure per sempre,
+	# ma neanche alberi immortali).
+	controlla(tl.celle_spoglie.has(una), "senza risemina la cella tagliata resta spoglia per ora (%s)" % tl.stato_legnaia(l0))
 	var anno_prova := tl.anno
-	tl.anno += 200
-	controlla(not tl.cella_in_piedi(una), "senza risemina il bosco non ricresce nemmeno in 200 anni")
+	tl.anno = int(tl.celle_tagliate[una]) + SimVillaggio.ANNI_BOSCO_SPONTANEO - 1
+	controlla(not tl.cella_in_piedi(una), "senza risemina il bosco non è ancora tornato dopo %d anni" % (SimVillaggio.ANNI_BOSCO_SPONTANEO - 1))
+	tl.anno = int(tl.celle_tagliate[una]) + SimVillaggio.ANNI_BOSCO_SPONTANEO
+	controlla(tl.cella_in_piedi(una) and not tl.celle_spoglie.has(una), "senza risemina il bosco torna da solo in %d anni" % SimVillaggio.ANNI_BOSCO_SPONTANEO)
 	tl.anno = anno_prova
 	# A riposo i boscaioli tornano ai campi.
 	tl.metti_a_riposo(0, true)
@@ -1040,13 +1043,25 @@ func _initialize() -> void:
 	controlla(tl.tronchi_legna <= tl.consumo_legna + 5.0 and tl.fatica_legna < 1.0, "con la catasta piena i boscaioli tagliano solo quel che si consuma (%.1f) e tornano ai campi" % tl.tronchi_legna)
 	controlla(absf(tl.massimo_legna() - (SimVillaggio.RISERVA_LEGNAME + 2.0 * SimVillaggio.COSTO_CASA + tl.consumo_legna + SimVillaggio.MAGAZZINO_LEGNAIA)) < 0.01, "la catasta tiene il legname da parte, due case, un anno di consumo e quanto accatasta ogni legnaia (%d)" % roundi(tl.massimo_legna()))
 	# Legnaia che si allarga (28/11/2026, opzione 2 di Fede): con la catasta quasi vuota quattro famiglie.
-	var cap_due := tl.capacita_legnaia(tl.legnaie[0])
 	tl.boscaioli_rinforzo = false
+	var cap_due := tl.capacita_legnaia(tl.legnaie[0])
 	tl.legna = 0.0
 	tl.decisioni.clear()
 	tl.passo()
 	controlla(tl.boscaioli_rinforzo and tl.famiglie_legnaia() == SimVillaggio.FAMIGLIE_LEGNAIA_RINFORZO, "con la catasta quasi vuota vanno quattro famiglie di boscaioli")
-	controlla(cap_due <= 0.0 or tl.capacita_legnaia(tl.legnaie[0]) > cap_due * 1.5, "quattro famiglie tagliano circa il doppio (%d → %d)" % [roundi(cap_due), roundi(tl.capacita_legnaia(tl.legnaie[0]))])
+	var rinforzo_ora := tl.boscaioli_rinforzo
+	tl.boscaioli_rinforzo = false
+	var due_ora := tl.capacita_legnaia(tl.legnaie[0])
+	tl.boscaioli_rinforzo = true
+	controlla(due_ora <= 0.0 or is_equal_approx(tl.capacita_legnaia(tl.legnaie[0]), due_ora * 2.0), "quattro famiglie tagliano il doppio (%d → %d)" % [roundi(due_ora), roundi(tl.capacita_legnaia(tl.legnaie[0]))])
+	tl.boscaioli_rinforzo = rinforzo_ora
+	# Epoca 2 (28/11/2026 sera, Fede): con l'aratro più legna dalle legnaie e più cibo dagli animali.
+	var epoca_ora := tl.epoca
+	var cap_e1 := tl.capacita_legnaia(tl.legnaie[0])
+	var capo_e1 := tl.cibo_per_capo()
+	tl.epoca = 2
+	controlla((cap_e1 <= 0.0 or is_equal_approx(tl.capacita_legnaia(tl.legnaie[0]), cap_e1 * SimVillaggio.BONUS_LEGNA_EPOCA2)) and is_equal_approx(tl.cibo_per_capo(), capo_e1 * SimVillaggio.BONUS_ANIMALI_EPOCA2), "in epoca 2 migliorano anche legna e animali (+%d%%, +%d%%)" % [roundi((SimVillaggio.BONUS_LEGNA_EPOCA2 - 1.0) * 100.0), roundi((SimVillaggio.BONUS_ANIMALI_EPOCA2 - 1.0) * 100.0)])
+	tl.epoca = epoca_ora
 	controlla(tl.fatica_legna <= 4.0 * SimVillaggio.ABITANTI_PER_CASA + 0.01, "le famiglie in più lasciano i campi (%.1f persone)" % tl.fatica_legna)
 	tl.legna = tl.massimo_legna()
 	tl.decisioni.clear()

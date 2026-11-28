@@ -790,7 +790,7 @@ func aggiorna_hud() -> void:
 				" (in calo)" if sim.andamento_selvaggina < -0.03 else (" (in crescita)" if sim.andamento_selvaggina > 0.03 else "")]},
 			{"id": "pesca", "nome": "Pesca", "preso": sim.ultima_pesca, "offerta": sim.offerta_pesca, "accesa": sim.fonti["pesca"],
 			 "suggerimento": "Cibo dalla pesca quest'anno / quanto offrono fiume, torrenti e paludi vicini (senza capanno da pesca un terzo)."},
-		] + ([{"id": "animali", "nome": "Animali", "preso": sim.cibo_animali, "offerta": sim.portata_capi * SimVillaggio.CIBO_ANNO_CAPO, "accesa": true,
+		] + ([{"id": "animali", "nome": "Animali", "preso": sim.cibo_animali, "offerta": sim.portata_capi * sim.cibo_per_capo(), "accesa": true,
 			 "suggerimento": "Cibo dagli animali quest'anno (latte, formaggio, qualche bestia) / quanto ne darebbe la mandria piena che il pascolo può nutrire. Il letame concima i campi: ora +%d%%." % roundi(sim.concime * 100.0)}] if sim.sbloccato("pascolo") else []))
 	else:
 		hud.imposta_fonti([])
@@ -1561,7 +1561,8 @@ func _celle_del_pixel(i: int) -> Array[Vector2i]:
 ## Celle tagliate dalla simulazione che aspettano di sparire dalla mappa: si tolgono una alla volta
 ## durante l'anno (Fede, 26/11/2026: il taglio dev'essere progressivo e lento, non tutto insieme).
 var _coda_tagli: Array[Vector2i] = []
-var _celle_zona_bloccate := {}
+var _celle_zona_bloccate := {}  # vuoto dal 28/11/2026 sera: le zone di taglio non si bloccano più
+var _senza_ceppaie := {}  # celle in coda tagliate senza risemina: ricrescono dai semi
 
 
 func _cella_uso(c: Vector2i) -> Vector2i:
@@ -1574,22 +1575,17 @@ func _abbatti_tagli() -> void:
 	# Quel che resta dell'anno prima si taglia subito: la coda non si allunga mai oltre un anno.
 	_svuota_coda_tagli(_coda_tagli.size())
 	for c in sim.tagli_anno:
-		_coda_tagli.append(_cella_uso(c))
+		var cu := _cella_uso(c)
+		_coda_tagli.append(cu)
+		# Senza risemina niente ceppaie: il bosco torna dai semi dei margini, lento (28/11/2026 sera,
+		# Fede: niente radure per sempre, ma neanche alberi immortali). Prima queste celle si bloccavano.
+		if sim.celle_spoglie.has(c):
+			_senza_ceppaie[cu] = true
 	sim.tagli_anno = []
-	# Zone di taglio: si bloccano le celle entrate, si sbloccano quelle uscite (luogo di passaggio).
+	# Il pascolo tiene aperte le radure (decisione di Fede del 25/11/2026); le zone di taglio no.
 	var entrate: Array[Vector2i] = []
 	var uscite: Array[Vector2i] = []
 	var celle_ora := {}
-	for c in sim.celle_zona_attiva:
-		celle_ora[_cella_uso(c)] = true
-	for c in celle_ora:
-		if not _celle_zona_bloccate.has(c):
-			entrate.append(c)
-	for c in _celle_zona_bloccate.keys():
-		if not celle_ora.has(c):
-			uscite.append(c)
-	_celle_zona_bloccate = celle_ora
-	# Anche il pascolo tiene aperte le radure (decisione di Fede del 25/11/2026).
 	var bloccate := sim.pascolo.duplicate()
 	for i in bloccate:
 		if not _zona_bloccata.has(i):
@@ -1612,8 +1608,9 @@ func _abbatti_tagli() -> void:
 func sblocca_tagli_riseminati() -> void:
 	var uso: UsoSuolo = scena.uso
 	var restano := {}
-	for c in sim.celle_zona_attiva:
-		restano[_cella_uso(c)] = true
+	# Dal 28/11/2026 sera anche il bosco tagliato senza risemina torna, dai semi (senza ceppaie).
+	for c in sim.celle_spoglie:
+		uso.ceppaie.erase(_cella_uso(c))
 	for i in sim.pascolo:
 		for c in _celle_del_pixel(i):
 			restano[c] = true
@@ -1624,8 +1621,6 @@ func sblocca_tagli_riseminati() -> void:
 	if not via.is_empty():
 		uso.blocca_ricrescita(via, false)
 	_celle_zona_bloccate = {}
-	for c in sim.celle_zona_attiva:
-		_celle_zona_bloccate[_cella_uso(c)] = true
 
 
 ## Toglie dalla mappa le prime `quante` celle della coda (gli alberi più vicini alla legnaia per primi).
@@ -1638,8 +1633,11 @@ func _svuota_coda_tagli(quante: int) -> void:
 		ora.append(_coda_tagli[k])
 	_coda_tagli = _coda_tagli.slice(ora.size())
 	uso.abbatti_ceduo(ora)
-	# Niente blocco qui (corretto il 28/11/2026): con la risemina il bosco tagliato deve ricrescere.
-	# Le celle senza risemina (sim.celle_zona_attiva) e il pascolo si bloccano in _abbatti_tagli.
+	# Niente blocco qui (corretto il 28/11/2026): il bosco tagliato ricresce; senza risemina dai semi.
+	for c in ora:
+		if _senza_ceppaie.has(c):
+			uso.ceppaie.erase(c)
+			_senza_ceppaie.erase(c)
 
 
 # ---------- salvataggio (todo voce 9, 26/11/2026) ----------
@@ -1908,7 +1906,7 @@ func dati_legnaia(k: int) -> Dictionary:
 		["Stato", sim.stato_legnaia(l), "Al lavoro due famiglie di boscaioli tagliano gli alberi, dal più vicino, finché la catasta non è piena; poi tornano ai campi. Con la catasta quasi vuota le famiglie diventano quattro e tagliano il doppio. A riposo restano ai campi."],
 		["Alberi", ("i più vicini a %d m" % roundi(vicino)) if vicino >= 0.0 else "nessuno entro %d m" % roundi(SimVillaggio.RAGGIO_LEGNAIA), "Più gli alberi sono lontani, più i boscaioli camminano e meno portano: la metà a %d m." % roundi(SimVillaggio.DISTANZA_META_LEGNAIA)],
 		["Tronchi", "fino a %d m³ l'anno" % roundi(sim.capacita_legnaia(l)), "Quanti tronchi può portare in un anno, con gli alberi a questa distanza."],
-		["Risemina", "sì: il bosco ricresce in %d anni" % SimVillaggio.ANNI_RICRESCITA if risemina else "no: dietro resta la radura", "Con la risemina i boscaioli ripiantano dietro di sé: portano un quinto di tronchi in meno, ma il bosco ricresce e si taglia di nuovo. Senza, il bosco tagliato resta radura: utile per far posto ai campi."],
+		["Risemina", "sì: il bosco ricresce in %d anni" % SimVillaggio.ANNI_RICRESCITA if risemina else "no: il bosco torna da solo in %d anni circa, dai margini" % SimVillaggio.ANNI_BOSCO_SPONTANEO, "Con la risemina i boscaioli ripiantano dietro di sé: portano un quinto di tronchi in meno, ma il bosco ricresce dovunque in %d anni. Senza, il bosco torna da solo dai semi dei margini, più lento (circa %d anni): una radura grande resta aperta a lungo." % [SimVillaggio.ANNI_RICRESCITA, SimVillaggio.ANNI_BOSCO_SPONTANEO]],
 	]
 	return {"scheda": "LEGNAIA", "titolo": "Legnaia %d" % (k + 1), "valore": "a riposo" if riposo else ("in costruzione" if int(l["cantiere"]) > 0 else "al lavoro"),
 		"righe": righe, "scelte": [{"id": "lavoro", "testo": "Al lavoro", "attiva": not riposo}, {"id": "riposo", "testo": "A riposo", "attiva": riposo},

@@ -276,7 +276,8 @@ var tappa := 0
 ##   si fermano e tornano ai campi: il bosco non si taglia per niente.
 ## - Risemina (Fede: "per fare ricrescere gli alberi aggiungiamo risemina"), opzione della legnaia: i
 ##   boscaioli ripiantano dietro di sé; tagliano un po' meno (RESA_RISEMINA) e il bosco ricresce in
-##   ANNI_RICRESCITA anni, poi si ritaglia. Senza risemina il bosco tagliato resta radura.
+##   ANNI_RICRESCITA anni, poi si ritaglia. Senza risemina il bosco torna da solo, più lento
+##   (ANNI_BOSCO_SPONTANEO, dal 28/11/2026 sera; prima restava radura).
 ## - Senza legnaia la legna non arriva (Fede: niente più famiglie che vanno a far legna da sole), salvo
 ##   quella dei boschi dissodati per i campi.
 var legna := 0.0
@@ -297,11 +298,13 @@ const COSTO_EDIFICIO_RISORSE := 5.0  # capanno da pesca, posta di caccia (la leg
 ## Quadruplicati il 28/11/2026 (Fede: "dare molto più valore al singolo albero e rallentare
 ## drasticamente la progressione dell'area di taglio"; numeri di Claude): un albero maturo vale
 ## mezza casa, e la stessa legna viene da un quarto delle celle.
-const VALORE_SPECIE := [16.0, 8.0, 12.0, 1.2, 0.0]
+## Ancora +50% il 28/11/2026 sera (Fede: "ogni albero ha un valore alto"; per bilanciare legna e
+## cibo, che con i campi più ricchi e il pascolo era cresciuto più della legna).
+const VALORE_SPECIE := [24.0, 12.0, 18.0, 1.8, 0.0]
 const LATO_CELLA_TAGLIO := 10.0  # come la griglia dell'uso del suolo
 ## Legno di palude per cella da 10 m (salici, ontani, fascine): m³ e quanto conta in "alberi" per il
 ## limite della legnaia (leggero da portare).
-const VALORE_CELLA_PALUDE := 1.0
+const VALORE_CELLA_PALUDE := 1.5
 const ALBERI_CELLA_PALUDE := 0.1
 ## Legnaie (27/11/2026 sera, numeri di Claude): i boscaioli abbattono fino a ALBERI_TAGLIO alberi
 ## l'anno con il bosco a ridosso, la metà a DISTANZA_META_LEGNAIA metri, sempre meno più lontano;
@@ -340,6 +343,20 @@ const RAGGIO_LEGNAIA := 600.0  # metri: oltre, i boscaioli non vanno
 ## risemina resta radura (`celle_spoglie`). 60 dal 28/11/2026 (Fede: "la ricrescita è troppo
 ## rapida"; prima 25): come il bosco che torna da solo (UsoSuolo.ANNI_MATURO).
 const ANNI_RICRESCITA := 60
+## Senza risemina il bosco torna da solo, dai semi dei margini (28/11/2026 sera, Fede: "gli alberi non
+## devono creare la radura, ma neanche essere immortali"; prima la radura restava per sempre). Nella
+## partita vera conta quando gli alberi della mappa sono tornati (`albero_presente`): una radura
+## grande si richiude dai bordi. 120 anni: proposta di Claude.
+const ANNI_BOSCO_SPONTANEO := 120
+
+
+## Anni perché una cella tagliata torni bosco da tagliare: con la risemina o da sola.
+func anni_ricrescita_cella(c: Vector2i) -> int:
+	return ANNI_BOSCO_SPONTANEO if celle_spoglie.has(c) else ANNI_RICRESCITA
+
+
+func _anni_ricrescita_px(i: int) -> int:
+	return ANNI_BOSCO_SPONTANEO if pixel_spogli.has(i) else ANNI_RICRESCITA
 const ANNI_SENZA_TAGLIO := 10  # non più usato dalla legnaia (27/11/2026 sera)
 const ANNI_CANTIERE_LEGNAIA := 2
 const DISTANZA_MASSIMA_LEGNAIA := 1000.0  # dal centro del villaggio
@@ -534,6 +551,15 @@ const CIBO_PER_CAPO := 4.0  # cibo da un capo macellato
 ## (CIBO_ANNO_CAPO); il letame rende i campi fino al 20% in più, a pieno con un capo ogni quattro
 ## campi (CAPI_PER_CAMPO). Sostituisce le stoppie concimate (+5% sui soli campi nel pascolo).
 const CIBO_ANNO_CAPO := 1.5
+## Epoca 2: con l'aratro migliorano anche le altre risorse (28/11/2026 sera, Fede: "epoca 2 assieme al
+## miglioramento dei campi anche quello delle altre risorse"; numeri di Claude): asce migliori e
+## carri per la legna, bestie più robuste per il cibo degli animali.
+const BONUS_LEGNA_EPOCA2 := 1.25
+const BONUS_ANIMALI_EPOCA2 := 1.25
+
+
+func cibo_per_capo() -> float:
+	return CIBO_ANNO_CAPO * (BONUS_ANIMALI_EPOCA2 if epoca >= 2 else 1.0)
 const CONCIME_MASSIMO := 0.2
 const CAPI_PER_CAMPO := 0.25
 var cibo_animali := 0.0  # cibo dagli animali quest'anno
@@ -1411,7 +1437,7 @@ func _pascola(lavorati: Dictionary) -> void:
 		# Più capi che erba (la zona si è ristretta): una parte si vende o si macella.
 		capi -= (capi - portata_capi) * 0.3
 	erba = clampf(1.0 - capi / maxf(portata_capi, 1.0), 0.0, 1.0)
-	cibo_animali = capi * CIBO_ANNO_CAPO
+	cibo_animali = capi * cibo_per_capo()
 	concime = CONCIME_MASSIMO * clampf(capi / maxf(1.0, campi.size() * CAPI_PER_CAMPO), 0.0, 1.0)
 	# Erosione: la mandria piena sui pendii della zona di pascolo.
 	var quota_pendii := float(in_pendio) / maxf(1.0, pascolo.size())
@@ -2617,10 +2643,11 @@ func _testo_sorgenti() -> String:
 func bosco_in_piedi(i: int) -> bool:
 	if tagliati.has(i):
 		# Il pascolo tiene aperte le radure: lì il bosco non ricresce.
-		if zona_attiva.has(i) or pascolo.has(i) or anno - int(tagliati[i]) < ANNI_RICRESCITA:
+		if pascolo.has(i) or anno - int(tagliati[i]) < _anni_ricrescita_px(i):
 			return false
 		tagliati.erase(i)
 		_tagli_px.erase(i)
+		pixel_spogli.erase(i)
 	return bosco_presente.call(i)
 
 
@@ -2629,7 +2656,7 @@ func legno_in_piedi(i: int) -> bool:
 	if bosco_sacro.has(i):
 		return false
 	if dati.tipo[i] == MappaDati.PALUDE:
-		return not (tagliati.has(i) and (zona_attiva.has(i) or anno - int(tagliati[i]) < ANNI_RICRESCITA))
+		return not (tagliati.has(i) and anno - int(tagliati[i]) < _anni_ricrescita_px(i))
 	return bosco_in_piedi(i) and not campi.has(i)
 
 
@@ -2810,9 +2837,10 @@ func _celle_di_alberi(punto: Vector2) -> Array:
 ## Una cella ha ancora alberi da tagliare: non tagliata, o ricresciuta fuori dalle zone di passaggio.
 func cella_in_piedi(c: Vector2i) -> bool:
 	if celle_tagliate.has(c):
-		if celle_zona_attiva.has(c) or anno - int(celle_tagliate[c]) < ANNI_RICRESCITA:
+		if anno - int(celle_tagliate[c]) < anni_ricrescita_cella(c):
 			return false
 		celle_tagliate.erase(c)
+		celle_spoglie.erase(c)
 	var w := (Vector2(c) + Vector2(0.5, 0.5)) * LATO_CELLA_TAGLIO
 	var i := px(px_da_mondo(w.x, w.y))
 	if (_insieme_campi.has(i) if _campi_fermi else campi.has(i)) or bosco_sacro.has(i) or pascolo.has(i):
@@ -2850,8 +2878,8 @@ func _primo_in_piedi(l: Dictionary) -> int:
 	var k := int(l.get("primo", 0))
 	while k < celle.size() and not cella_in_piedi(celle[k][1]):
 		var c: Vector2i = celle[k][1]
-		if celle_tagliate.has(c) and not celle_zona_attiva.has(c):
-			l["rinascita"] = mini(int(l.get("rinascita", 1 << 30)), int(celle_tagliate[c]) + ANNI_RICRESCITA)
+		if celle_tagliate.has(c):
+			l["rinascita"] = mini(int(l.get("rinascita", 1 << 30)), int(celle_tagliate[c]) + anni_ricrescita_cella(c))
 		k += 1
 	l["primo"] = k
 	return k
@@ -2884,7 +2912,7 @@ func capacita_legnaia(l: Dictionary) -> float:
 	# Una legnaia su una strada porta i tronchi in fretta (accesso).
 	var strada := 1.1 if _vicino_a_strada(l["punto"], 80.0) else 1.0
 	var risemina := RESA_RISEMINA if risemina_legnaia(l) else 1.0
-	return ALBERI_TAGLIO * float(famiglie_legnaia()) / FAMIGLIE_LEGNAIA * valore_medio_legnaia(l) * strada * risemina * (1.0 + BONUS_LEGNAIA * attrezzi) / (1.0 + d / DISTANZA_META_LEGNAIA)
+	return ALBERI_TAGLIO * float(famiglie_legnaia()) / FAMIGLIE_LEGNAIA * valore_medio_legnaia(l) * strada * risemina * (1.0 + BONUS_LEGNAIA * attrezzi) * (BONUS_LEGNA_EPOCA2 if epoca >= 2 else 1.0) / (1.0 + d / DISTANZA_META_LEGNAIA)
 
 
 ## Famiglie di boscaioli per legnaia: due, quattro con la catasta quasi vuota.
@@ -2933,8 +2961,8 @@ func legnaia_attiva(l: Dictionary) -> bool:
 	return int(l["cantiere"]) <= 0 and not bool(l["riposo"])
 
 
-## Il bosco tagliato senza risemina resta radura; quello riseminato ricresce in ANNI_RICRESCITA anni
-## (poi le sue celle si possono tagliare di nuovo). Le legnaie ricordano le celle ancora giù, per il
+## Il bosco riseminato ricresce in ANNI_RICRESCITA anni, quello senza risemina torna da solo in
+## ANNI_BOSCO_SPONTANEO (poi le sue celle si possono tagliare di nuovo). Le legnaie ricordano le celle ancora giù, per il
 ## raggio della zona di taglio che si vede.
 func _aggiorna_zone_taglio() -> void:
 	zona_attiva = pixel_spogli
@@ -2942,11 +2970,11 @@ func _aggiorna_zone_taglio() -> void:
 	for l in legnaie:
 		l["attiva"] = legnaia_attiva(l)
 		for i in (l["pixel"] as Dictionary).keys():
-			if not tagliati.has(i) or (not pixel_spogli.has(i) and anno - int(tagliati[i]) >= ANNI_RICRESCITA):
+			if not tagliati.has(i) or anno - int(tagliati[i]) >= _anni_ricrescita_px(i):
 				(l["pixel"] as Dictionary).erase(i)
 		var piu_lontana := 0.0
 		for c in (l["fatte"] as Dictionary).keys():
-			if not celle_tagliate.has(c) or (not celle_spoglie.has(c) and anno - int(celle_tagliate[c]) >= ANNI_RICRESCITA):
+			if not celle_tagliate.has(c) or anno - int(celle_tagliate[c]) >= anni_ricrescita_cella(c):
 				(l["fatte"] as Dictionary).erase(c)
 			else:
 				var w := (Vector2(c) + Vector2(0.5, 0.5)) * LATO_CELLA_TAGLIO
@@ -5283,6 +5311,7 @@ func _transizione(o: String) -> void:
 	tecnica_corrente = maxi(tecnica_corrente, 1)
 	_scrivi("Il villaggio sceglie di %s. Nasce il primo governo: %s." % ["aprirsi alle vie di passaggio" if o == "aprirsi" else "restare isolato", primo_governo.to_lower()], "buono")
 	_scrivi("Arriva l'aratro: i campi nuovi rendono di più, e quelli vecchi si possono rifare (Ammodernamento).")
+	_scrivi("Con l'aratro migliorano anche le altre fatiche: asce più dure e carri portano un quarto di legna in più dalle legnaie, bestie più robuste un quarto di cibo in più dagli animali.")
 	# Comincia l'epoca 2 (Fede, 27/11/2026: il primo edificio che si sblocca è il fabbro). Il gioco
 	# continua, a decenni, fino a quando la città si darà le leggi.
 	epoca = 2

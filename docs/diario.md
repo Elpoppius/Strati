@@ -2,6 +2,19 @@
 
 Voci più recenti in cima.
 
+## 28/11/2026 (sera) — cibo e legna in equilibrio, il bosco torna da solo, epoca 2 per tutte le risorse
+**Decisioni** (Fede, 17:12): "Rendi sinergici cibo e legna in modo tale che uno non sovrasti l'altro. Evita risemina automatica e maggese. Fonti di cibo: pesca (per ora tralasciata), caccia (per ora tralasciata), campi, pascoli. Fonti di legna: bosco. Gli alberi non devono creare la radura come visto qualche intervento fa, ma neanche essere immortali. Ogni albero ha un valore alto. Epoca 2: assieme al miglioramento dei campi anche quello delle altre risorse."
+**Fatto**
+- **Il bosco torna da solo:** senza risemina il bosco tagliato non resta più radura per sempre: ricresce dai semi dei margini (niente ceppaie), la legnaia lo ritaglia dopo 120 anni (`ANNI_BOSCO_SPONTANEO`, proposta di Claude). Le zone di taglio non si bloccano più sulla mappa (resta il pascolo); al caricamento le partite vecchie si sbloccano. La risemina resta un'opzione spenta (60 anni, ovunque insieme).
+- **Alberi a +50%** (quercia media 24 m³, sei volte il 27/11).
+- **Epoca 2:** con l'aratro +25% di legna dalle legnaie e +25% di cibo dagli animali (numeri di Claude). Caccia e pesca non toccate.
+- **Equilibrio** (72 partite brevi a ogni passo; scarsità dal 100° anno: cibo sotto tre mesi di scorta, legna sotto 20): pomeriggio cibo 10% / legna 24%; con il bosco che torna 10% / 17%; con gli alberi a +50% 11% / 9%, famiglie senza casa 2%, abitanti a 500 anni 1403 / 1507 / 1564 / 670, entro 1 km mancano il 50% degli alberi (taglio 11%, campi e case il resto).
+- 12 verifiche superate; prove nuove: il bosco senza risemina torna in 120 anni, quattro famiglie tagliano il doppio, in epoca 2 migliorano legna e animali.
+
+**Prossimo passo**
+- Fede prova al PC (Pull): legna e cibo, radure che si richiudono dai margini.
+- Poi il profilo "fede" in `giocatore_umano.gd`.
+
 ## 28/11/2026 (pomeriggio) — seconda partita di Fede; ricrescita lenta e a scelta, via il maggese, pascolo che nutre, campi più ricchi, un anno per passo
 **Partita di Fede** (registro `sessione-2026-11-28-133954`, commit 76ff4fd): fino al 2999 a.C. ed epoca 2 in 18 minuti; legna sempre piena (catasta 380–500), 2 legnaie; 905 abitanti e 195 case alla fine, nessuna famiglia senza casa; cibo che oscilla molto (da 0 a 1000); fps mediano 44 (minimo 22), prima 8–17 a decenni.
 
