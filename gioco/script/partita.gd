@@ -81,7 +81,7 @@ func avvia(s: Node, seme_voluto: int = -1) -> void:
 		 "descrizione": "Tieni premuto e trascina, come un pennello: la terra sotto il cerchio è destinata alla coltivazione. Dentro la zona le famiglie dissodano da sole i campi quando servono, dalla terra migliore e più vicina. Per toglierla senza toccare i campi: opzione Togli."},
 		# Pascolo (decisioni di Fede del 25/11/2026); tasto N, proposta di Claude.
 		{"id": "pascolo", "icona": "pascolo", "testo": "Pascolo", "breve": "Pascolo", "tasto": "N",
-		 "descrizione": "Tieni premuto e trascina, come un pennello, su prati, radure e margini del bosco: le famiglie ci portano gli animali, e lì il bosco non ricresce. Sui campi coltivati gli animali pascolano solo le stoppie dopo il raccolto; i campi stanchi diventano maggese e si riposano più in fretta. Per toglierlo: opzione Togli."},
+		 "descrizione": "Tieni premuto e trascina, come un pennello, su prati, radure e margini del bosco: le famiglie ci portano gli animali, e lì il bosco non ricresce. Sui campi coltivati gli animali pascolano solo le stoppie dopo il raccolto. Gli animali danno cibo ogni anno e il loro letame fa rendere di più i campi. Per toglierlo: opzione Togli."},
 		{"id": "campi", "icona": "campi", "testo": "Campo", "breve": "Campo", "tasto": "C",
 		 "descrizione": "Un clic dissoda subito la terra libera nel cerchio, a mano; i campi che ci sono già restano. Gli alberi sui nuovi campi si tagliano. Per abbandonare un campo: Demolisci."},
 		# Bosco sacro (decisione di Fede: tappa dei 150, la riserva); tasto B, proposta di Claude
@@ -790,7 +790,8 @@ func aggiorna_hud() -> void:
 				" (in calo)" if sim.andamento_selvaggina < -0.03 else (" (in crescita)" if sim.andamento_selvaggina > 0.03 else "")]},
 			{"id": "pesca", "nome": "Pesca", "preso": sim.ultima_pesca, "offerta": sim.offerta_pesca, "accesa": sim.fonti["pesca"],
 			 "suggerimento": "Cibo dalla pesca quest'anno / quanto offrono fiume, torrenti e paludi vicini (senza capanno da pesca un terzo)."},
-		])
+		] + ([{"id": "animali", "nome": "Animali", "preso": sim.cibo_animali, "offerta": sim.portata_capi * SimVillaggio.CIBO_ANNO_CAPO, "accesa": true,
+			 "suggerimento": "Cibo dagli animali quest'anno (latte, formaggio, qualche bestia) / quanto ne darebbe la mandria piena che il pascolo può nutrire. Il letame concima i campi: ora +%d%%." % roundi(sim.concime * 100.0)}] if sim.sbloccato("pascolo") else []))
 	else:
 		hud.imposta_fonti([])
 	var accese: Array[String] = []
@@ -964,7 +965,7 @@ func _testo_tappa() -> String:
 	var k := sim.tappa
 	if k + 1 >= SimVillaggio.TAPPE.size():
 		var soglia := sim.attesa_soglia()
-		return "Tutte le tappe del villaggio sono raggiunte.%s%s" % [" Il tempo scorre a decenni." if sim.decenni else "", (" Il metallo: %s." % soglia) if soglia != "" else ""]
+		return "Tutte le tappe del villaggio sono raggiunte.%s%s" % ["" if sim.decenni else "", (" Il metallo: %s." % soglia) if soglia != "" else ""]
 	var dopo: Dictionary = SimVillaggio.TAPPE[k + 1]
 	return "Tappa raggiunta: %s. La prossima, «%s», arriva a %d abitanti. Le tappe raggiunte restano." % [SimVillaggio.TAPPE[k]["nome"], dopo["nome"], dopo["abitanti"]]
 
@@ -1355,10 +1356,10 @@ func leggi_per_strumento(punto: Vector3) -> void:
 	if cmd == "pascolo":
 		var q := sim.px_da_mondo(punto.x, punto.z)
 		var iq := sim.px(q)
-		var terra := "campo a maggese" if sim.maggese.has(iq) else ("campo (stoppie)" if sim.campi.has(iq) else ("bosco" if sim.bosco_in_piedi(iq) else "prato"))
-		var capi_ha: float = {"campo a maggese": SimVillaggio.CAPI_HA_MAGGESE, "campo (stoppie)": SimVillaggio.CAPI_HA_STOPPIE, "bosco": SimVillaggio.CAPI_HA_BOSCO, "prato": SimVillaggio.CAPI_HA_PRATO}[terra]
+		var terra := "campo (stoppie)" if sim.campi.has(iq) else ("bosco" if sim.bosco_in_piedi(iq) else "prato")
+		var capi_ha: float = {"campo (stoppie)": SimVillaggio.CAPI_HA_STOPPIE, "bosco": SimVillaggio.CAPI_HA_BOSCO, "prato": SimVillaggio.CAPI_HA_PRATO}[terra]
 		var motivo_pa := sim.motivo_pascolo(q)
-		var voci_pa: Array = [["Terra", terra if motivo_pa == "" else motivo_pa, capi_ha / SimVillaggio.CAPI_HA_MAGGESE, motivo_pa != ""],
+		var voci_pa: Array = [["Terra", terra if motivo_pa == "" else motivo_pa, capi_ha / SimVillaggio.CAPI_HA_PRATO, motivo_pa != ""],
 			["Erba", "%s capi per ettaro" % String.num(capi_ha, 1).replace(".", ","), capi_ha / SimVillaggio.CAPI_HA_MAGGESE, false],
 			["Mandria", "%d capi su %d" % [roundi(sim.capi), roundi(sim.portata_capi)], sim.erba, sim.erba < 0.05]]
 		if sim._pendio(iq):
@@ -2249,15 +2250,6 @@ func _desiderio(l: Vector2i) -> Array:
 		return ["legna più vicina", "La legnaia più vicina è a %d m dalla casa." % roundi(vicina)]
 	if sim.affollamento > 0.15:
 		return ["più spazio: si sta stretti", "Manca una casa per il %d%% delle famiglie." % roundi(sim.affollamento * 100.0)]
-	var vicini := 0
-	var stanchi := 0
-	for c in sim.campi:
-		if sim.mondo_di_px(sim.px_di(c)).distance_to(w) < 300.0:
-			vicini += 1
-			if sim.fattore_stanchezza(c) < 0.9:
-				stanchi += 1
-	if vicini > 0 and stanchi > vicini * 0.4:
-		return ["terra nuova da coltivare", "%d dei %d campi vicini alla casa sono stanchi." % [stanchi, vicini]]
 	if sim.case_casale.has(l):
 		var sentiero := false
 		var p := sim.px_da_mondo(w.x, w.y)

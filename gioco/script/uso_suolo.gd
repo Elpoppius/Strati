@@ -71,8 +71,9 @@ const ANNI_ERBA := 6
 const ANNI_SEME := 15
 const ANNI_MATURO := 60
 ## Ceduo (decisione di Fede del 25/11/2026): il bosco abbattuto dalle legnaie ricaccia dalle
-## ceppaie, senza bisogno di semi vicini, e torna bosco in questi anni.
-const ANNI_CEDUO := 25
+## ceppaie, senza bisogno di semi vicini, e torna bosco in questi anni (60 dal 28/11/2026, prima 25:
+## Fede, "la ricrescita è troppo rapida").
+const ANNI_CEDUO := 60
 ## Distanza massima (in celle da 10 m) da cui arrivano i semi.
 const RAGGIO_SEMI := 6
 

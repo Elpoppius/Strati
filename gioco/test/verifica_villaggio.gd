@@ -228,18 +228,19 @@ func _verifica_pascolo(d: MappaDati) -> void:
 	for k in 30:
 		f._pascola({})
 	controlla(f.disuguaglianza > 0.0 and s.disuguaglianza == 0.0, "gli animali delle famiglie fanno crescere la disuguaglianza (%.3f)" % f.disuguaglianza)
-	# Campi nella zona di pascolo: stoppie se lavorati, maggese se stanchi o incolti.
+	# Il pascolo dà cibo e concima i campi (28/11/2026, Fede): cibo ogni anno da ogni capo, letame
+	# che fa rendere i campi fino al 20% in più.
 	var campo := -1
 	for i in s.pascolo:
 		if campo < 0 and s.edificabile(i) and not s.campi.has(i):
 			campo = i
 	s.campi.append(campo)
-	s.stanchezza[campo] = 80.0
-	s._pascola({})
-	controlla(s.maggese.has(campo) and is_equal_approx(float(s.stanchezza[campo]), 80.0 - SimVillaggio.RIPOSO_PER_ANNO), "un campo stanco nel pascolo diventa maggese e si riposa più in fretta")
+	s.concime = 0.0
 	var resa_prima := s._resa(campo)
 	s._pascola({campo: true})
-	controlla(not s.maggese.has(campo) and s.concimati.has(campo) and s._resa(campo) > resa_prima * 1.04, "su un campo coltivato gli animali pascolano le stoppie: l'anno dopo rende un po' di più")
+	controlla(is_equal_approx(s.cibo_animali, s.capi * SimVillaggio.CIBO_ANNO_CAPO) and s.cibo_animali > 0.0, "ogni capo dà cibo ogni anno (%.0f da %.0f capi)" % [s.cibo_animali, s.capi])
+	controlla(s.concime > 0.0 and s.concime <= SimVillaggio.CONCIME_MASSIMO + 0.0001 and s._resa(campo) > resa_prima * 1.01, "il letame fa rendere di più i campi (+%d%%)" % roundi(s.concime * 100.0))
+	controlla(s.maggese.is_empty() and s.stanchezza.is_empty() and s.fattore_stanchezza(campo) == 1.0, "niente più maggese né campi stanchi")
 	# Togli: via il pascolo, i campi restano.
 	s.togli_pascolo([s.px_di(campo)])
 	controlla(not s.pascolo.has(campo) and s.campi.has(campo), "l'opzione Togli toglie il pascolo e lascia il campo")
@@ -493,7 +494,7 @@ func _verifica_soglia(d: MappaDati) -> void:
 	s.passo()
 	while s.in_attesa():
 		s.scegli(s.decisioni[0]["id"], s.decisioni[0]["opzioni"][0]["id"])
-	controlla(s.anni_per_passo() == SimVillaggio.ANNI_DECENNIO and s.decenni, "dal %s, con il territorio, un decennio per passo" % SimVillaggio.anno_testo(SimVillaggio.ANNO_DECENNI))
+	controlla(s.anni_per_passo() == 1 and s.decenni, "dal %s, con il territorio, il villaggio è radicato e il tempo resta un anno per passo" % SimVillaggio.anno_testo(SimVillaggio.ANNO_DECENNI))
 	var t := SimVillaggio.new(d, 41)
 	t.fonda(c)
 	t.decisioni.clear()
@@ -1058,40 +1059,7 @@ func _initialize() -> void:
 	sf.legna = 0.0
 	sf.passo()
 	controlla(sf.legnaie.is_empty() and sf.legna_famiglie == 0.0 and sf.fatica_legna == 0.0 and sf.ultima_legna == 0.0, "senza legnaie la legna non arriva")
-	# Campi che si stancano (decisione di Fede del 25/11/2026).
-	if not tl.campi.is_empty():
-		var cs: int = tl.campi[0]
-		var resa0 := tl._resa(cs)
-		tl.stanchezza[cs] = SimVillaggio.ANNI_PRIMA_STANCHEZZA + SimVillaggio.ANNI_STANCHEZZA
-		controlla(tl._resa(cs) < resa0 * 0.7 and tl.campi_stanchi() >= 1, "un campo coltivato per cento anni di fila rende meno (%.2f → %.2f)" % [resa0, tl._resa(cs)])
-		tl.stanchezza.erase(cs)
 
-	# Maggese (28/11/2026): un campo stanco le famiglie lo lasciano a riposo e torna buono, anche
-	# quando le braccia per lavorarlo ci sono.
-	var mg := SimVillaggio.new(d, 31)
-	mg.fonda(Vector2i(d.siti[2]["px"]))
-	var cm_px := -1
-	for r in range(3, 12):
-		for k in 16:
-			var q := mg.centro + Vector2i(roundi(cos(TAU * k / 16.0) * r), roundi(sin(TAU * k / 16.0) * r))
-			if cm_px < 0 and mg.edificabile(mg.px(q)) and not mg.campi.has(mg.px(q)):
-				cm_px = mg.px(q)
-	mg.campi.append(cm_px)
-	var soglia := mg.soglia_riposo(cm_px)
-	controlla(soglia >= SimVillaggio.ANNI_PRIMA_STANCHEZZA + SimVillaggio.RIPOSO_DOPO_MIN and soglia <= SimVillaggio.ANNI_PRIMA_STANCHEZZA + SimVillaggio.RIPOSO_DOPO_MIN + SimVillaggio.RIPOSO_DOPO_SPAZIO, "la soglia del riposo cambia da campo a campo (%.0f anni)" % soglia)
-	mg.stanchezza[cm_px] = soglia - 0.5
-	mg.pop = 200.0
-	mg.decisioni.clear()
-	mg.cibo = mg.pop * 3.0
-	mg.passo()
-	controlla(mg.a_riposo.has(cm_px) and not mg.campi.is_empty(), "un campo coltivato oltre la sua soglia resta a maggese anche se le braccia ci sono (%d campi, %d lavorati)" % [mg.campi.size(), mg.ultimi_lavorati])
-	var anni_riposo := 0
-	while mg.a_riposo.has(cm_px) and anni_riposo < 30:
-		mg.decisioni.clear()
-		mg.cibo = maxf(mg.cibo, mg.pop * 3.0)
-		mg.passo()
-		anni_riposo += 1
-	controlla(not mg.a_riposo.has(cm_px) and anni_riposo <= 20 and mg.fattore_stanchezza(cm_px) == 1.0, "dopo qualche anno di maggese il campo torna buono e si coltiva (%d anni)" % anni_riposo)
 	# Politiche: cambiarle costa consenso, gli stranieri seguono la regola in vigore.
 	controlla(t.politica("raccolto") == "comune" and t.politica("stranieri") == "aperta", "politiche iniziali: raccolto in comune, stranieri accolti")
 	var b0: float = t.bonus["anziani"]

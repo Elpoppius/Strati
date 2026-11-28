@@ -2,6 +2,22 @@
 
 Voci più recenti in cima.
 
+## 28/11/2026 (pomeriggio) — seconda partita di Fede; ricrescita lenta e a scelta, via il maggese, pascolo che nutre, campi più ricchi, un anno per passo
+**Partita di Fede** (registro `sessione-2026-11-28-133954`, commit 76ff4fd): fino al 2999 a.C. ed epoca 2 in 18 minuti; legna sempre piena (catasta 380–500), 2 legnaie; 905 abitanti e 195 case alla fine, nessuna famiglia senza casa; cibo che oscilla molto (da 0 a 1000); fps mediano 44 (minimo 22), prima 8–17 a decenni.
+
+**Decisioni** (Fede, 13:58–13:59)
+- "Il ritmo di abbattimento per ora è buono, la ricrescita troppo rapida. Terrei la ricrescita come opzione della legnaia attivabile." Fatto: risemina spenta di partenza (si accende nella scheda); il bosco riseminato ricresce in 60 anni invece di 25 (`ANNI_RICRESCITA`, `UsoSuolo.ANNI_CEDUO`; 60 è la scelta di Claude, come il bosco che torna da solo).
+- "Rimuoverei anche la dinamica del maggese, complica troppo la simulazione." Fatto: tolte stanchezza dei campi e maggese (anche quelli del 25/11).
+- "I pascoli danno cibo e potenziano la resa dei campi." Fatto (numeri di Claude): 1,5 di cibo per capo l'anno, riga "Animali" tra le fonti di cibo; letame fino a +20% su tutti i campi con un capo ogni quattro campi.
+- "Potenzierei anche la resa dei campi." Fatto: +20% (`RESA_CAMPO` 43).
+- "Terrei la velocità più bassa, come nella prima fase." Fatto: un anno per passo per tutta la partita; il segno `decenni` resta solo per il ritmo di avvisi e presagi.
+
+**Prove:** 12 verifiche superate (via le prove del maggese e della stanchezza, nuove prove del pascolo e del passo). 72 partite brevi, confronto con il mattino: abitanti a 500 anni 1401 / 1440 / 1528 / 648 (prima 989 / 889 / 1010 / 338), carestie 1,3–2,8 (prima 2,7–3,8); legna sotto 20 dopo il 300° anno il 41% del tempo (prima 14%: più case e niente risemina), famiglie senza casa 9% (prima 2%); entro 1 km dal villaggio mancano a 500 anni il 59% degli alberi (prima 41%), di cui 21% per il taglio senza risemina (prima 4%) e 37% per i campi.
+
+**Prossimo passo**
+- Fede guarda i numeri: villaggi più grandi di metà, più bosco che sparisce senza risemina, legna più stretta. Da decidere se va bene così o se tarare (resa, cibo degli animali, legnaie).
+- Poi il profilo "fede" in `giocatore_umano.gd`.
+
 ## 28/11/2026 (mattina) — partita di Fede: legna, case che crollano, maggese, prestazioni, legnaia 2×2
 **Partita di Fede** (registro `sessione-2026-11-28-091218`, commit 245e35d, GTX 1050; salvataggi `partita-2026-11-28-091724` e `automatico-2026-11-28-093227`, letti con l'app desktop): dal 6000 al 700 a.C. in 20 minuti a velocità 1, 130 gesti (38 sentieri, 16 legnaie, 5 zone agricole), 31 pause (24 tutorial), 12 scorrerie, 9 volte le sorgenti. Fine: 374 abitanti, 8 case (89% delle famiglie senza casa), 255 campi, cibo a posto, legna 0 da metà partita, officina mai costruita (mancava la legna), salute 61. Fotogrammi lenti: 282, quasi tutti "anno che passa" (100–150 ms); 8–17 fps a decenni.
 **Diagnosi di Claude**

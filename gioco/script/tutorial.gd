@@ -31,7 +31,7 @@ const SCHEDE := {
 		"titolo": "Zona agricola",
 		"testo": "Le famiglie vivono di campi, di caccia e di pesca. Mostra loro dove possono dissodare la terra: coltiveranno da sole quello che serve.",
 		"domanda": "Come lavorano le famiglie la terra?",
-		"dettaglio": "In Territorio (Z), stendi la zona come con un pennello, dentro il cerchio del contado. Le famiglie non dissodano più del necessario: prima guardano quanto danno la caccia e la pesca, poi aprono nuovi campi un po' ogni anno, lontano dalle case. Con Togli restituisci la terra al prato senza toccare i campi già fatti. Un campo coltivato troppo a lungo si stanca: la terra si fa chiara, crescono le erbacce e il grano rende meno, finché non riposa.",
+		"dettaglio": "In Territorio (Z), stendi la zona come con un pennello, dentro il cerchio del contado. Le famiglie non dissodano più del necessario: prima guardano quanto danno la caccia e la pesca, poi aprono nuovi campi un po' ogni anno, lontano dalle case. Con Togli restituisci la terra al prato senza toccare i campi già fatti.",
 		"avviso": "Zona agricola (Z): mostra alle famiglie dove possono coltivare.",
 	},
 	"campi": {
@@ -52,7 +52,7 @@ const SCHEDE := {
 		"titolo": "Legnaia",
 		"testo": "Per costruire e rifare le case serve legna. Manda i boscaioli nel bosco.",
 		"domanda": "Cosa fa una legnaia?",
-		"dettaglio": "In Edifici (L), vicino al bosco; costa solo braccia. Due famiglie di boscaioli abbattono gli alberi uno alla volta, dai più vicini alla legnaia, e portano i tronchi alla catasta; ogni albero vale secondo la sua specie e la sua grandezza. Più gli alberi si allontanano, più i boscaioli camminano e meno portano: allora conviene una legnaia nuova più vicina al bosco. Quando la catasta è piena tornano ai campi; quando è quasi vuota vanno a tagliare altre due famiglie. Nella scheda della legnaia (clic) scegli se riseminare: con la risemina il bosco ricresce in 25 anni e si taglia di nuovo; senza, resta la radura. Il fuoco delle case lo fanno le famiglie da sole, con i rami del bosco. Attento ai boschi lungo il fiume: senza alberi, le piene corrono più forti.",
+		"dettaglio": "In Edifici (L), vicino al bosco; costa solo braccia. Due famiglie di boscaioli abbattono gli alberi uno alla volta, dai più vicini alla legnaia, e portano i tronchi alla catasta; ogni albero vale secondo la sua specie e la sua grandezza. Più gli alberi si allontanano, più i boscaioli camminano e meno portano: allora conviene una legnaia nuova più vicina al bosco. Quando la catasta è piena tornano ai campi; quando è quasi vuota vanno a tagliare altre due famiglie. Nella scheda della legnaia (clic) puoi accendere la risemina: i boscaioli ripiantano e il bosco ricresce in una sessantina d'anni; senza, resta la radura. Il fuoco delle case lo fanno le famiglie da sole, con i rami del bosco. Attento ai boschi lungo il fiume: senza alberi, le piene corrono più forti.",
 		"avviso": "Legnaia (L): senza boscaioli non arriva legna.",
 	},
 	"capanno": {
@@ -107,10 +107,10 @@ const SCHEDE := {
 	},
 	"pascolo": {
 		"titolo": "Pascolo",
-		"testo": "Le famiglie tengono qualche animale attorno alle case. Dagli un pascolo e la mandria crescerà: è una scorta viva per gli anni magri.",
+		"testo": "Le famiglie tengono qualche animale attorno alle case. Dagli un pascolo e la mandria crescerà: dà cibo ogni anno e il suo letame fa rendere di più i campi.",
 		"domanda": "Come funziona il pascolo?",
-		"dettaglio": "In Territorio (N), si stende come la zona agricola. Il prato nutre molti animali, il bosco pochi, il campo a riposo moltissimi; la mandria cresce finché c'è erba, e dove pascola il bosco non ricresce. Gli animali non entrano nel grano in piedi: dopo la mietitura mangiano le stoppie e lasciano il concime, e un campo stanco diventa maggese e si riposa prima. Negli anni magri qualche bestia si macella. Troppi animali sui pendii smuovono la terra, e le piene peggiorano.",
-		"avviso": "Pascolo (N): la mandria cresce ed è una scorta per gli anni magri.",
+		"dettaglio": "In Territorio (N), si stende come la zona agricola. Il prato nutre molti animali, il bosco pochi, le stoppie dei campi un po'; la mandria cresce finché c'è erba, e dove pascola il bosco non ricresce. Ogni capo dà latte, formaggio e qualche bestia ogni anno; il letame concima i campi (fino a un quinto di raccolto in più, con un capo ogni quattro campi). Negli anni magri qualche bestia in più si macella. Troppi animali sui pendii smuovono la terra, e le piene peggiorano.",
+		"avviso": "Pascolo (N): la mandria dà cibo e concima i campi.",
 	},
 	"stranieri": {
 		"titolo": "Accoglienza degli stranieri",
@@ -144,11 +144,11 @@ const SCHEDE := {
 	},
 	# Passo elastico (voce 6, 26/11/2026): quando il villaggio ha messo radici.
 	"decenni": {
-		"titolo": "Il tempo a decenni",
-		"testo": "Il villaggio ha messo radici. Da qui ogni passo del tempo è un decennio: le generazioni passano, e conta ciò che resta.",
-		"domanda": "Cosa cambia con i decenni?",
-		"dettaglio": "Le regole del villaggio sono le stesse: cambia solo quanto in fretta passa il tempo. Il villaggio cresce, i campi si stancano, il bosco ricresce dieci volte più in fretta di prima. Quando arriva una scelta il tempo si ferma nell'anno in cui arriva. Più avanti, quando il villaggio avrà riempito la sua terra, dalla valle arriveranno voci di un materiale nuovo: il metallo.",
-		"avviso": "Da qui il tempo scorre a decenni.",
+		"titolo": "Il villaggio ha messo radici",
+		"testo": "Il villaggio ha messo radici: le generazioni passano, e conta ciò che resta.",
+		"domanda": "Cosa cambia adesso?",
+		"dettaglio": "Le regole del villaggio sono le stesse e il tempo scorre come prima, un anno alla volta. Gli avvisi e i presagi si fanno più radi: guarda il villaggio crescere. Più avanti, quando il villaggio avrà riempito la sua terra, dalla valle arriveranno voci di un materiale nuovo: il metallo.",
+		"avviso": "Il villaggio ha messo radici.",
 	},
 	# Epoca 2 (Fede, 27/11/2026): il fabbro è il primo edificio che si sblocca.
 	"fabbro": {

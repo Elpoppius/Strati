@@ -210,7 +210,8 @@ const MARGINE_RACCOLTO := 1.4
 ## Resa di un pixel di campo (0,16 ha) su terra di fertilità 1, prima di clima e tecnica: circa
 ## una persona e mezza sfamata all'anno su terra media (Fede: i campi erano troppi per la gente;
 ## prima 12, poi 24, ora 36).
-const RESA_CAMPO := 36.0
+## 43 dal 28/11/2026 (Fede: "potenzierei anche la resa dei campi"; +20%, numero di Claude).
+const RESA_CAMPO := 43.0
 ## Abitanti per casa (prima 8, poi 6: case troppo poche rispetto ai campi).
 const ABITANTI_PER_CASA := 5.0
 var memoria := 40.0
@@ -336,8 +337,9 @@ var legna_famiglie := 0.0
 var fatica_legna := 0.0
 const RAGGIO_LEGNAIA := 600.0  # metri: oltre, i boscaioli non vanno
 ## Il bosco riseminato ricresce in questi anni (come UsoSuolo.ANNI_CEDUO); quello tagliato senza
-## risemina resta radura (`celle_spoglie`).
-const ANNI_RICRESCITA := 25
+## risemina resta radura (`celle_spoglie`). 60 dal 28/11/2026 (Fede: "la ricrescita è troppo
+## rapida"; prima 25): come il bosco che torna da solo (UsoSuolo.ANNI_MATURO).
+const ANNI_RICRESCITA := 60
 const ANNI_SENZA_TAGLIO := 10  # non più usato dalla legnaia (27/11/2026 sera)
 const ANNI_CANTIERE_LEGNAIA := 2
 const DISTANZA_MASSIMA_LEGNAIA := 1000.0  # dal centro del villaggio
@@ -497,23 +499,16 @@ const PRESAGI_FALSI := 0.25
 const BONUS_LIMO := 1.25
 const ANNI_LIMO := 3
 var limo := {}  # indice del pixel -> anni rimasti
-## Campi che si stancano (decisione di Fede del 25/11/2026): dopo molti anni di coltura di fila un
-## campo rende meno; lasciato incolto si riposa, e il limo di una piena lo rinnova. La rotazione
-## delle colture arriverà con le tecniche delle epoche dopo. Numeri: proposta di Claude, da tarare.
+## Campi che si stancano e maggese: TOLTI il 28/11/2026 (Fede: "rimuoverei la dinamica del maggese,
+## complica troppo la simulazione"). I campi rendono sempre uguale; restano le variabili vuote e
+## fattore_stanchezza() = 1 per le partite salvate e per le viste. Prima: dal 25/11 un campo
+## coltivato di fila rendeva meno dopo 40 anni, e dal 28/11 mattina si lasciava a maggese.
 const ANNI_PRIMA_STANCHEZZA := 40.0
 const ANNI_STANCHEZZA := 60.0
 const PERDITA_STANCHEZZA := 0.35
 const RIPOSO_PER_ANNO := 4.0
 var stanchezza := {}  # indice del pixel -> anni di coltura di fila
-## Maggese dei campi stanchi (28/11/2026; la regola è di Fede del 25/11: "un campo stanco o incolto
-## diventa maggese e torna coltivato quando è buono"; prima un campo riposava solo se mancavano le
-## braccia, e con abbastanza famiglie nessun campo rinasceva mai). Quando un campo ha perso un po'
-## di resa le famiglie lo lasciano a riposo finché non torna buono; la soglia cambia da campo a
-## campo (da 15 a 45 anni oltre i primi segni di stanchezza), così non riposano tutti insieme.
-## Numeri: proposta di Claude, da confermare.
-const RIPOSO_DOPO_MIN := 15.0
-const RIPOSO_DOPO_SPAZIO := 30
-var a_riposo := {}  # campi lasciati a maggese finché non tornano buoni
+var a_riposo := {}  # vuoto dal 28/11/2026 (maggese tolto)
 ## Pascolo e animali (decisioni di Fede del 25/11/2026): dalla tappa dei 100 abitanti. Zona di
 ## pascolo a pennello (come la zona agricola, le famiglie portano gli animali da sole) su prati,
 ## radure e margini del bosco, che lì non ricresce. Le due zone si parlano senza entrare in
@@ -530,10 +525,19 @@ const CRESCITA_CAPI := 0.10
 const CRESCITA_CAPI_FAMIGLIE := 0.13
 const CAPI_HA_PRATO := 2.0
 const CAPI_HA_BOSCO := 0.7
-const CAPI_HA_MAGGESE := 3.0
+const CAPI_HA_MAGGESE := 3.0  # non più usato (maggese tolto il 28/11/2026)
 const CAPI_HA_STOPPIE := 0.5
 const BONUS_STOPPIE := 1.05
 const CIBO_PER_CAPO := 4.0  # cibo da un capo macellato
+## Il pascolo dà cibo e concima i campi (28/11/2026, Fede: "i pascoli danno cibo e potenziano la
+## resa dei campi"; numeri di Claude): ogni capo dà ogni anno latte, formaggio e qualche bestia
+## (CIBO_ANNO_CAPO); il letame rende i campi fino al 20% in più, a pieno con un capo ogni quattro
+## campi (CAPI_PER_CAMPO). Sostituisce le stoppie concimate (+5% sui soli campi nel pascolo).
+const CIBO_ANNO_CAPO := 1.5
+const CONCIME_MASSIMO := 0.2
+const CAPI_PER_CAMPO := 0.25
+var cibo_animali := 0.0  # cibo dagli animali quest'anno
+var concime := 0.0  # resa in più dei campi per il letame (0–CONCIME_MASSIMO)
 const CAPI_PER_STRANIERO := 0.5
 const PENDIO := 0.08  # pendenza oltre cui il troppo pascolo erode (8%)
 var pascolo := {}  # indice del pixel -> true
@@ -935,6 +939,8 @@ func fonda(p: Vector2i) -> void:
 	capanni = []
 	tagli_anno = []
 	zona_attiva = pixel_spogli
+	cibo_animali = 0.0
+	concime = 0.0
 	stanchezza = {}
 	pascolo = {}
 	capi = 0.0
@@ -1129,7 +1135,7 @@ func _resa_attesa(i: int) -> float:
 	# Le famiglie sanno quanto rende un campo al margine del bosco (la selvaggina lo rovina).
 	_aggiorna_campi_serviti()
 	var danni := 1.0 - 0.25 * selvaggina if _campi_al_bosco.has(i) else 1.0
-	return RESA_CAMPO * fert(i) * 0.95 * (0.85 + 0.15 * acqua_qualsiasi(i)) * RESA_TECNICA[tecnica_corrente] * danni * fattore_stanchezza(i) / AREA_CELLA
+	return RESA_CAMPO * fert(i) * 0.95 * (0.85 + 0.15 * acqua_qualsiasi(i)) * RESA_TECNICA[tecnica_corrente] * danni * (1.0 + concime) / AREA_CELLA
 
 
 ## Le famiglie dissodano nella zona agricola i campi che mancano per sfamarsi: tanti quanti ne
@@ -1140,7 +1146,7 @@ func _dissoda_zona() -> int:
 		return 0
 	# Le famiglie coltivano per mettere da parte, non solo per mangiare: è il margine che riempie le
 	# scorte e fa crescere l'abbondanza (25/11/2026; prima +15%).
-	var fabbisogno := pop * MARGINE_RACCOLTO - ultima_caccia - ultima_pesca
+	var fabbisogno := pop * MARGINE_RACCOLTO - ultima_caccia - ultima_pesca - cibo_animali
 	var attesa := 0.0
 	_aggiorna_campi_serviti()
 	_serviti_fermi = true
@@ -1367,7 +1373,7 @@ func ettari_pascolo() -> Dictionary:
 	for i in pascolo:
 		var k := "prato"
 		if campi.has(i):
-			k = "maggese" if maggese.has(i) else "stoppie"
+			k = "stoppie"
 		elif bosco_in_piedi(i):
 			k = "bosco"
 		e[k] += AREA_PIXEL_HA
@@ -1384,28 +1390,18 @@ func _pascola(lavorati: Dictionary) -> void:
 		capi = CAPI_INIZIALI
 		_scrivi("Le famiglie tengono una decina di animali attorno alle case.")
 	portata_capi = CAPI_ATTORNO_CASE
-	var nuovi_concimati := {}
 	var in_pendio := 0
 	for i in pascolo:
 		if campi.has(i):
-			if lavorati.has(i):
-				# Stoppie: dopo il raccolto, poca erba e un po' di concime per l'anno dopo.
-				portata_capi += CAPI_HA_STOPPIE * AREA_PIXEL_HA
-				nuovi_concimati[i] = true
-			else:
-				# Maggese: gli animali ci stanno tutto l'anno e il campo si riposa più in fretta.
-				portata_capi += CAPI_HA_MAGGESE * AREA_PIXEL_HA
-				maggese[i] = true
-				if stanchezza.has(i):
-					stanchezza[i] = float(stanchezza[i]) - RIPOSO_PER_ANNO
-					_fine_riposo(i)
+			# Stoppie: dopo il raccolto (o il campo incolto), un po' d'erba.
+			portata_capi += CAPI_HA_STOPPIE * AREA_PIXEL_HA
 		elif bosco_in_piedi(i):
 			portata_capi += CAPI_HA_BOSCO * AREA_PIXEL_HA
 		else:
 			portata_capi += CAPI_HA_PRATO * AREA_PIXEL_HA
 		if _pendio(i):
 			in_pendio += 1
-	concimati = nuovi_concimati
+	concimati = {}
 	var famiglie := politica("raccolto") == "famiglie"
 	# Ai segni di pericolo, con animali raccolti vicino alle case, la mandria non cresce.
 	var raccolti := in_allerta() and politica("pericolo") == "raccogliere"
@@ -1415,6 +1411,8 @@ func _pascola(lavorati: Dictionary) -> void:
 		# Più capi che erba (la zona si è ristretta): una parte si vende o si macella.
 		capi -= (capi - portata_capi) * 0.3
 	erba = clampf(1.0 - capi / maxf(portata_capi, 1.0), 0.0, 1.0)
+	cibo_animali = capi * CIBO_ANNO_CAPO
+	concime = CONCIME_MASSIMO * clampf(capi / maxf(1.0, campi.size() * CAPI_PER_CAMPO), 0.0, 1.0)
 	# Erosione: la mandria piena sui pendii della zona di pascolo.
 	var quota_pendii := float(in_pendio) / maxf(1.0, pascolo.size())
 	var prima := pascolo_eccessivo
@@ -2723,7 +2721,7 @@ func costruisci_legnaia(punto: Vector2) -> String:
 	var centro_l := punto
 	case = case.filter(func(c: Vector2i) -> bool: return not _lotto_presso_legnaia(centro_l, c))
 	legnaie.append({"punto": centro_l, "cantiere": ANNI_CANTIERE_LEGNAIA, "bosco": lista, "celle": _celle_di_alberi(centro_l),
-		"debito": 0.0, "raggio": 0.0, "ultimo": anno, "riposo": false, "risemina": true, "pixel": {}, "fatte": {}, "attiva": true})
+		"debito": 0.0, "raggio": 0.0, "ultimo": anno, "riposo": false, "risemina": false, "pixel": {}, "fatte": {}, "attiva": true})
 	_scrivi("Si comincia a costruire una legnaia: tra %d anni i boscaioli taglieranno gli alberi attorno." % ANNI_CANTIERE_LEGNAIA)
 	disponi_case()
 	return ""
@@ -4124,7 +4122,7 @@ func passo() -> void:
 	braccia = maxf(braccia - BRACCIA_FABBRO * 0.55 * lavoro_fabbro - fatica_legna * 0.55, 0.0)
 	var lavorabili := int(braccia / 3.0 * AREA_CELLA) if fonti["agricoltura"] else 0
 	var ordinati := campi.duplicate()
-	# Si lavorano prima i campi che rendono di più: quelli stanchi restano incolti e si riposano.
+	# Si lavorano prima i campi che rendono di più.
 	# (Il valore di ogni campo si calcola una volta sola prima di ordinare: stesso ordine di prima.)
 	var valore := {}
 	for i in ordinati:
@@ -4140,16 +4138,10 @@ func passo() -> void:
 		var i: int = ordinati[k]
 		var r := _resa(i)
 		raccolto_potenziale += r
-		if n_lavorati < lavorabili and not a_riposo.has(i):
+		if n_lavorati < lavorabili:
 			raccolto += r
 			lavorati[i] = true
 			n_lavorati += 1
-			stanchezza[i] = float(stanchezza.get(i, 0.0)) + 1.0
-			if float(stanchezza[i]) >= soglia_riposo(i):
-				a_riposo[i] = true
-		elif stanchezza.has(i):
-			stanchezza[i] = float(stanchezza[i]) - RIPOSO_PER_ANNO
-			_fine_riposo(i)
 	_serviti_fermi = false
 	# Gli attrezzi del fabbro: falcetti e zappe di metallo (epoca 2).
 	raccolto *= 1.0 + BONUS_CAMPI * attrezzi
@@ -4204,7 +4196,7 @@ func passo() -> void:
 	# Cibo. Le annate magre fanno parte del ciclo normale: si vedono solo nelle scorte, senza avvisi
 	# (decisione di Fede del 25/11/2026). La carestia arriva quando le scorte finiscono.
 	var consumo := pop * (0.8 if razionamento > 0 else 1.0)
-	cibo += raccolto + ultima_caccia + ultima_pesca - consumo
+	cibo += raccolto + ultima_caccia + ultima_pesca + cibo_animali - consumo
 	# Scorta viva: nelle annate cattive le famiglie macellano quanto serve, fino a metà della mandria.
 	ultimi_macellati = 0
 	if cibo < 0.0 and capi >= 1.0:
@@ -4243,9 +4235,9 @@ func passo() -> void:
 		cibo *= 0.9 if granaio_pronto() else 0.7
 	# Il primo cattivo raccolto: una notifica una volta, quando la fame è davvero vicina (dal
 	# 25/11/2026 non ferma più il gioco; il pannello del cibo spiega cosa fare).
-	if not gia_primo_cattivo and anno > ANNO_INIZIO + 2 and raccolto + ultima_caccia + ultima_pesca < consumo and cibo < consumo * 0.25:
+	if not gia_primo_cattivo and anno > ANNO_INIZIO + 2 and raccolto + ultima_caccia + ultima_pesca + cibo_animali < consumo and cibo < consumo * 0.25:
 		gia_primo_cattivo = true
-		_scrivi("Il raccolto quest'anno non basta e le scorte calano: %d di cibo contro un bisogno di %d." % [roundi(raccolto + ultima_caccia + ultima_pesca), roundi(consumo)])
+		_scrivi("Il raccolto quest'anno non basta e le scorte calano: %d di cibo contro un bisogno di %d." % [roundi(raccolto + ultima_caccia + ultima_pesca + cibo_animali), roundi(consumo)])
 		_notifica("Le scorte calano: si può allargare la zona agricola o razionare (clic sul Cibo).", false, mondo_di_px(centro))
 	# Salute: acqua, paludi, affollamento, fame, focolari senza legna.
 	var dm := _d_palude[px(centro)]
@@ -4265,7 +4257,7 @@ func passo() -> void:
 	# Popolazione: le nascite seguono l'abbondanza (decisione di Fede del 25/11/2026).
 	_aggiorna_abbondanza()
 	abbondanza_lenta += (abbondanza - abbondanza_lenta) / ANNI_NASCITE
-	anni_deficit = anni_deficit + 1 if raccolto + ultima_caccia + ultima_pesca < consumo else 0
+	anni_deficit = anni_deficit + 1 if raccolto + ultima_caccia + ultima_pesca + cibo_animali < consumo else 0
 	if carestia == 0.0:
 		pop *= 1.0 + CRESCITA_MASSIMA * (abbondanza_lenta - SOGLIA_CRESCITA) / (1.0 - SOGLIA_CRESCITA)
 	if salute < 35.0:
@@ -4356,34 +4348,13 @@ func massimo_legna() -> float:
 
 
 ## Mesi di cibo in scorta.
-## Anni di coltura dopo cui le famiglie lasciano a riposo il campo `i`.
-func soglia_riposo(i: int) -> float:
-	return ANNI_PRIMA_STANCHEZZA + RIPOSO_DOPO_MIN + float((i * 2654435761) & 0x7fffffff) / float(0x7fffffff) * RIPOSO_DOPO_SPAZIO
+func fattore_stanchezza(_i: int) -> float:
+	return 1.0
 
 
-## Un campo a riposo torna buono quando la stanchezza è sparita (o è sotto i primi segni).
-func _fine_riposo(i: int) -> void:
-	if float(stanchezza.get(i, 0.0)) <= 0.0:
-		stanchezza.erase(i)
-		a_riposo.erase(i)
-	elif a_riposo.has(i) and float(stanchezza[i]) <= ANNI_PRIMA_STANCHEZZA:
-		a_riposo.erase(i)
-
-
-func fattore_stanchezza(i: int) -> float:
-	var a := float(stanchezza.get(i, 0.0))
-	if a <= ANNI_PRIMA_STANCHEZZA:
-		return 1.0
-	return 1.0 - PERDITA_STANCHEZZA * clampf((a - ANNI_PRIMA_STANCHEZZA) / ANNI_STANCHEZZA, 0.0, 1.0)
-
-
-## Campi stanchi: quanti rendono almeno il 10% in meno.
+## Campi stanchi: sempre zero dal 28/11/2026 (stanchezza tolta).
 func campi_stanchi() -> int:
-	var n_stanchi := 0
-	for i in campi:
-		if fattore_stanchezza(i) < 0.9:
-			n_stanchi += 1
-	return n_stanchi
+	return 0
 
 
 func mesi_di_scorta() -> float:
@@ -4517,7 +4488,7 @@ func _resa(i: int) -> float:
 	var vie := 1.0 + (BONUS_STRADA if _campi_strada.has(i) else (BONUS_SENTIERO if _campi_serviti.has(i) else 0.0))
 	var danni := 1.0 - 0.25 * selvaggina if _campi_al_bosco.has(i) else 1.0
 	var famiglie := 1.0 + 0.12 * efficacia_usanze() if politica("raccolto") == "famiglie" else 1.0
-	return RESA_CAMPO * fert(i) * fattore * famiglie * (BONUS_LIMO if limo.has(i) else 1.0) * fattore_stanchezza(i) * (BONUS_STOPPIE if concimati.has(i) else 1.0) \
+	return RESA_CAMPO * fert(i) * fattore * famiglie * (BONUS_LIMO if limo.has(i) else 1.0) * (1.0 + concime) \
 		* (1.08 if anni_sapere > 0 else 1.0) * RESA_TECNICA[tecnica_campo(i)] * vie * danni / AREA_CELLA
 
 
@@ -4967,16 +4938,6 @@ func umore_famiglie() -> Dictionary:
 		if case_razziate.has(l) and anno - int(case_razziate[l]) < ANNI_MEMORIA_RAZZIA:
 			s -= 10.0 * (1.0 - (anno - int(case_razziate[l])) / float(ANNI_MEMORIA_RAZZIA))
 			motivi.append("pesa: la scorreria del " + anno_testo(int(case_razziate[l])))
-		var vicini := 0
-		var stanchi := 0
-		for f in campi:
-			if mondo_di_px(px_di(f)).distance_to(w) < 300.0:
-				vicini += 1
-				if fattore_stanchezza(f) < 0.9:
-					stanchi += 1
-		if vicini > 0 and stanchi > vicini * 0.4:
-			s -= 5.0
-			motivi.append("pesa: i campi vicini sono stanchi")
 		if case_casale.has(l):
 			var sentiero := false
 			var p := px_da_mondo(w.x, w.y)
@@ -5209,8 +5170,11 @@ func _fine() -> void:
 # ---------- passo elastico ed evento soglia 1 (todo voce 6, 26/11/2026) ----------
 
 ## Quanti anni fa un passo della partita: uno nei primi secoli, dieci dopo (ANNI_DECENNIO).
+## Un anno per passo sempre (28/11/2026, Fede: "terrei la velocità più bassa, come nella prima
+## fase"): dopo le prime tappe il tempo non passa più a decenni. Il segno `decenni` resta per il
+## ritmo degli avvisi e dei presagi, più radi nella seconda parte della partita.
 func anni_per_passo() -> int:
-	return ANNI_DECENNIO if decenni else 1
+	return 1
 
 
 func _aggiorna_decenni() -> void:
@@ -5219,8 +5183,8 @@ func _aggiorna_decenni() -> void:
 	if tappa < tappa_di("casali") and anno < ANNO_DECENNI_COMUNQUE:
 		return
 	decenni = true
-	_scrivi("Il villaggio ha messo radici. Da qui il tempo scorre a decenni: le generazioni passano, e conta ciò che resta.", "buono")
-	tutorial(["decenni"], "Il tempo a decenni")
+	_scrivi("Il villaggio ha messo radici: le generazioni passano, e conta ciò che resta.", "buono")
+	tutorial(["decenni"], "Il villaggio ha messo radici")
 
 
 ## La terra coltivabile del contado al raggio massimo (pixel), ricalcolata se il centro cambia.
@@ -5351,7 +5315,7 @@ func cause_di(nome: String) -> Array[String]:
 	var out: Array[String] = []
 	if not fondato:
 		return out
-	var cibo_anno := ultimo_raccolto + ultima_caccia + ultima_pesca
+	var cibo_anno := ultimo_raccolto + ultima_caccia + ultima_pesca + cibo_animali + cibo_animali
 	match nome:
 		"Abbondanza", "Popolazione":
 			if not casali.is_empty():
@@ -5375,7 +5339,12 @@ func cause_di(nome: String) -> Array[String]:
 			if salute < 55.0:
 				out.append("La salute è bassa (%d): pesa sulle nascite." % roundi(salute))
 		"Cibo":
-			out.append("Quest'anno: %d dai campi, %d da caccia e raccolta, %d dalla pesca; se ne mangiano %d." % [roundi(ultimo_raccolto), roundi(ultima_caccia), roundi(ultima_pesca), roundi(pop)])
+			if sbloccato("pascolo"):
+				out.append("Quest'anno: %d dai campi, %d da caccia e raccolta, %d dalla pesca, %d dagli animali; se ne mangiano %d." % [roundi(ultimo_raccolto), roundi(ultima_caccia), roundi(ultima_pesca), roundi(cibo_animali), roundi(pop)])
+				if concime > 0.005:
+					out.append("Il letame degli animali concima i campi: rendono il %d%% in più (al massimo il %d%%, con un capo ogni %d campi)." % [roundi(concime * 100.0), roundi(CONCIME_MASSIMO * 100.0), roundi(1.0 / CAPI_PER_CAMPO)])
+			else:
+				out.append("Quest'anno: %d dai campi, %d da caccia e raccolta, %d dalla pesca; se ne mangiano %d." % [roundi(ultimo_raccolto), roundi(ultima_caccia), roundi(ultima_pesca), roundi(pop)])
 			if attrezzi >= 0.05:
 				out.append("Gli attrezzi di metallo del fabbro: i campi rendono il %d%% in più, caccia e pesca il %d%%." % [roundi(BONUS_CAMPI * attrezzi * 100.0), roundi(BONUS_CACCIA_PESCA * attrezzi * 100.0)])
 			if cibo_anno < pop:
@@ -5399,17 +5368,8 @@ func cause_di(nome: String) -> Array[String]:
 				if int(e["cantiere"]) <= 0 and scorta_attorno(e) < 0.4:
 					out.append("In un tratto di riva il pesce è scarso (%d%%)." % roundi(scorta_attorno(e) * 100.0))
 					break
-			var stanchi := campi_stanchi()
-			if stanchi > 0:
-				out.append("%d campi sono stanchi dopo tanti anni di coltura: rendono meno. Lasciati incolti si riposano; il limo di una piena li rinnova." % stanchi)
-			var riposano := 0
-			for i in campi:
-				if a_riposo.has(i):
-					riposano += 1
-			if riposano > 0:
-				out.append("%d campi stanchi sono lasciati a maggese: tornano buoni in pochi anni, prima se ci pascolano gli animali." % riposano)
-			if ultimi_lavorati + riposano < campi.size():
-				out.append("Mancano braccia: %d campi su %d restano incolti." % [campi.size() - ultimi_lavorati - riposano, campi.size()])
+			if ultimi_lavorati < campi.size():
+				out.append("Mancano braccia: %d campi su %d restano incolti." % [campi.size() - ultimi_lavorati, campi.size()])
 		"Salute":
 			var dm := _d_palude[px(centro)]
 			if dm <= 6.0:
@@ -5502,11 +5462,9 @@ func cause_di(nome: String) -> Array[String]:
 				out.append("Senza zona di pascolo gli animali stanno attorno alle case: non più di %d capi. Stendi il pascolo (Territorio) su prati, radure e margini del bosco." % roundi(CAPI_ATTORNO_CASE))
 			else:
 				var e := ettari_pascolo()
-				out.append("Il pascolo nutre fino a %d capi: %s ha di prato, %s di bosco, %s di maggese, %s di stoppie." % [roundi(portata_capi), _ha(e["prato"]), _ha(e["bosco"]), _ha(e["maggese"]), _ha(e["stoppie"])])
+				out.append("Il pascolo nutre fino a %d capi: %s ha di prato, %s di bosco, %s di stoppie." % [roundi(portata_capi), _ha(e["prato"]), _ha(e["bosco"]), _ha(e["stoppie"])])
 			if erba < 0.05:
 				out.append("L'erba è finita: la mandria non cresce più. Serve più pascolo.")
-			if maggese.size() > 0:
-				out.append("%d campi stanchi sono a maggese: gli animali li concimano e si riposano più in fretta." % maggese.size())
 			if pascolo_eccessivo > 0.3:
 				out.append("Troppi animali sui pendii: la terra scende e le piene arrivano più spesso.")
 			if ultimi_macellati > 0:

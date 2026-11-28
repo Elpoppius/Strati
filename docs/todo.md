@@ -81,7 +81,9 @@ In tutto **7–10 ore di lavoro di Claude**, cioè 2–3 giornate, più le confe
 
 ## Per chi riprende: il lavoro in ordine
 
-### F. [~] Correzioni dalla partita di Fede del 28/11/2026 mattina
+### F. [~] Correzioni dalle partite di Fede del 28/11/2026
+**Pomeriggio (decisioni di Fede, diario):** risemina spenta di partenza e bosco in 60 anni; via stanchezza e maggese; pascolo che dà cibo e concima; resa dei campi +20%; un anno per passo sempre. **Da guardare:** villaggi di 1400–1500 abitanti a 500 anni, legna più stretta (41% del tempo sotto 20 dopo il 300° anno), 59% degli alberi tolti entro 1 km.
+**Mattina:**
 **Fatto** (diario del 28/11): ricrescita del bosco riseminato (era bloccata: legna a zero); alberi ×4 e 12 alberi l'anno per legnaia; legnaia su due lotti per due; case vuote con margine e niente case gratis dopo le scorrerie; maggese dei campi stanchi; ricrescita a turno (prestazioni). **Fatto anche:** legnaia che si allarga (quattro famiglie con la catasta quasi vuota, opzione 2 di Fede); misura degli alberi tolti alla vista. **Da fare:** profilo "fede" in `giocatore_umano.gd` dal suo registro (richiesta di Fede, 10:26); fotogrammi lenti con gli strumenti sentiero, pascolo e legnaia; scorrerie forse troppo fitte (12 in una partita); conferma di Fede sulle proposte (soglia del maggese, margine delle case).
 
 ### E. [ ] Calibrare i ritmi di cibo, legna e abitanti (Fede, 27/11/2026 22:53: "fondamentale ora è calibrare i ritmi di gioco legna/cibo/abitanti")

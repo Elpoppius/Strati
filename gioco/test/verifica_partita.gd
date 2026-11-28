@@ -292,21 +292,11 @@ func _verifica_famiglia(p: Partita, sim: SimVillaggio) -> void:
 ## Campo stanco visibile (proposta confermata da Fede il 26/11/2026): la stanchezza e il maggese
 ## arrivano allo shader del terreno.
 func _verifica_campo_stanco(p: Partita, sim: SimVillaggio) -> void:
+	# Stanchezza e maggese tolti il 28/11/2026 (Fede): nessun campo si disegna stanco.
 	if sim.campi.is_empty():
-		controlla(false, "servono campi per provare il campo stanco")
 		return
-	var i: int = sim.campi[0]
-	var prima = sim.stanchezza.get(i)
-	sim.stanchezza[i] = SimVillaggio.ANNI_PRIMA_STANCHEZZA + SimVillaggio.ANNI_STANCHEZZA
 	p.vista.sincronizza()
-	var mt: ShaderMaterial = _s.terreno.materiale
-	controlla(mt.get_shader_parameter("stanchezza_campi") != null and p.vista.stanchezza_disegnata(i) > 0.95, "un campo stanchissimo si vede stanco sulla mappa (%.2f)" % p.vista.stanchezza_disegnata(i))
-	sim.stanchezza.erase(i)
-	p.vista.sincronizza()
-	controlla(p.vista.stanchezza_disegnata(i) == 0.0, "riposato, il campo torna come prima")
-	if prima != null:
-		sim.stanchezza[i] = prima
-		p.vista.sincronizza()
+	controlla(p.vista.stanchezza_disegnata(sim.campi[0]) == 0.0 and sim.campi_stanchi() == 0, "i campi non si stancano più (stanchezza e maggese tolti)")
 
 
 ## Correzioni dalla prova di Fede del 26/11/2026 sera (todo, voce C).
@@ -431,7 +421,7 @@ func _verifica_decenni(p: Partita, sim: SimVillaggio, h: Hud) -> void:
 		h.chiudi_scelta()
 		fotogrammi += 1
 	p.imposta_velocita(0)
-	controlla(sim.anno >= prima + 10, "a decenni un passo fa dieci anni (%d anni in %d fotogrammi)" % [sim.anno - prima, fotogrammi])
+	controlla(sim.anno >= prima + 10 and sim.anni_per_passo() == 1, "anche con il villaggio radicato il tempo va un anno alla volta (%d anni in %d fotogrammi)" % [sim.anno - prima, fotogrammi])
 	sim.decenni = false
 
 
