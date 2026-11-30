@@ -71,7 +71,7 @@ func _initialize() -> void:
 func _scrivi(file: String) -> void:
 	if _serie:
 		var fs := FileAccess.open(file + ".serie.csv", FileAccess.WRITE)
-		fs.store_string("profilo,sito,seme,eta,pop,case,affollamento,cibo,raccolto,caccia,pesca,consumo,abbondanza,legna,massimo_legna,tronchi,consumo_legna,capacita_taglio,legnaie,campi,zona,boscaioli,salute,consenso,tappa,decenni,celle_tagliate,raggio_taglio,attese_casa,alberi_1km,campi_1km,taglio_1km,case_1km,alberi_3km,campi_3km,taglio_3km,case_3km,alberi_mappa,tolti_mappa,epoca,tecnica,campi_vecchi,ammodernamento,attrezzi,potenziale\n" + "\n".join(_righe_serie) + "\n")
+		fs.store_string("profilo,sito,seme,eta,pop,case,affollamento,cibo,raccolto,caccia,pesca,consumo,abbondanza,legna,massimo_legna,tronchi,consumo_legna,capacita_taglio,legnaie,campi,zona,boscaioli,salute,consenso,tappa,decenni,celle_tagliate,raggio_taglio,attese_casa,alberi_1km,campi_1km,taglio_1km,case_1km,alberi_3km,campi_3km,taglio_3km,case_3km,alberi_mappa,tolti_mappa,epoca,tecnica,campi_vecchi,ammodernamento,attrezzi,potenziale,capacita_terra,freno_terra,freno_tetto\n" + "\n".join(_righe_serie) + "\n")
 		fs.close()
 	var f := FileAccess.open(file, FileAccess.WRITE)
 	f.store_string("\n".join(_righe) + "\n")
@@ -335,6 +335,7 @@ func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dicti
 				riga = ",%d,%d,%d,%d,%d,%d,%d,%d,%d,%d" % [t[1000][0], t[1000][1], t[1000][2], t[1000][3], t[3000][0], t[3000][1], t[3000][2], t[3000][3], m[0], m[1] + m[2] + m[3]]
 			_righe_serie[-1] += riga
 			_righe_serie[-1] += ",%d,%d,%d,%d,%.2f,%d" % [sim.epoca, sim.tecnica_corrente, sim.campi_da_ammodernare(), 1 if sim.ammodernamenti["agricolo"] else 0, sim.attrezzi, roundi(sim.raccolto_potenziale)]
+			_righe_serie[-1] += ",%d,%.2f,%.2f" % [roundi(sim.capacita_terra), sim.freno_terra, sim.freno_tetto]
 		if sim.stat["carestie"] + int(sim.stat.get("flessioni", 0)) > prima and sim.pop < pop_prima * 0.9:
 			gravi += 1
 		if sim.fondato:

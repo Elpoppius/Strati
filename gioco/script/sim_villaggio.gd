@@ -257,6 +257,24 @@ var abbondanza := 0.0
 ## che la terra regge, e un'annata cattiva può portare la fame.
 const ANNI_NASCITE := 15.0
 var abbondanza_lenta := 0.0
+## Una famiglia nuova ha bisogno di un campo e di un tetto (30/11/2026, Fede: "come possiamo gestire
+## la crescita demografica così veloce senza andare continuamente a debito?"; regola proposta da
+## Claude, "perfetto vai"). Con il ritardo delle nascite il villaggio sfondava il limite della terra
+## e andava a debito a ogni giro. Ora le famiglie nuove si fermano quando la terra non ha più cibo da
+## dare (campi possibili nella zona agricola, contati in cibo: l'aratro fa posto a più famiglie) e
+## quando le case restano indietro. Numeri di Claude: si cresce pieni con la terra che può dare il
+## 40% in più del bisogno, ci si ferma al 15% in più (un margine per le annate cattive); ci si ferma
+## con il 15% delle famiglie senza casa.
+const RISERVA_TERRA := 0.15
+const MARGINE_TERRA := 0.25
+const SENZA_CASA_FERMO := 0.15
+## Cibo che la terra può dare (campi, zona ancora da dissodare, caccia, pesca, animali) e i due freni
+## della crescita (0–1), ricalcolati ogni anno.
+var capacita_terra := 0.0
+var freno_terra := 1.0
+var freno_tetto := 1.0
+var _attesa_campi := 0.0
+var _zona_libera := 0
 ## Anni di fila in cui il cibo dell'anno non basta: lo dice il pannello di focus.
 var anni_deficit := 0
 var parti_abbondanza := {"cibo": 0.0, "salute": 0.0, "spazio": 0.0}
@@ -1274,7 +1292,11 @@ func _dissoda_zona() -> int:
 		attesa += _resa_attesa(i)
 	_serviti_fermi = false
 	var mancante := fabbisogno - attesa
-	if mancante <= 0.0:
+	_attesa_campi = attesa
+	# Quanta terra resta da dissodare (per il freno della crescita): si conta ogni anno se servono
+	# campi, altrimenti ogni 5 anni (costa).
+	var conta_libera := mancante > 0.0 or (anno - ANNO_INIZIO) % 5 == 0
+	if mancante <= 0.0 and not conta_libera:
 		zona_piena = false
 		return 0
 	var braccia := int(pop * 0.55 / 3.0 * AREA_CELLA)
@@ -1296,6 +1318,10 @@ func _dissoda_zona() -> int:
 			continue
 		candidati.append(i)
 	_px_case_fermi = false
+	_zona_libera = candidati.size()
+	if mancante <= 0.0:
+		zona_piena = false
+		return 0
 	# Zona piena: niente avviso (decisione di Fede del 25/11/2026), lo dice la mappa.
 	zona_piena = candidati.is_empty()
 	if candidati.is_empty():
@@ -4428,8 +4454,13 @@ func passo() -> void:
 	_aggiorna_abbondanza()
 	abbondanza_lenta += (abbondanza - abbondanza_lenta) / ANNI_NASCITE
 	anni_deficit = anni_deficit + 1 if raccolto + ultima_caccia + ultima_pesca + cibo_animali < consumo else 0
+	_aggiorna_freni_crescita()
 	if carestia == 0.0:
-		pop *= 1.0 + CRESCITA_MASSIMA * (abbondanza_lenta - SOGLIA_CRESCITA) / (1.0 - SOGLIA_CRESCITA)
+		var spinta := (abbondanza_lenta - SOGLIA_CRESCITA) / (1.0 - SOGLIA_CRESCITA)
+		# Le famiglie nuove (un campo e un tetto) frenano solo la crescita, non il calo.
+		if spinta > 0.0:
+			spinta *= minf(freno_terra, freno_tetto)
+		pop *= 1.0 + CRESCITA_MASSIMA * spinta
 	if salute < 35.0:
 		pop *= 0.98
 	_aggiorna_consenso()
@@ -4491,6 +4522,29 @@ func passo() -> void:
 		_fine()
 	if epoca == 2 and anno >= ANNO_FINE_EPOCA2 and not finito:
 		_fine_epoca2()
+
+
+## I due freni della crescita (30/11/2026): la terra che ha ancora cibo da dare e le case.
+func _aggiorna_freni_crescita() -> void:
+	if campi.is_empty() and zona.is_empty():
+		# Prima dei campi (villaggio appena fondato o senza agricoltura): niente freno della terra.
+		capacita_terra = 0.0
+		freno_terra = 1.0
+	else:
+		if zona.is_empty() or not fonti["agricoltura"]:
+			# Senza zona agricola (o con l'agricoltura spenta) _dissoda_zona non conta i campi.
+			_zona_libera = 0
+			_attesa_campi = 0.0
+			if fonti["agricoltura"]:
+				_aggiorna_campi_serviti()
+				_serviti_fermi = true
+				for i in campi:
+					_attesa_campi += _resa_attesa(i)
+				_serviti_fermi = false
+		var media := _attesa_campi / float(campi.size()) if not campi.is_empty() else RESA_CAMPO * 0.6 / AREA_CELLA
+		capacita_terra = _attesa_campi + _zona_libera * media + ultima_caccia + ultima_pesca + cibo_animali
+		freno_terra = clampf((capacita_terra / maxf(pop, 1.0) - 1.0 - RISERVA_TERRA) / MARGINE_TERRA, 0.0, 1.0)
+	freno_tetto = clampf(1.0 - affollamento / SENZA_CASA_FERMO, 0.0, 1.0)
 
 
 ## Abbondanza (decisione di Fede del 25/11/2026): cibo che avanza (scorte in mesi), salute, spazio.

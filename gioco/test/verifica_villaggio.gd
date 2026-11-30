@@ -1125,6 +1125,29 @@ func _initialize() -> void:
 	t._ammoderna()
 	controlla(t.campi.size() == n_campi and t.campi_da_ammodernare() < n_campi - 1 and t.cibo == 1000.0 and t.braccia_ammodernamento > 0.0, "l'ammodernamento rifà i campi vecchi pagando in braccia, non in cibo, senza aggiungerne (%.0f campi di lavoro)" % t.braccia_ammodernamento)
 	controlla(SimVillaggio.BRACCIA_TECNICA[1] < SimVillaggio.BRACCIA_TECNICA[0] and SimVillaggio.RESA_TECNICA[1] > SimVillaggio.RESA_TECNICA[0], "con l'aratro un campo rende di più e chiede meno braccia")
+	# Una famiglia nuova ha bisogno di un campo e di un tetto (30/11/2026, Fede): i freni della crescita.
+	var att0 := t._attesa_campi
+	var lib0 := t._zona_libera
+	var aff0 := t.affollamento
+	var zona0 := t.zona.duplicate()
+	if t.zona.is_empty():
+		t.zona[t.campi[0]] = true
+	t._zona_libera = 0
+	t.affollamento = 0.0
+	t._attesa_campi = t.pop * 3.0
+	t._aggiorna_freni_crescita()
+	var pieno := t.freno_terra
+	t._attesa_campi = maxf(t.pop * 1.0 - t.ultima_caccia - t.ultima_pesca - t.cibo_animali, 0.0)
+	t._aggiorna_freni_crescita()
+	var fermo := t.freno_terra
+	t.affollamento = SimVillaggio.SENZA_CASA_FERMO
+	t._aggiorna_freni_crescita()
+	controlla(pieno == 1.0 and fermo == 0.0 and t.freno_tetto == 0.0, "le famiglie nuove si fermano quando la terra non dà più cibo (%.2f → %.2f) o mancano le case (%.2f)" % [pieno, fermo, t.freno_tetto])
+	t._attesa_campi = att0
+	t._zona_libera = lib0
+	t.affollamento = aff0
+	t.zona = zona0
+	t._aggiorna_freni_crescita()
 	controlla(t.tecnica_campo(vecchio) == 0 or t._resa(vecchio) > resa_zappa, "un campo ammodernato rende di più")
 	for k in 50:
 		t._ammoderna()
