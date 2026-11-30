@@ -25,6 +25,9 @@ const LENTI_PER_INTERVALLO := 5
 ## o se ne apre una nuova, si cambia questo elenco.
 const PROVE := [
 	# Tutte le prove aperte per la prova al PC di Fede (aggiornate il 26/11/2026 notte, todo).
+	"Schermata iniziale e tutorial guidato (tempo fermo, Più tardi, Salta)",
+	"Bosco tagliato un albero alla volta, radura che resta",
+	"Senza tutorial: scheda breve \"Hai accesso a una nuova tecnologia\"",
 	"Legnaia 2×2: il bosco riseminato ricresce, legna non a zero",
 	"Maggese: i campi stanchi riposano e tornano buoni",
 	"Case: niente crolli e ritorni con la legna a zero",
