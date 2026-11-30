@@ -13,19 +13,23 @@ extends RefCounted
 ## il tempo scorre continuo e si ferma da solo nei momenti decisivi; presagi veri e falsi.
 ## La grafica legge lo stato (case, campi, sentieri, granaio) e lo disegna (VistaVillaggio).
 
-const ANNO_INIZIO := -6000
+## Inizio della partita: 4000 a.C. dal 30/11/2026 notte (Fede: "e se riducessimo il tempo dal 6000 a
+## un tempo più ravvicinato?", poi "4000 da solo"). Con il 6000 il villaggio si riempiva in 500–900
+## anni e aspettava il metallo per altri 2000–2500; ora l'attesa è di circa 500 anni per chi gioca bene
+## e 130 per il casual (proiezioni). Le date dei primi secoli qui sotto si contano dall'inizio.
+const ANNO_INIZIO := -4000
 ## La partita non finisce più a cinque secoli (Fede, 26/11/2026: "aumenta il periodo della demo"):
 ## arriva fino all'evento soglia 1, nella finestra 3000–1800 a.C. ANNO_FINE resta come riparo.
 const ANNO_FINE := -1700
 ## Le prove automatiche giocano i primi cinque secoli, come prima (si confrontano con le misure
 ## vecchie); le partite lunghe si chiedono a parte.
-const ANNO_PROVE := -5500
+const ANNO_PROVE := ANNO_INIZIO + 500
 ## Passo elastico (todo voce 6; proposta di Claude approvata da Fede il 26/11/2026): un anno per
 ## passo nei primi quattro secoli (le pedine), poi un decennio. Le regole restano per anno: la partita
-## calcola i dieci anni uno per uno (`anni_per_passo`). Il decennio comincia dal 5600 a.C. se il
-## villaggio è arrivato alla tappa Territorio, altrimenti quando ci arriva, e comunque dal 5200.
-const ANNO_DECENNI := -5600
-const ANNO_DECENNI_COMUNQUE := -5200
+## calcola i dieci anni uno per uno (`anni_per_passo`). Il decennio comincia 400 anni dopo l'inizio se il
+## villaggio è arrivato alla tappa Territorio, altrimenti quando ci arriva, e comunque dopo 800 anni.
+const ANNO_DECENNI := ANNO_INIZIO + 400
+const ANNO_DECENNI_COMUNQUE := ANNO_INIZIO + 800
 const ANNI_DECENNIO := 10
 ## Evento soglia 1, "il metallo e lo scambio" (era-origini.md § 5; regole proposte da Claude e
 ## approvate da Fede il 26/11/2026): presagi dal 3300 a.C., evento dal 3000 quando il territorio è

@@ -15,7 +15,7 @@ La mappa è un archetipo pedecollinare emiliano; la cronologia di riferimento è
 
 | Periodo | Date indicative | Nell'area | Nel gioco |
 |---|---|---|---|
-| Neolitico antico | dal 6000 a.C. (la pianura padana soprattutto dalla seconda metà del VI millennio) | cultura di Fiorano: villaggi di capanne, primi campi; a Lugo di Romagna anche un recinto del villaggio | **Epoca 1.** Inizio della partita al 6000 a.C. |
+| Neolitico antico | dal 6000 a.C. (la pianura padana soprattutto dalla seconda metà del VI millennio) | cultura di Fiorano: villaggi di capanne, primi campi; a Lugo di Romagna anche un recinto del villaggio | **Epoca 1.** Inizio della partita al 6000 a.C. fino al 30/11/2026; ora al 4000 a.C. |
 | Neolitico medio | V millennio a.C. | cultura dei vasi a bocca quadrata | epoca 1 |
 | Neolitico recente | circa 4300–3600 a.C. | Chassey e bocca quadrata convivono in Emilia, con contatti scarsi e forse tensioni | epoca 1: prime scorrerie plausibili |
 | Età del Rame | circa 3500–2200 a.C. | primi metalli | finestra dell'evento soglia 1 (~3000–1800 a.C.) |
@@ -24,7 +24,8 @@ La mappa è un archetipo pedecollinare emiliano; la cronologia di riferimento è
 | Bronzo finale | circa 1150–950 a.C. | popolazione dispersa | epoca 2 |
 | Prima età del Ferro | fine X – VIII secolo a.C. | attorno a Bologna almeno cinque abitati, abbandonati nell'VIII secolo a favore del centro protourbano: Felsina nasce dall'unione di più villaggi | epoca 2: casali che si uniscono nel centro; finestra dell'evento soglia 2 (~900–600 a.C.) |
 
-- **[Deciso, 25/11/2026]** La partita comincia nel **6000 a.C.** I primi quattro secoli servono a **mettere le pedine**: fondazione, prime tappe, il villaggio che prende forma con calma.
+- **[Deciso, 30/11/2026 notte]** La partita comincia nel **4000 a.C.** (Fede: "e se riducessimo il tempo dal 6000 a un tempo più ravvicinato?", "4000 da solo"): con il 6000 il villaggio si riempiva in 500–900 anni e aspettava il metallo per altri 2000–2500. Il villaggio nasce nel Neolitico medio-recente.
+- *[Deciso, 25/11/2026, superato il 30/11]* La partita comincia nel 6000 a.C. I primi quattro secoli servono a **mettere le pedine**: fondazione, prime tappe, il villaggio che prende forma con calma.
 - **[Deciso, 25/11/2026] Il tempo dell'epoca 1.** L'evento soglia 1 ha la finestra dal 3000 a.C. circa: l'epoca 1 dura quindi almeno 3000 anni, mentre oggi il villaggio riempie il territorio in 300 e il prototipo ne gioca 500. Un passo della simulazione elastico: un anno per passo nei primi quattro secoli (le pedine), poi un decennio per passo quando il villaggio è avviato (i pilastri prevedono per le Origini un tempo "a secoli o decenni"). A 2 passi al secondo, 3000 anni durerebbero circa 5 minuti di gioco dopo i primi 400. In mezzo, gli eventi d'epoca del Neolitico (nuove colture, contatti, scorrerie) e il ciclo della terra tengono vivo il villaggio. Le regole del villaggio andrebbero scritte per anno e moltiplicate per il passo.
 
 ## 3. Nomenclatura

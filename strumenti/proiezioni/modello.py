@@ -81,9 +81,11 @@ def raggio_contado(pop: float) -> float:
     return min(max(C["CONTADO_MIN"] + (pop - 30) * C["CONTADO_PER_ABITANTE"], C["CONTADO_MIN"]), C["CONTADO_MAX"])
 
 
-def proietta(sito: str, p: Profilo, anni: int = 5300, stima_resa: float = 1.0, freno: bool = True) -> dict:
-    """Una partita media. stima_resa < 1 rifà il gioco di prima del 30/11 sera (stima della terra
+def proietta(sito: str, p: Profilo, anni: int = None, stima_resa: float = 1.0, freno: bool = True) -> dict:
+    """Una partita media, di norma dall'inizio (ANNO_INIZIO) alla fine dell'epoca 2. stima_resa < 1 rifà il gioco di prima del 30/11 sera (stima della terra
     più bassa del vero); freno=False quello di prima del freno "un campo e un tetto"."""
+    if anni is None:
+        anni = C["ANNO_FINE_EPOCA2"] - C["ANNO_INIZIO"]
     s = SITI[sito]
     pop, cibo_anni, salute = 30.0, 45.0 / 30.0, 70.0
     ab_lenta = 0.9   # il villaggio nasce con scorte e salute buone

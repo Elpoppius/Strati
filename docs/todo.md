@@ -96,7 +96,7 @@ In tutto **7–10 ore di lavoro di Claude**, cioè 2–3 giornate, più le confe
 5. [x] Limiti dei sentieri; limite del villaggio leggibile (linea del contado con il Sentiero, inizio rosso fuori dal territorio).
 6. [x] Risemina: testo della scheda corretto; risemina delle radure vecchie (Fede, 30/11 notte).
 7. [x] Piene grandi: peso del disboscamento da 3 a 1 (Fede: "abbassa il moltiplicatore").
-8. [ ] **(?)** Attesa fra territorio pieno e metallo: Fede, "bisogna calibrare il bilanciamento"; proposte con le proiezioni nel diario del 30/11 notte (2), da scegliere.
+8. [x] Attesa fra territorio pieno e metallo: la partita comincia al 4000 a.C. (Fede, "4000 da solo"); attesa 110–600 anni nelle partite lunghe. **(?)** Scorrerie doppie da subito (1,6 a partita nei primi 500 anni, prima 0,96).
 9. [ ] Costo dell'anno nei villaggi grandi: 72 ms (case 20, traffico 15, dissodamento 14, zone di taglio 7,5): 9 fps a 15 anni al secondo.
 
 ### H. [~] Equilibrio del cibo e proiezioni (30/11/2026 sera, diario)

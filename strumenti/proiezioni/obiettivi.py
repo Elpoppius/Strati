@@ -31,7 +31,7 @@ PREMIARE = {
 ESPERTO = "genere"
 
 
-def valuta(anni: int = 5300, stampa: bool = True) -> dict:
+def valuta(anni: int = None, stampa: bool = True) -> dict:
     righe = {}
     for nome, prof in m.PROFILI.items():
         for sito in m.SITI:

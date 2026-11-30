@@ -2,6 +2,16 @@
 
 Voci più recenti in cima.
 
+## 30/11/2026 (notte, 3) — la partita comincia al 4000 a.C.
+**Decisione di Fede** (22:24–22:26): "e se invece riducessimo il tempo dal 6000 a un tempo più ravvicinato?"; fra le proposte di Claude (4500 a.C. con il contado che si allarga col tempo, oppure 4000 a.C. da solo): **"4000 da solo"**. Il contado resta com'è (cresce con gli abitanti); la crescita che rallenta resta solo una prova delle proiezioni.
+**Fatto** (Claude): `ANNO_INIZIO` −6000 → −4000; le date dei primi secoli si contano dall'inizio (`ANNO_PROVE` +500, `ANNO_DECENNI` +400, `ANNO_DECENNI_COMUNQUE` +800); restano fisse le date storiche (presagi del metallo dal 3300, evento soglia dal 3000, scorrerie doppie dal 4300). Proiezioni: la durata della partita ora segue `ANNO_INIZIO`. Documenti: `era-origini.md`, `specchietto.md`, `prototipo0-godot.md`.
+**Prove:**
+- 12 verifiche superate (quella delle scorrerie doppie ora confronta prima e dopo il 4300).
+- 72 partite brevi (500 anni): abitanti 1065 / 1061 / 1458 / 484 (come prima), carestie 0–0,6, nessun abbandono. **Scorrerie 1,6 a partita (prima 0,96):** dal 4000 sono doppie da subito.
+- 12 partite lunghe fino al 700 a.C. ("fede" e "chi legge"): villaggio pieno dopo 400–620 anni (Dosso e Gessi 850–890), attesa del metallo **110–600 anni** (prima 2000–2500); legna sotto 20 l'1–4% del tempo (Pianura aperta con "chi legge" 34%, Sperone 13%; prima 50–63%); cibo scarso 2–13%; officina e recinto in 12 villaggi su 12; abitanti al 700 a.C. 900–2760. Scorrerie 3–12 a partita in 3300 anni (prima 0–12 in 5300).
+**Da decidere con Fede:** le scorrerie doppie dal 4300 a.C. ora valgono da subito: tenerle (storia: Neolitico recente) o farle partire semplici e raddoppiare più avanti?
+**Prossimo passo:** la prova di Fede al PC (Pull).
+
 ## 30/11/2026 (notte, 2) — risposte di Fede: piene, risemina, limite del villaggio, calibrazione
 **Decisioni di Fede** (22:06), sui quattro punti della voce sotto: "1- abbassa il moltiplicatore; 2- sì, risemina è risemina; 3- bisogna calibrare il bilanciamento; 4- basta capire come gestire il limite del villaggio".
 **Fatto** (Claude; numeri di Claude):

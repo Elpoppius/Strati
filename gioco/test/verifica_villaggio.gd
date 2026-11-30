@@ -309,8 +309,11 @@ func _verifica_scorrerie(d: MappaDati) -> void:
 	controlla(sparso > base * 1.2, "i casali espongono di più (%.4f contro %.4f)" % [sparso, base])
 	s.casali = []
 	var dopo := s.anno
+	# Dal 30/11/2026 notte la partita comincia al 4000 a.C.: le scorrerie sono già doppie da subito.
+	s.anno = SimVillaggio.ANNO_SCORRERIE_FREQUENTI - 1
+	var rare := float(s.calcola_rischio_scorrerie()["p"])
 	s.anno = SimVillaggio.ANNO_SCORRERIE_FREQUENTI
-	controlla(is_equal_approx(float(s.calcola_rischio_scorrerie()["p"]), base * 2.0), "dal 4300 a.C. le scorrerie sono il doppio")
+	controlla(is_equal_approx(float(s.calcola_rischio_scorrerie()["p"]), rare * 2.0), "dal 4300 a.C. le scorrerie sono il doppio")
 	s.anno = dopo
 	controlla(base > 0.0005 and base < SimVillaggio.PROB_SCORRERIA, "rischio di un villaggio medio, ricco: %.4f l'anno (una ogni %d anni)" % [base, roundi(1.0 / base)])
 	# Primi segni: ferma il gioco una volta (tutorial e scelta) e apre politica e torre.
