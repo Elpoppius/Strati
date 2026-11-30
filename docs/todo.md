@@ -93,10 +93,10 @@ In tutto **7–10 ore di lavoro di Claude**, cioè 2–3 giornate, più le confe
 2. [~] Omini che spariscono a ogni anno: memoria delle figure non più rifatta ogni anno; da confermare al PC.
 3. [x] Zona → Campi, Campo → Orto (Fede).
 4. [x] Casali fuori dal bosco.
-5. [~] Limiti dei sentieri: regola proposta da Claude, da confermare (`prototipo0-godot.md`).
-6. [x] Risemina: testo della scheda corretto; **(?)** risemina delle radure vecchie.
-7. [ ] **(?)** Piene grandi troppo frequenti col disboscamento e senza notifica.
-8. [ ] **(?)** Attesa fra territorio pieno (3600 a.C.) e metallo (3000 a.C.).
+5. [x] Limiti dei sentieri; limite del villaggio leggibile (linea del contado con il Sentiero, inizio rosso fuori dal territorio).
+6. [x] Risemina: testo della scheda corretto; risemina delle radure vecchie (Fede, 30/11 notte).
+7. [x] Piene grandi: peso del disboscamento da 3 a 1 (Fede: "abbassa il moltiplicatore").
+8. [ ] **(?)** Attesa fra territorio pieno e metallo: Fede, "bisogna calibrare il bilanciamento"; proposte con le proiezioni nel diario del 30/11 notte (2), da scegliere.
 9. [ ] Costo dell'anno nei villaggi grandi: 72 ms (case 20, traffico 15, dissodamento 14, zone di taglio 7,5): 9 fps a 15 anni al secondo.
 
 ### H. [~] Equilibrio del cibo e proiezioni (30/11/2026 sera, diario)

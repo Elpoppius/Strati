@@ -2,6 +2,20 @@
 
 Voci più recenti in cima.
 
+## 30/11/2026 (notte, 2) — risposte di Fede: piene, risemina, limite del villaggio, calibrazione
+**Decisioni di Fede** (22:06), sui quattro punti della voce sotto: "1- abbassa il moltiplicatore; 2- sì, risemina è risemina; 3- bisogna calibrare il bilanciamento; 4- basta capire come gestire il limite del villaggio".
+**Fatto** (Claude; numeri di Claude):
+- **Piene grandi:** il peso del disboscamento scende da 3 a 1 (`PESO_DISBOSCAMENTO_PIENE`): al più il doppio, non il quadruplo; nel villaggio di Fede una ogni 400 anni circa invece di 230. Nelle 72 partite brevi 0,29 piene grandi a partita (prima 0,40).
+- **Risemina delle radure vecchie:** con la risemina accesa la legnaia ripianta anche le radure lasciate prima, dalla più vicina, 10 celle l'anno (`RADURE_RIPIANTATE_ANNO`, `_ripianta_radure`; sulla mappa `UsoSuolo.ripianta_cella`, gli alberi tornano giovani e crescono). Villaggio di Fede rigiocato: in 50 anni il fronte delle legnaie con la risemina passa da 470–590 m a 60–120 m, la catasta torna piena (1300–1390) e anche la legnaia 1, che era morta, taglia di nuovo. Testo della scheda aggiornato; verifica nuova.
+- **Limite del villaggio leggibile:** con lo strumento Sentiero si vede la linea tratteggiata del contado (come con Campi e Orto); il punto d'inizio fuori dal territorio è rosso ("Fuori dal territorio") e il primo clic lì non fissa l'inizio; i messaggi nominano la linea tratteggiata e gli edifici lontani.
+- Prove: 12 verifiche superate; 72 partite brevi: 1042 / 1072 / 1440 / 504 abitanti a 500 anni (uguali a prima), carestie 0–0,6.
+**Calibrazione (punto 3), con le proiezioni:** oggi il villaggio è pieno (95% degli abitanti del 3000 a.C.) fra il 5550 e il 5100 a.C. per tutti i profili: poi 2000–2500 anni di attesa fino al metallo. Ho aggiunto al modello (`modello.py`) una crescita che rallenta oltre una grandezza (`ABITANTI_CRESCITA_PIENA`, `ESPONENTE_CRESCITA`; nel gioco non c'è ancora). Proiezioni (casual / chi legge / esperto):
+- oggi: pieno al 5130 / 5530 / 5540 a.C.; a 500 anni 602 / 1540 / 1769 abitanti (esperto ×2,9); al 3000 a.C. 1553 / 1583 / 1792;
+- rallenta oltre 400 abitanti (esponente 3): pieno al 3760 / 3850 / 3630; a 500 anni 537 / 763 / 792 (×1,5); al 3000 a.C. 1415 / 1451 / 1548;
+- rallenta oltre 300 (esponente 2,5): pieno al 3580 / 3640 / 3450; a 500 anni 480 / 655 / 674 (×1,4); al 3000 a.C. 1374 / 1410 / 1493.
+I primi 60 abitanti arrivano sempre in 90 anni. Il prezzo: il vantaggio dell'esperto nei primi secoli scende da ×2,9 a ×1,4–1,5. **Da decidere con Fede** prima di toccare il gioco.
+**Prossimo passo:** la scelta di Fede sulla calibrazione; poi una prova dei giocatori "umani" e partite lunghe fino al 700 a.C.
+
 ## 30/11/2026 (notte) — prova di Fede al PC: registro, risorse contro le formule, correzioni
 **Partita di Fede** (registro `sessione-2026-11-30-201902`, commit c9da37d, GTX 1050; salvataggi automatici `automatico-2026-11-30-2048xx/2049xx`, letti con l'app desktop): dal 6000 al 700 a.C. in 30 minuti, tutorial saltato subito; 7 legnaie (risemina su 5, poi 3 messe a riposo), officina, recinto, abitato, 36 sentieri; alla fine 1830 abitanti. Nessun errore. Fps mediano 47 a un anno al secondo, 8–10 a 15 anni al secondo; 385 fotogrammi lenti (mediana 118 ms), quasi tutti "anno che passa".
 **Cosa ha scritto Fede:** omini che spariscono e ricompaiono a ogni anno; ritmo grafico della legna perfetto; risorse da confrontare con le formule ("sicuramente non c'è stata ansia"); limiti cittadini (sentieri su tutta la mappa); "Zona" non si capisce finché non ci si passa sopra: Campi, e Campo diventa Orto; case in mezzo ai boschi; foto del campo sotto il bosco (segnalibro 1, 4420 a.C.); al 3600 a.C. tutto lo spazio occupato e solo da aspettare; la scheda del fabbro si chiude e bisogna mettere in pausa; risemina forse buggata; verificare il registro.

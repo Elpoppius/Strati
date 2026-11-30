@@ -365,6 +365,28 @@ func abbatti_albero(x: float, z: float, ripianta: bool) -> void:
 	_tocca_blocco(cella(x, z))
 
 
+## Una radura vecchia ripiantata (risemina, 30/11/2026 notte): gli alberi tolti per sempre tornano
+## come alberi giovani che crescono, e la cella ricresce dalle ceppaie.
+func ripianta_cella(c: Vector2i) -> void:
+	if c.x < 0 or c.y < 0 or c.x >= n or c.y >= n:
+		return
+	bloccate.erase(c)
+	ceppaie[c] = true
+	var p := centro(c)
+	var arr := alberi.alberi_nel_blocco(Vector2i(floori(p.x / Alberi.LATO_BLOCCO), floori(p.y / Alberi.LATO_BLOCCO))) if alberi else PackedFloat32Array()
+	var k := Alberi.CAMPI
+	for t in arr.size() / k:
+		var x := arr[t * k]
+		var z := arr[t * k + 1]
+		if cella(x, z) != c:
+			continue
+		var ch := chiave_albero(x, z)
+		if int(alberi_tolti.get(ch, 0)) < 0:
+			alberi_tolti[ch] = _anno_vista
+			(_ripiantati_fasi[_fase_blocco(c)] as Dictionary)[ch] = true
+	_tocca_blocco(c)
+
+
 ## Una cella le cui piante sono state tagliate tutte senza risemina: diventa radura e resta tale.
 func cella_spoglia(c: Vector2i) -> void:
 	if c.x < 0 or c.y < 0 or c.x >= n or c.y >= n:

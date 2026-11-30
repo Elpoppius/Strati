@@ -431,6 +431,14 @@ var tagli_anno: Array[Vector2i] = []
 ## Alberi tagliati quest'anno, uno per uno (30/11/2026): [x, z, ripiantato]. La partita li toglie dalla
 ## mappa uno alla volta; `tagli_anno` dice le celle finite.
 var alberi_anno: Array = []
+## Celle delle radure vecchie ripiantate quest'anno dalle legnaie con la risemina (la partita le fa
+## ricrescere sulla mappa).
+var ripiantate_anno: Array[Vector2i] = []
+## Risemina delle radure vecchie (30/11/2026 notte, Fede: "sì, risemina è risemina"): con la
+## risemina accesa i boscaioli ripiantano anche le radure lasciate prima, dalla più vicina alla
+## legnaia, tante celle da 10 m l'anno (numero di Claude: le radure entro 150 m tornano in circa 70
+## anni, più i 60 della ricrescita).
+const RADURE_RIPIANTATE_ANNO := 10
 var _pixel_caduto := false
 ## Pixel abbattuti senza risemina: lì il bosco non ricresce (è `pixel_spogli`).
 var zona_attiva := {}
@@ -716,6 +724,10 @@ var avvisi: Array = []
 ## campi più bassi; le piene disastrose sono rare; contano solo se toccano il villaggio).
 const PROB_PIENA_STAGIONALE := 0.3
 const PROB_PIENA_DISASTROSA := 0.0012  # dimezzata il 27/11/2026 sera (Fede: piene grandi più rare)
+## Quanto il bosco tagliato attorno al villaggio fa crescere le piene grandi: 3 fino al 30/11/2026
+## (probabilità ×4: una piena grande ogni 230 anni nel villaggio di Fede); 1 dal 30/11 notte (Fede:
+## "abbassa il moltiplicatore"; il valore è di Claude): al più ×2, una ogni 400 anni circa.
+const PESO_DISBOSCAMENTO_PIENE := 1.0
 ## Presagi, stranieri, carestie (decisioni di Fede del 25/11/2026; numeri da tarare).
 const PROB_PRESAGIO := 0.012  # all'anno, quando un presagio può arrivare
 const PROB_STRANIERI := 0.016  # all'anno con abbondanza piena
@@ -1418,8 +1430,10 @@ func motivo_sentiero(a: Vector2i, b: Vector2i) -> String:
 			nuovi += 1
 	if nuovi == 0:
 		return "Il sentiero passa già da qui."
-	if not nel_territorio(b) or not (nel_territorio(a) or sentieri.has(px(a)) or a == centro):
-		return "Fuori dal territorio: un sentiero arriva nel contado (oggi %d m dal villaggio) o a un edificio del villaggio, come una legnaia." % roundi(raggio_contado())
+	if not puo_cominciare_sentiero(a):
+		return FUORI_TERRITORIO_INIZIO
+	if not nel_territorio(b):
+		return "Fuori dal territorio: un sentiero arriva nel contado (la linea tratteggiata, oggi %d m dal villaggio) o a un edificio del villaggio, come una legnaia lontana." % roundi(raggio_contado())
 	if sentieri.size() + nuovi > MAX_SENTIERO:
 		return "Sentieri lunghi al massimo %d km in tutto." % roundi(MAX_SENTIERO * dati.metri_per_px / 1000.0)
 	return ""
@@ -1431,6 +1445,13 @@ func motivo_sentiero(a: Vector2i, b: Vector2i) -> String:
 ## casali), e cominciare in uno di questi posti o sulla rete. Così si raggiungono le legnaie lontane,
 ## ma non si attraversa la mappa.
 const VICINO_EDIFICIO_SENTIERO := 150.0
+
+
+const FUORI_TERRITORIO_INIZIO := "Fuori dal territorio: un sentiero comincia nel contado (la linea tratteggiata), sulla rete o a un edificio del villaggio."
+
+
+func puo_cominciare_sentiero(p: Vector2i) -> bool:
+	return p == centro or nel_territorio(p) or sentieri.has(px(p))
 
 
 func nel_territorio(p: Vector2i) -> bool:
@@ -3086,6 +3107,7 @@ func _controlla_puntatori() -> void:
 	for l in legnaie:
 		l["primo"] = 0
 		l["rinascite"] = {}
+		l["radure_da"] = 0
 
 
 ## Quanti tronchi l'anno può tagliare una legnaia (27/11/2026 sera): ALBERI_TAGLIO alberi con il bosco
@@ -3197,6 +3219,7 @@ func imposta_risemina(k: int, risemina: bool) -> void:
 	if k < 0 or k >= legnaie.size() or (risemina and not risemina_possibile()):
 		return
 	legnaie[k]["risemina"] = risemina
+	legnaie[k]["radure_da"] = 0
 
 
 ## Stato di una legnaia per il giocatore.
@@ -3310,11 +3333,46 @@ func _lavora_legnaie_dentro() -> void:
 		l["debito"] = clampf(float(l["debito"]), -ultimo, 5.0)
 	ultima_legna = tronchi_legna
 	fatica_legna = boscaioli
+	_ripianta_radure()
 	_aggiorna_zone_taglio()
 	# Boschi e acque si ricontano l'anno dopo solo se un pixel di bosco è caduto.
 	if _pixel_caduto:
 		_anni_risorse = mini(_anni_risorse, 1)
 	_pixel_caduto = false
+
+
+## Le legnaie al lavoro con la risemina ripiantano le radure lasciate prima, dalla più vicina.
+## Una cella ripiantata ricresce come una tagliata con la risemina (ANNI_RICRESCITA), poi si taglia.
+func _ripianta_radure() -> void:
+	ripiantate_anno = []
+	if not risemina_possibile():
+		return
+	for l in legnaie:
+		if not legnaia_attiva(l) or not risemina_legnaia(l):
+			continue
+		var celle: Array = l["celle"]
+		var k := int(l.get("radure_da", 0))
+		var fatte := 0
+		while k < celle.size() and fatte < RADURE_RIPIANTATE_ANNO:
+			var c: Vector2i = celle[k][1]
+			if celle_spoglie.has(c):
+				var w := (Vector2(c) + Vector2(0.5, 0.5)) * LATO_CELLA_TAGLIO
+				var i := px(px_da_mondo(w.x, w.y))
+				# Solo dove c'era bosco e oggi non ci sono campi, pascolo o bosco sacro.
+				if not (_insieme_campi.has(i) or campi.has(i) or pascolo.has(i) or bosco_sacro.has(i)):
+					celle_spoglie.erase(c)
+					celle_tagliate[c] = anno
+					if pixel_spogli.has(i):
+						pixel_spogli.erase(i)
+						tagliati[i] = anno
+					var rinascite: Dictionary = l.get("rinascite", {})
+					l["rinascite"] = rinascite
+					var a := anno + ANNI_RICRESCITA
+					rinascite[a] = mini(int(rinascite.get(a, k)), k)
+					ripiantate_anno.append(c)
+					fatte += 1
+			k += 1
+		l["radure_da"] = k
 
 
 func _taglia_cella(l: Dictionary, c: Vector2i, d: float) -> void:
@@ -4278,7 +4336,7 @@ func passo() -> void:
 			piena_tra = -1
 			disastrosa_ora = true
 			_piena(true)
-	elif rng.randf() < PROB_PIENA_DISASTROSA * (1.0 + 3.0 * maxf(disboscamento, 0.5 * pascolo_eccessivo)):
+	elif rng.randf() < PROB_PIENA_DISASTROSA * (1.0 + PESO_DISBOSCAMENTO_PIENE * maxf(disboscamento, 0.5 * pascolo_eccessivo)):
 		piena_tra = 1 + rng.randi() % 2
 		if _esposto_alle_piene():
 			_scrivi("Piove da settimane sui colli: i corsi d'acqua sono torbidi e gonfi.")

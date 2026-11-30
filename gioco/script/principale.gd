@@ -487,7 +487,7 @@ func _aggiorna_pennello() -> void:
 	if hud.comando() == "" or punto_corrente == null:
 		terreno.materiale.set_shader_parameter("pennello", Vector3(0, 0, -1))
 		terreno.materiale.set_shader_parameter("griglia_magnetica", Vector3.ZERO)
-		if not hud.comando() in ["campi", "zona"]:
+		if not hud.comando() in ["campi", "zona", "sentiero"]:
 			terreno.materiale.set_shader_parameter("contado", Vector3(0, 0, -1))
 		if partita:
 			if hud.comando() in ["sentiero", "recinto"]:
@@ -533,9 +533,11 @@ func _aggiorna_pennello() -> void:
 		partita.vista.mostra_anteprima(centro, centro, not vietato, posa["motivo"] if vietato else "")
 	terreno.materiale.set_shader_parameter("pennello", Vector3(centro.x, centro.y, r))
 	terreno.materiale.set_shader_parameter("griglia_magnetica", griglia)
-	# Confine del contado con lo strumento Campi.
+	# Confine del contado con gli strumenti Campi e Orto, e con il Sentiero (30/11/2026 notte, Fede:
+	# "basta capire come gestire il limite del villaggio": fuori dal contado un sentiero arriva
+	# solo a un edificio del villaggio).
 	var contado := Vector3(0, 0, -1)
-	if partita and partita.sim and partita.sim.fondato and hud.comando() in ["campi", "zona"]:
+	if partita and partita.sim and partita.sim.fondato and hud.comando() in ["campi", "zona", "sentiero"]:
 		var cc := partita.sim.mondo_di_px(partita.sim.centro)
 		contado = Vector3(cc.x, cc.y, partita.sim.raggio_contado())
 	terreno.materiale.set_shader_parameter("contado", contado)

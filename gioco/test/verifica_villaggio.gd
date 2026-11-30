@@ -1050,6 +1050,8 @@ func _initialize() -> void:
 	controlla(riseminata.x != -99999, "con la risemina le celle tagliate non restano spoglie")
 	tl.anno += SimVillaggio.ANNI_RICRESCITA
 	controlla(riseminata.x != -99999 and tl.cella_in_piedi(riseminata), "il bosco riseminato ricresce in %d anni e si può tagliare di nuovo" % SimVillaggio.ANNI_RICRESCITA)
+	# Risemina delle radure vecchie (30/11/2026 notte, Fede: "sì, risemina è risemina").
+	controlla(not tl.celle_spoglie.has(una) and tl.cella_in_piedi(una), "con la risemina si ripiantano anche le radure lasciate prima, e ricrescono")
 	tl.imposta_risemina(0, false)
 	tl.epoca = epoca_prova
 	# La catasta piena ferma i boscaioli.

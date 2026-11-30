@@ -193,6 +193,9 @@ def proietta(sito: str, p: Profilo, anni: int = 5300, stima_resa: float = 1.0, f
             ft = min(1.0, max(0.0, (capacita / pop - 1 - riserva) / C["MARGINE_TERRA"]))
             fc = min(1.0, max(0.0, 1 - affollamento / C["SENZA_CASA_FERMO"]))
             spinta *= min(ft, fc)
+        # Crescita che rallenta con la grandezza (30/11/2026 notte, ESPONENTE_CRESCITA in sim_villaggio.gd).
+        if spinta > 0 and C.get("ESPONENTE_CRESCITA", 0.0) > 0.0:
+            spinta *= min(1.0, (C["ABITANTI_CRESCITA_PIENA"] / pop) ** C["ESPONENTE_CRESCITA"])
         pop *= 1 + C["CRESCITA_MASSIMA"] * spinta
         salute += (84 - salute) * 0.15
         # Epoca 2: dal 3000° anno se il villaggio è grande, comunque al 4200°.

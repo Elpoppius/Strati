@@ -35,3 +35,6 @@ Rifatte le partite di prima con i numeri di prima, il modello sbaglia gli abitan
 - **Il margine del raccolto regola il ritmo, non la sicurezza.** Con 1,25 i primi 60 abitanti arrivavano in 150–170 anni (prova del 30/11, la proiezione diceva 140); con 1,35 in circa 95, dentro i 90–155 decisi il 28/11. La sicurezza in equilibrio la danno la riserva della terra e il granaio.
 - Non punire: rispettato quasi ovunque (fuori solo la legna in Pianura aperta per l'esperto).
 - Premiare: a 500 anni l'esperto ha circa 3 volte gli abitanti del casual (dentro il delta quasi ovunque); **alla fine appena 1,16 volte**: in 5000 anni tutti riempiono il contado e prendono l'aratro, e l'abilità conta solo per vie, letame e granaio. Da decidere con Fede se l'abilità debba contare di più alla fine (per esempio vie e pascolo che rendono di più, o un contado più grande per chi lo cura).
+
+## Prova: crescita che rallenta con la grandezza (30/11/2026 notte)
+Per il punto 3 di Fede ("bisogna calibrare il bilanciamento": oggi il villaggio è pieno 2000–2500 anni prima del metallo) `modello.py` conosce una crescita che rallenta oltre una grandezza: la spinta si moltiplica per (P0 / abitanti)^e sopra P0. Nel gioco non c'è: si prova con `cambia(ABITANTI_CRESCITA_PIENA=400, ESPONENTE_CRESCITA=3.0)`. Numeri nel diario del 30/11 notte (2).

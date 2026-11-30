@@ -582,6 +582,9 @@ func _applica_dentro(comando: String, punto: Vector3, raggio: float) -> void:
 			if collega_rete:
 				a = sim.punto_rete_vicino(p)
 			elif a.x < 0:
+				if not sim.puo_cominciare_sentiero(p):
+					hud.imposta_messaggio(SimVillaggio.FUORI_TERRITORIO_INIZIO)
+					return
 				inizio_sentiero = p
 				hud.imposta_messaggio("Inizio del sentiero fissato. Clicca dove finisce (Esc per annullare).")
 				anteprima_sentiero(punto)
@@ -761,8 +764,9 @@ func anteprima_sentiero(punto: Vector3) -> void:
 	var b := sim.px_da_mondo(punto.x, punto.z)
 	var a := sim.punto_rete_vicino(b) if collega_rete else inizio_sentiero
 	if a.x < 0:
-		# Prima del primo clic: solo il punto agganciato dove comincerà.
-		vista.mostra_anteprima(sim.mondo_di_px(b), sim.mondo_di_px(b), true, "Inizio")
+		# Prima del primo clic: solo il punto agganciato dove comincerà (rosso fuori dal territorio).
+		var ok := sim.puo_cominciare_sentiero(b)
+		vista.mostra_anteprima(sim.mondo_di_px(b), sim.mondo_di_px(b), ok, "Inizio" if ok else "Fuori dal territorio")
 		return
 	var m := sim.motivo_sentiero(a, b)
 	var testo := m
@@ -1634,6 +1638,11 @@ func _abbatti_tagli() -> void:
 		if sim.celle_spoglie.has(c):
 			_coda_tagli.append([_cella_uso(c)])
 	sim.tagli_anno = []
+	# Radure vecchie ripiantate (risemina, 30/11/2026 notte): sulla mappa ricrescono come il bosco
+	# riseminato.
+	for c in sim.ripiantate_anno:
+		uso.ripianta_cella(_cella_uso(c))
+	sim.ripiantate_anno = []
 	# Il pascolo tiene aperte le radure (decisione di Fede del 25/11/2026); le zone di taglio no.
 	var entrate: Array[Vector2i] = []
 	var uscite: Array[Vector2i] = []
@@ -1963,7 +1972,7 @@ func dati_legnaia(k: int) -> Dictionary:
 		["Stato", sim.stato_legnaia(l), "Al lavoro due famiglie di boscaioli tagliano gli alberi, dal più vicino, finché la catasta non è piena; poi tornano ai campi. Con la catasta quasi vuota le famiglie diventano quattro e tagliano il doppio. A riposo restano ai campi."],
 		["Alberi", ("i più vicini a %d m" % roundi(vicino)) if vicino >= 0.0 else "nessuno entro %d m" % roundi(SimVillaggio.RAGGIO_LEGNAIA), "Più gli alberi sono lontani, più i boscaioli camminano e meno portano: la metà a %d m." % roundi(SimVillaggio.DISTANZA_META_LEGNAIA)],
 		["Tronchi", "fino a %d m³ l'anno" % roundi(sim.capacita_legnaia(l)), "Quanti tronchi può portare in un anno, con gli alberi a questa distanza."],
-		(["Risemina", "sì: ogni albero tagliato si ripianta e ricresce in %d anni" % SimVillaggio.ANNI_RICRESCITA if risemina else "no: il bosco tagliato resta tagliato", "Con la risemina i boscaioli ripiantano ogni albero che tagliano: portano un quinto di tronchi in meno, ma il bosco ricresce in %d anni e si taglia di nuovo, per sempre. Senza, il bosco tagliato resta radura." % SimVillaggio.ANNI_RICRESCITA]
+		(["Risemina", "sì: ogni albero tagliato si ripianta e ricresce in %d anni" % SimVillaggio.ANNI_RICRESCITA if risemina else "no: il bosco tagliato resta tagliato", "Con la risemina i boscaioli ripiantano ogni albero che tagliano e, poco a poco, anche le radure lasciate prima, dalla più vicina: portano un quinto di tronchi in meno, ma il bosco ricresce in %d anni e si taglia di nuovo, per sempre. Senza, il bosco tagliato resta radura." % SimVillaggio.ANNI_RICRESCITA]
 			if sim.risemina_possibile() else ["Risemina", "non ancora", "Il bosco tagliato resta tagliato. Ripiantare gli alberi si impara più avanti, con l'abitato e il fabbro."]),
 	]
 	return {"scheda": "LEGNAIA", "titolo": "Legnaia %d" % (k + 1), "valore": "a riposo" if riposo else ("in costruzione" if int(l["cantiere"]) > 0 else "al lavoro"),
