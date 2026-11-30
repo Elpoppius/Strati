@@ -2,6 +2,17 @@
 
 Voci più recenti in cima.
 
+## 30/11/2026 (mattina) — nuove direttive di Fede: bosco un albero alla volta, risemina dall'epoca 2, tutorial guidato
+**Decisioni** (Fede, 09:38–09:42; da fare, non ancora nel gioco)
+- **Bosco:** "Il bosco viene tagliato lentamente, così visivamente si ha un senso di progressione e non di diradamento. Un albero alla volta, che assume valori molto alti." Il fronte di taglio avanza albero per albero dal più vicino alla legnaia; ogni albero vale molto (pochi alberi l'anno).
+- **Ricrescita:** "Per accedere alla ricrescita del bosco attiviamo nella legnaia, dall'epoca due o addirittura dalla 3, l'opzione risemina. Così quando il terreno consente la ricrescita, con lo stesso tempo del taglio avviene la ricrescita." Senza risemina (epoca 1) **il bosco resta tagliato** (risposta 1). La risemina si sblocca con l'**epoca 2** e passerà alla 3 quando ci sarà (risposta 2, proposta di Claude accettata). Con la risemina, dove il terreno lo consente, ogni albero tagliato si ripianta e il bosco ricresce al ritmo del taglio: un bosco che dura. Nota di Fede: con condizioni ottimali dura per sempre, ma ci si aspetta che l'espansione dell'epoca moderna lo abbatta ("aspettativa, non dinamica").
+- **Obiettivo:** "non punire il giocatore casual, ma premiare chi gioca bene."
+- **Schermata iniziale e tutorial:** all'avvio "Strati", una breve spiegazione del gioco (anche un po' narrativa) e sotto "Vuoi accedere al tutorial? Sì / No"; il tutorial si accende anche dalle Impostazioni. Il tutorial guida passo passo, lentamente, nelle dinamiche ("Fonda il tuo villaggio", "Ora costruisci una legnaia"…); **il tempo si ferma** finché non si fa il passo (risposta 3).
+- **Cambio d'epoca:** "Hai accesso a nuove tecnologie! Vuoi seguire il tutorial?"
+- **Schede alle tappe:** fuori dal tutorial compaiono solo brevi: "Hai accesso a una nuova tecnologia, cosa hai scoperto" con un elenco sintetico. Le schede dettagliate restano nella modalità tutorial. (Fede: "tendevo a saltarle e non leggerle dopo la prima volta".)
+
+**Prossimo passo:** il bosco (taglio per albero, valori alti, niente ricrescita in epoca 1, risemina dall'epoca 2), poi la schermata iniziale e il tutorial guidato; prove con le 72 partite per cibo e legna.
+
 ## 28/11/2026 (sera) — cibo e legna in equilibrio, il bosco torna da solo, epoca 2 per tutte le risorse
 **Decisioni** (Fede, 17:12): "Rendi sinergici cibo e legna in modo tale che uno non sovrasti l'altro. Evita risemina automatica e maggese. Fonti di cibo: pesca (per ora tralasciata), caccia (per ora tralasciata), campi, pascoli. Fonti di legna: bosco. Gli alberi non devono creare la radura come visto qualche intervento fa, ma neanche essere immortali. Ogni albero ha un valore alto. Epoca 2: assieme al miglioramento dei campi anche quello delle altre risorse."
 **Fatto**
