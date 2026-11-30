@@ -88,6 +88,12 @@ In tutto **7–10 ore di lavoro di Claude**, cioè 2–3 giornate, più le confe
 **Deciso da Fede (30/11, primo pomeriggio):** legnaie fino a 2000 m e raccolta più lenta (3 alberi l'anno): fatto, legna a posto nelle partite lunghe (diario). **Era da decidere, dalle partite lunghe:** il bosco raggiungibile finisce durante l'epoca 1 (almeno 3000 anni senza ricrescita): legna a zero più di metà del tempo dal secondo millennio, famiglie senza casa fino al 21%, il villaggio del Dosso muore. Proposte di Claude: (a) in epoca 2 la risemina ripianta anche le radure vecchie attorno alla legnaia, a poco a poco; (b) in epoca 1 una ricrescita spontanea molto lenta, solo ai margini del bosco rimasto (secoli); (c) case dell'epoca 1 che durano di più, così chiedono meno legna; (d) legnaie anche oltre 1000 m dal centro. Il cibo sta al limite (scarso un quarto–un terzo del tempo): da guardare dopo.
 **Più avanti:** il resto della simulazione dell'epoca 2 (voce sotto), la base tecnica (voce 9).
 
+### H. [~] Equilibrio del cibo e proiezioni (30/11/2026 sera, diario)
+1. [x] Proiezioni a formule in `strumenti/proiezioni/` (`docs/proiezioni.md`): prima i numeri con le proiezioni, poi una prova dei giocatori "umani".
+2. [x] Equilibrio: stima della terra vera, riserva secondo il granaio, margine 1,35.
+3. [ ] Fede conferma il delta (soglie del non punire e del premiare in `obiettivi.py`).
+4. [ ] Fede decide se l'abilità deve contare di più alla fine della partita (oggi 1,16 volte).
+
 ### G. [~] Direttive di Fede del 30/11/2026 (fatte; da provare al PC) (diario del 30/11)
 1. [x] **Bosco un albero alla volta:** il fronte di taglio avanza albero per albero dal più vicino alla legnaia; alberi di valore molto alto, pochi l'anno. Senza risemina il bosco resta tagliato (niente ricrescita spontanea).
 2. [x] **Risemina dall'epoca 2** (poi dalla 3 quando ci sarà): ogni albero tagliato si ripianta dove il terreno lo consente, il bosco ricresce al ritmo del taglio.

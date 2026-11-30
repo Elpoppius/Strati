@@ -2,6 +2,16 @@
 
 Voci più recenti in cima.
 
+## 30/11/2026 (sera) — proiezioni a formule; equilibrio del cibo
+**Richieste di Fede** (16:55–17:02): "Meno eccedenza, ma trova l'equilibrio; buttati giù delle formule e dei calcoli per fare delle proiezioni invece che simulare il gioco, altrimenti ogni modifica sono risorse preziose"; "la formula tra i dati iniziali e le risorse per avere una proiezione dentro un delta, dove le variabili sono le abilità in gioco"; "le partite una volta, ma poi calcoli e funzioni per le proiezioni, così dopo dobbiamo solo cambiare i numeri e non tutto il gioco"; "Obiettivo: gioco divertente, non punitivo o frustrante, ma che comunque riconosca un minimo di abilità. Premi l'abile, non punire il non abile."
+**Fatto** (Claude):
+- **Proiezioni** in `strumenti/proiezioni/` (descrizione in `docs/proiezioni.md`): `costanti.py` legge i numeri dal gioco; `cibo.py` le formule delle scorte (m = kR/(1−k)); `modello.py` una partita media in 10 ms con profili di abilità e siti tarati sulle partite; `obiettivi.py` il "delta" (non punire / premiare) su tutti i profili e i siti in un secondo, anche con numeri diversi da riga di comando; `calibra.py` il confronto con le partite simulate (errore sugli abitanti 11–30% in mediana).
+- **Cosa hanno detto le formule:** la sicurezza in equilibrio dipende solo da riserva e granaio, non dalle abilità; le abilità fanno la grandezza. Le scorte di anni venivano da una stima della terra un quinto sotto il vero: ora le famiglie imparano quanto rende la loro terra (`rapporto_resa`, media di 20 anni).
+- **Numeri nuovi** (di Claude, dalle proiezioni): riserva della terra 7,5% con il granaio e 28% senza (`RISERVA_TERRA_SENZA_GRANAIO`: scorte di circa 8 mesi per tutti in equilibrio; senza granaio villaggio più piccolo ma ugualmente sicuro); margine del raccolto 1,4 → 1,35 (con 1,25, provato, i primi 60 abitanti arrivavano in 150–170 anni: il margine regola il ritmo, non la sicurezza).
+- **Prova di conferma** (72 partite brevi): 60 abitanti in 85–115 anni (proiezione 95), cibo scarso 0–1% del tempo, carestie 0–0,6 a partita, legna scarsa 8%, famiglie senza casa 2%; abitanti a 500 anni: chi impara sbagliando 990, chi legge 970, chi conosce il genere 1410, casual 430. 12 verifiche superate.
+**Delta proposto da Claude, da confermare con Fede** (`obiettivi.py`): non punire = per tutti scorte sotto tre mesi al più il 10% del tempo, al più 3 flessioni ogni mille anni, legna scarsa al più 15%, senza casa al più 10%, 60 abitanti entro 250 anni; premiare = l'esperto da 1,5 a 3 volte il casual a 500 anni e da 1,3 a 3 alla fine.
+**Da decidere con Fede:** alla fine della partita l'esperto ha solo 1,16 volte gli abitanti del casual (in 5000 anni tutti riempiono il contado e prendono l'aratro).
+
 ## 30/11/2026 (pomeriggio, 3) — riserva della terra al 5%
 **Fede (16:04): "prova"** (la riserva più bassa proposta da Claude). `RISERVA_TERRA` 0,15 → 0,05.
 **Prove:** partite lunghe: abitanti +8% (epoca 1 1305–1380, epoca 2 1620–1720), scorte mediane 20–32 mesi (prima 18–46), cibo scarso 0%, carestie 0–1 a partita, famiglie senza casa 3%. Partite brevi: chi legge 1065 abitanti a 500 anni (prima 930), chi conosce il genere 1300 (1180), casual 515 (500); cibo scarso 1%, legna scarsa 9%. 12 verifiche superate.

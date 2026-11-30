@@ -213,7 +213,11 @@ var zona := {}
 ## Quota massima di nuovi campi all'anno per abitante (dissodare richiede tempo e braccia).
 const DISSODAMENTO_PER_ABITANTE := 0.05
 ## Quanto in più del bisogno le famiglie cercano di raccogliere (proposta di Claude, da tarare).
-const MARGINE_RACCOLTO := 1.4
+## 1,35 dal 30/11/2026 sera (Fede: "meno eccedenza, ma trova l'equilibrio"; prima 1,4). Con le
+## proiezioni (strumenti/proiezioni/modello.py) il margine regola solo il ritmo della crescita, non la
+## sicurezza in equilibrio (quella la danno riserva e granaio): con 1,25 i primi 60 abitanti
+## arrivavano in 150–170 anni (prova del 30/11), con 1,35 in circa 95, come deciso il 28/11 (90–155).
+const MARGINE_RACCOLTO := 1.35
 ## Resa di un pixel di campo (0,16 ha) su terra di fertilità 1, prima di clima e tecnica: circa
 ## una persona e mezza sfamata all'anno su terra media (Fede: i campi erano troppi per la gente;
 ## prima 12, poi 24, ora 36).
@@ -265,8 +269,19 @@ var abbondanza_lenta := 0.0
 ## quando le case restano indietro. Numeri di Claude: si cresce pieni con la terra che può dare il
 ## 40% in più del bisogno, ci si ferma al 5% in più (un margine per le annate cattive; 15% nella prima
 ## prova del 30/11, troppo tranquillo: Fede, "prova"); ci si ferma con il 15% delle famiglie senza casa.
-const RISERVA_TERRA := 0.05
+## Dal 30/11/2026 sera (Fede: "trova l'equilibrio ... tutto però senza frustrazione"; numeri dalle
+## proiezioni di strumenti/proiezioni/cibo.py): la riserva dipende dal granaio, così le scorte in
+## equilibrio sono di circa 8 mesi per tutti (sotto i tre mesi meno di un anno su dieci, meno di una
+## flessione ogni mille anni). Senza granaio le scorte si perdono più in fretta e le famiglie restano
+## più prudenti (villaggio più piccolo, ugualmente sicuro); il granaio fa crescere il villaggio.
+const RISERVA_TERRA := 0.075
+const RISERVA_TERRA_SENZA_GRANAIO := 0.28
 const MARGINE_TERRA := 0.25
+## Quanto rendono davvero i campi rispetto alla stima (vie, usanze, limo, attrezzi, clima): media
+## lenta, perché le famiglie conoscono la loro terra. Senza, la stima stava un quinto sotto il vero e
+## la riserva vera era di quattro volte quella scritta (scorte di due anni e mezzo).
+const ANNI_RAPPORTO_RESA := 20.0
+var rapporto_resa := 1.0
 const SENZA_CASA_FERMO := 0.15
 ## Cibo che la terra può dare (campi, zona ancora da dissodare, caccia, pesca, animali) e i due freni
 ## della crescita (0–1), ricalcolati ogni anno.
@@ -4542,8 +4557,12 @@ func _aggiorna_freni_crescita() -> void:
 					_attesa_campi += _resa_attesa(i)
 				_serviti_fermi = false
 		var media := _attesa_campi / float(campi.size()) if not campi.is_empty() else RESA_CAMPO * 0.6 / AREA_CELLA
-		capacita_terra = _attesa_campi + _zona_libera * media + ultima_caccia + ultima_pesca + cibo_animali
-		freno_terra = clampf((capacita_terra / maxf(pop, 1.0) - 1.0 - RISERVA_TERRA) / MARGINE_TERRA, 0.0, 1.0)
+		if _attesa_campi > 0.0 and raccolto_potenziale > 0.0:
+			var vero := raccolto_potenziale * (1.0 + BONUS_CAMPI * attrezzi) / _attesa_campi
+			rapporto_resa += (clampf(vero, 0.3, 3.0) - rapporto_resa) / ANNI_RAPPORTO_RESA
+		capacita_terra = (_attesa_campi + _zona_libera * media) * rapporto_resa + ultima_caccia + ultima_pesca + cibo_animali
+		var riserva := RISERVA_TERRA if granaio_pronto() else RISERVA_TERRA_SENZA_GRANAIO
+		freno_terra = clampf((capacita_terra / maxf(pop, 1.0) - 1.0 - riserva) / MARGINE_TERRA, 0.0, 1.0)
 	freno_tetto = clampf(1.0 - affollamento / SENZA_CASA_FERMO, 0.0, 1.0)
 
 
