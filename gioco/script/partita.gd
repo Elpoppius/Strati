@@ -2026,7 +2026,40 @@ func _punto_recinto(w: Vector2) -> Vector2:
 
 ## Vero se il punto chiude l'anello (vicino al primo punto, con almeno tre punti).
 func _chiude_recinto(w: Vector2) -> bool:
-	return recinto_bozza.size() >= 3 and _punto_recinto(w).distance_to(recinto_bozza[0]) < 25.0
+	return recinto_bozza.size() >= 3 and _punto_recinto(w).distance_to(recinto_bozza[0]) < DISTANZA_CHIUSURA_RECINTO
+
+
+## Quanto vicino al primo punto si chiude l'anello (25 m fino al 30/11/2026: troppo poco da lontano).
+const DISTANZA_CHIUSURA_RECINTO := 45.0
+
+
+## Doppio clic: chiude l'anello con i punti messi (il doppio clic ha già aggiunto un punto: se è
+## proprio sul primo, si toglie).
+func chiudi_recinto() -> void:
+	var hud: Hud = scena.hud
+	if recinto_bozza.size() >= 2 and (recinto_bozza[-1] as Vector2).distance_to(recinto_bozza[-2]) < 1.0:
+		recinto_bozza.pop_back()
+	if recinto_bozza.size() < 3:
+		hud.imposta_messaggio("Servono almeno tre punti per chiudere il recinto.")
+		return
+	var esito := sim.traccia_recinto(recinto_bozza)
+	registra("gioco", "recinto chiuso con il doppio clic: %s" % (esito if esito != "" else "tracciato"))
+	if esito != "":
+		hud.imposta_messaggio(esito)
+		return
+	hud.imposta_messaggio("Recinto tracciato: %d m, %d porte. Il cantiere comincia: tratto dopo tratto, finché c'è legna." % [roundi(sim.perimetro(sim.recinto_punti)), sim.porte.size()])
+	annulla_recinto()
+	vista.sincronizza()
+	aggiorna_hud()
+
+
+## Clic destro: toglie l'ultimo punto del recinto.
+func togli_punto_recinto() -> void:
+	if recinto_bozza.is_empty():
+		return
+	recinto_bozza.pop_back()
+	vista.mostra_bozza_recinto(recinto_bozza)
+	(scena.hud as Hud).imposta_messaggio("Tolto l'ultimo punto: %d restano. Esc annulla tutto il recinto." % recinto_bozza.size())
 
 
 func _motivo_punto_recinto(w: Vector2) -> String:
@@ -2059,9 +2092,9 @@ func _clic_recinto(w: Vector2) -> void:
 	recinto_bozza.append(_punto_recinto(w))
 	vista.mostra_bozza_recinto(recinto_bozza)
 	if recinto_bozza.size() == 1:
-		hud.imposta_messaggio("Primo punto del recinto. Un clic dopo l'altro attorno all'abitato; un clic sul primo punto chiude l'anello (Esc per annullare).")
+		hud.imposta_messaggio("Primo punto del recinto. Un clic dopo l'altro attorno all'abitato; doppio clic, o un clic sul primo punto, chiude l'anello. Clic destro toglie l'ultimo punto, Esc annulla.")
 	else:
-		hud.imposta_messaggio("Recinto: %d punti, %d m. Un clic sul primo punto chiude l'anello." % [recinto_bozza.size(), roundi(sim.perimetro(recinto_bozza) - recinto_bozza[-1].distance_to(recinto_bozza[0]))])
+		hud.imposta_messaggio("Recinto: %d punti, %d m. Doppio clic, o un clic sul primo punto, chiude l'anello." % [recinto_bozza.size(), roundi(sim.perimetro(recinto_bozza) - recinto_bozza[-1].distance_to(recinto_bozza[0]))])
 
 
 func anteprima_recinto(punto: Vector3) -> void:

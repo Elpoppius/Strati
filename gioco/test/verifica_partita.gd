@@ -291,6 +291,30 @@ func _verifica_famiglia(p: Partita, sim: SimVillaggio) -> void:
 
 ## Campo stanco visibile (proposta confermata da Fede il 26/11/2026): la stanchezza e il maggese
 ## arrivano allo shader del terreno.
+## Recinto (30/11/2026): il clic destro toglie l'ultimo punto, il doppio clic chiude l'anello.
+func _verifica_recinto_partita(p: Partita, sim: SimVillaggio) -> void:
+	var epoca := sim.epoca
+	var anno_e2 := sim.anno_epoca2
+	sim.epoca = 2
+	sim.anno_epoca2 = sim.anno - SimVillaggio.ANNI_SBLOCCO_RECINTO
+	var c := sim.mondo_di_px(sim.centro)
+	(_s.hud as Hud).seleziona_comando("recinto")
+	p.recinto_bozza = [c + Vector2(-150, -150), c + Vector2(150, -150), c + Vector2(150, 150), c + Vector2(0, 300)]
+	_s.annulla(true)
+	controlla(p.recinto_bozza.size() == 3, "nel recinto il clic destro toglie solo l'ultimo punto (%d restano)" % p.recinto_bozza.size())
+	p.recinto_bozza.append(c + Vector2(-150, 150))
+	p.recinto_bozza.append(c + Vector2(-150, 150))
+	p.chiudi_recinto()
+	controlla(sim.recinto_tracciato() and p.recinto_bozza.is_empty(), "il doppio clic chiude l'anello del recinto (%s)" % (_s.hud as Hud)._messaggio.text)
+	(_s.hud as Hud).seleziona_comando("")
+	sim.recinto_punti = []
+	sim.recinto_tratti = 0
+	sim.recinto_fatti = 0
+	sim.porte = []
+	sim.epoca = epoca
+	sim.anno_epoca2 = anno_e2
+
+
 func _verifica_campo_stanco(p: Partita, sim: SimVillaggio) -> void:
 	# Stanchezza e maggese tolti il 28/11/2026 (Fede): nessun campo si disegna stanco.
 	if sim.campi.is_empty():
@@ -704,6 +728,7 @@ func _process(_d: float) -> bool:
 		controlla(not sim.pascolo.is_empty() and p.vista._immagine_pascolo != null, "pascolo a pennello (%d pixel)" % sim.pascolo.size())
 		_verifica_animali(p, sim)
 		_verifica_campo_stanco(p, sim)
+		_verifica_recinto_partita(p, sim)
 		_verifica_persone(p, sim)
 		_verifica_famiglia(p, sim)
 		p._azione("togli_pascolo")

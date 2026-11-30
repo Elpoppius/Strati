@@ -285,9 +285,12 @@ func _unhandled_input(ev: InputEvent) -> void:
 			if mb.pressed:
 				_destro_da = mb.position
 			elif _destro_da.distance_to(mb.position) < SOGLIA_CLIC_DESTRO:
-				annulla()
+				annulla(true)
 		elif mb.button_index == MOUSE_BUTTON_MIDDLE:
 			_trascinando = mb.pressed
+		elif mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed and mb.double_click and hud.comando() == "recinto" and partita and partita.recinto_bozza.size() >= 3:
+			# Doppio clic: chiude l'anello del recinto senza dover centrare il primo punto.
+			partita.chiudi_recinto()
 		elif mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed and hud.comando() != "":
 			aggiorna_lettura(mb.position)
 			if hud.comando() in STRUMENTI_PENNELLO and partita:
@@ -373,7 +376,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 
 ## Esc o clic destro: chiude le politiche, poi la catena del sentiero, poi deseleziona lo strumento.
-func annulla() -> void:
+## Esc, o un clic secco del tasto destro (`da_destro`). Nel recinto il destro toglie solo l'ultimo
+## punto (30/11/2026: nel registro di Fede del 28/11 il recinto ricominciava da capo più volte,
+## probabilmente per i clic destri usati per spostare la vista); Esc lo annulla tutto.
+func annulla(da_destro := false) -> void:
 	_pennellando = false
 	if hud.impostazioni_aperte():
 		hud.chiudi_impostazioni()
@@ -382,8 +388,11 @@ func annulla() -> void:
 	elif hud.politiche_aperte():
 		hud.apri_politiche(false)
 	elif partita and not partita.recinto_bozza.is_empty():
-		partita.annulla_recinto()
-		hud.imposta_messaggio("Recinto annullato. Un clic dove comincia.")
+		if da_destro and partita.recinto_bozza.size() > 1:
+			partita.togli_punto_recinto()
+		else:
+			partita.annulla_recinto()
+			hud.imposta_messaggio("Recinto annullato. Un clic dove comincia.")
 		_aggiorna_pennello()
 	elif partita and partita.inizio_sentiero.x >= 0:
 		partita.annulla_sentiero()

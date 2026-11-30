@@ -2,6 +2,15 @@
 
 Voci più recenti in cima.
 
+## 30/11/2026 (tarda mattina) — recinto più facile da chiudere, profilo "fede", fotogrammi lenti
+**Fatto** (Claude, dopo il "ok tutto approvato, puoi procedere" di Fede delle 10:36)
+- **Recinto:** nel registro del 28/11 pomeriggio molti tentativi di chiuderlo. Causa probabile: il clic destro (che Fede usa per spostare la vista) annullava tutto il tracciato. Ora il clic destro secco toglie solo l'ultimo punto, il **doppio clic** chiude l'anello, e un clic entro 45 m dal primo punto lo chiude (prima serviva più precisione). Passo del tutorial e testi aggiornati. Verifica nuova in `verifica_partita.gd`.
+- **Profilo "fede"** in `test/giocatore_umano.gd` (richiesta di Fede del 28/11, ricavato dai suoi registri): guarda spesso, legge le schede, zona agricola grande allargata appena è piena, molti sentieri, una legnaia all'inizio e un'altra solo quando la legna manca davvero, risemina appena c'è, pascolo, granaio, luogo sacro, torre; in epoca 2 recinto, abitato, officina. Non è tra i profili di partenza: si chiede con `fede` nell'elenco dei profili.
+- **Fotogrammi lenti con gli strumenti** (36 nel registro del 28/11): non sono gli strumenti. Nel registro quasi tutti dicono "anno che passa", lo strumento è solo quello in mano in quel momento. Misura nuova `test/misura_anno.gd` (gioco vero, con la grafica): muovere il puntatore costa da 0,1 a 1,3 ms con ogni strumento, una pennellata di pascolo 7 ms; un anno che passa costa in media 7,7 ms (simulazione 4,5, vista 1,5, HUD 1,8), il peggiore 35 ms. I fotogrammi sopra 100 ms del 28/11 venivano dal vecchio passo (dieci anni insieme, ricrescita a 43 ms l'anno), già corretto. Da ricontrollare nel registro di stasera.
+- Verifiche: 12 superate. Una volta `verifica_partita.gd` ha dato 3 errori mentre girava in parallelo una prova lunga, poi 8 volte di fila nessuno: probabilmente un controllo che dipende dal tempo; da tenere d'occhio.
+
+**Prossimo passo:** partite lunghe fino al 700 a.C. con il profilo "fede" (risemina, bonus dell'epoca 2, carestie, scorrerie); stasera la prova di Fede al PC e la lettura del registro.
+
 ## 30/11/2026 (mattina) — nuove direttive di Fede: bosco un albero alla volta, risemina dall'epoca 2, tutorial guidato
 **Decisioni** (Fede, 09:38–09:42; da fare, non ancora nel gioco)
 - **Bosco:** "Il bosco viene tagliato lentamente, così visivamente si ha un senso di progressione e non di diradamento. Un albero alla volta, che assume valori molto alti." Il fronte di taglio avanza albero per albero dal più vicino alla legnaia; ogni albero vale molto (pochi alberi l'anno).

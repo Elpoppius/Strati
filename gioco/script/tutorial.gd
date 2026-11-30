@@ -59,7 +59,7 @@ const SCHEDE := {
 		"dettaglio": "In Vie (V): un clic dove comincia il sentiero, uno dove finisce, e si continua da lì; Esc chiude il tracciato. Con Collega alla rete ogni sentiero parte dal punto più vicino di quelli che ci sono già. Contano i sentieri che arrivano al villaggio: un tratto isolato in mezzo ai campi non porta nessun vantaggio.",
 		"avviso": "Sentiero (V): i campi lungo le vie del villaggio rendono di più.",
 		"tipo": "azione",
-		"passo": "Traccia un sentiero dalla legnaia al villaggio: Gestione › Sentiero, un clic per ogni curva, doppio clic per finire.",
+		"passo": "Traccia un sentiero dalla legnaia al villaggio: Gestione › Sentiero, un clic per ogni curva, Esc o un clic destro per finire.",
 	},
 	"legnaia": {
 		"titolo": "Legnaia",
@@ -191,8 +191,10 @@ const SCHEDE := {
 		"titolo": "Il recinto",
 		"testo": "Le razzie si fanno più audaci. Le famiglie chiedono un recinto: un terrapieno con il fossato e la palizzata, che tenga fuori chi viene a prendere.",
 		"domanda": "Come si traccia il recinto?",
-		"dettaglio": "In Edifici (J): un clic dopo l'altro attorno all'abitato, e un clic sul primo punto chiude l'anello. Ogni 10 m costano 3 di legna; le braccia ne fanno una decina di tratti l'anno, e finché l'anello non è finito non protegge. Le porte si aprono da sole dove passano i sentieri e le strade. Dentro il recinto le razzie non bruciano le case e, se il granaio è dentro, rubano poco delle scorte. Fuori si resta esposti.",
+		"dettaglio": "In Edifici (J): un clic dopo l'altro attorno all'abitato; un doppio clic, o un clic sul primo punto, chiude l'anello. Il clic destro toglie l'ultimo punto, Esc ricomincia. Ogni 10 m costano 3 di legna; le braccia ne fanno una decina di tratti l'anno, e finché l'anello non è finito non protegge. Le porte si aprono da sole dove passano i sentieri e le strade. Dentro il recinto le razzie non bruciano le case e, se il granaio è dentro, rubano poco delle scorte. Fuori si resta esposti.",
 		"avviso": "Recinto (J): terrapieno e palizzata attorno all'abitato.",
+		"tipo": "azione",
+		"passo": "Traccia il recinto attorno all'abitato: Edifici › Recinto (J), un clic per ogni angolo, doppio clic per chiudere l'anello.",
 	},
 	"eminenti": {
 		"titolo": "Famiglie eminenti e comuni",

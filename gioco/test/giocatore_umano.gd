@@ -10,7 +10,13 @@ extends SceneTree
 ##   rende poco; così anche posta di caccia e capanno da pesca), guarda le mappe tematiche e così metà delle volte evita le terre a rischio;
 ## - "casual": guarda di rado (ogni 20–50 anni), non legge mai, risponde a caso, non impara dalle
 ##   piene, mette legnaia, posta e capanno dove capita e non rivede mai le politiche; continua a
-##   giocare comunque.
+##   giocare comunque;
+## - "fede" (richiesta di Fede del 28/11/2026, ricavato dai suoi registri del 28/11): guarda spesso
+##   (ogni 8–20 anni), legge le schede, stende una zona agricola grande e la allarga appena è piena,
+##   traccia molti sentieri, fa una legnaia all'inizio e un'altra solo quando la legna manca (non per
+##   strategia: Fede, 28/11), accende la risemina appena c'è, fa pascolo, granaio, luogo sacro e torre
+##   quando arrivano; in epoca 2 recinto, abitato e officina. Non è nei profili di partenza: si chiede
+##   con `fede` nell'elenco dei profili.
 ## Cosa fa un giocatore "umano":
 ## - stende all'inizio una zona agricola a metà del contado, senza guardare il rischio di piena;
 ##   impara a evitarlo solo dopo la prima piena grande (la finestra lo spiega);
@@ -72,9 +78,10 @@ func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dicti
 	sim.scorrerie_spente = _senza_scorrerie
 	var caso := RandomNumberGenerator.new()
 	caso.seed = seme * 104729 + (1 if profilo == "legge" else 0)
-	var legge: float = {"sbaglia": 0.3, "legge": 0.8, "genere": 0.0, "casual": 0.0}[profilo]
+	var legge: float = {"sbaglia": 0.3, "legge": 0.8, "genere": 0.0, "casual": 0.0, "fede": 0.7}[profilo]
 	var genere := profilo == "genere"
 	var casual := profilo == "casual"
+	var fede := profilo == "fede"
 	var p_sito := Vector2i(sito["px"])
 	# Tutorial alle tappe (decisione di Fede del 26/11/2026): accesi come nella partita; le loro
 	# pause si contano a parte. Chi legge e chi impara sbagliando li leggono; chi conosce il genere
@@ -90,15 +97,17 @@ func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dicti
 	var imparato := {}
 	if genere and caso.randf() < 0.5:
 		imparato["piena"] = true  # ha guardato la mappa del rischio di piena
-	var copertura := 0.5
+	var copertura := 0.65 if fede else 0.5
 	_zona(sim, copertura, imparato.has("piena"))
-	var attesa_min := 20 if casual else 10
-	var attesa_var := 31 if casual else 21
+	var attesa_min := 20 if casual else (8 if fede else 10)
+	var attesa_var := 31 if casual else (13 if fede else 21)
 	var prossimo := attesa_min + caso.randi() % attesa_var
 	# La legnaia: chi conosce il genere la fa subito vicino al bosco; gli altri provano il tasto
 	# nuovo, chi più chi meno (il casual dove capita).
 	if genere:
 		AiutiGiocatori.costruisci_legnaia(sim, caso, 0.9)
+	elif fede:
+		AiutiGiocatori.costruisci_legnaia(sim, caso, 0.7)
 	elif caso.randf() < (0.7 if casual else 0.5):
 		AiutiGiocatori.costruisci_legnaia(sim, caso, 0.4 if casual else 0.5)
 	_edifici_iniziali(sim, caso, genere, casual)
@@ -156,18 +165,18 @@ func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dicti
 			var a: Dictionary = sim.avvisi.pop_front()
 			var t := String(a["testo"])
 			if t.contains("granaio"):
-				granaio_voluto = genere or caso.randf() < (0.3 if casual else 0.6)
+				granaio_voluto = genere or fede or caso.randf() < (0.3 if casual else 0.6)
 			if t.contains("luogo sacro"):
-				sacro_voluto = genere or caso.randf() < (0.3 if casual else 0.6)
+				sacro_voluto = genere or fede or caso.randf() < (0.3 if casual else 0.6)
 			if t.contains("officina del fabbro") or t.contains("Officina del fabbro"):
 				officina_voluta = officina_voluta or genere or caso.randf() < (0.4 if casual else (0.8 if legge > 0.5 else 0.6))
 			if t.contains("il pascolo"):
-				pascolo_voluto = genere or caso.randf() < (0.4 if casual else 0.6)
+				pascolo_voluto = genere or fede or caso.randf() < (0.4 if casual else 0.6)
 			if t.contains("bosco sacro"):
 				bosco_voluto = genere or caso.randf() < (0.2 if casual else 0.5)
 			# Scorrerie: i segni (o la scheda saltata della torre) invogliano a provare la torre.
 			if t.contains("Torre di avvistamento") or t.contains("Fuochi") or t.contains("Tracce") or t.contains("fuggiaschi"):
-				torre_voluta = torre_voluta or genere or caso.randf() < (0.15 if casual else 0.35)
+				torre_voluta = torre_voluta or genere or fede or caso.randf() < (0.15 if casual else 0.35)
 			if t.contains("si divide"):
 				scissioni += 1
 		if eta >= prossimo and sim.fondato:
@@ -221,6 +230,13 @@ func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dicti
 					elif (c.contains("Senza capanno da pesca") or c.contains("il pesce è scarso")) and sim.capanni.size() < 4:
 						AiutiGiocatori.costruisci_edificio_risorse(sim, caso, 0.7, false)
 						imparato["capanno"] = true
+			# Fede: una legnaia nuova solo quando la legna manca davvero; la risemina appena c'è.
+			if fede and AiutiGiocatori.legna_scarsa(sim) and sim.legna < SimVillaggio.COSTO_CASA * 2.0 and sim.legnaie.size() < 4:
+				AiutiGiocatori.costruisci_legnaia(sim, caso, 0.7)
+			if fede and sim.risemina_possibile():
+				for k in sim.legnaie.size():
+					if not sim.risemina_legnaia(sim.legnaie[k]):
+						sim.imposta_risemina(k, true)
 			# Chi conosce il genere: legnaia in più quando la legna scarseggia, granaio appena si può.
 			if genere and (sim.legnaie.is_empty() or AiutiGiocatori.legna_scarsa(sim)) and sim.legnaie.size() < 4:
 				AiutiGiocatori.costruisci_legnaia(sim, caso, 0.9)
@@ -233,7 +249,7 @@ func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dicti
 			if not genere and sim.legnaie.is_empty() and sim.legna < SimVillaggio.COSTO_CASA and caso.randf() < (0.3 if casual else 0.4):
 				AiutiGiocatori.costruisci_legnaia(sim, caso, 0.4 if casual else 0.5)
 			# Senza leggere: guardando la mappa a volte si vede la zona piena e la si allarga.
-			if sim.zona_piena and caso.randf() < (0.95 if genere else (0.3 if casual else 0.5)):
+			if sim.zona_piena and caso.randf() < (0.95 if genere or fede else (0.3 if casual else 0.5)):
 				copertura = minf(1.0, copertura + 0.1)
 				_zona(sim, copertura, imparato.has("piena"))
 			# La caccia spenta si dimentica: dopo un po' la si riaccende.
@@ -244,16 +260,16 @@ func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dicti
 				AiutiGiocatori.costruisci_luogo_sacro(sim)
 			# Recinto e zona dell'abitato (epoca 2): chi conosce il genere appena si può; gli altri dopo
 			# una scorreria o leggendo le schede.
-			if sim.sbloccato("recinto") and not recinto_voluto and caso.randf() < (1.0 if genere else (0.3 if sim.scorrerie_epoca2 > 0 else 0.03)):
+			if sim.sbloccato("recinto") and not recinto_voluto and caso.randf() < (1.0 if genere or fede else (0.3 if sim.scorrerie_epoca2 > 0 else 0.03)):
 				recinto_voluto = true
 			if recinto_voluto and not sim.recinto_tracciato() and sim.sbloccato("recinto") and sim.legna + sim.ultima_legna >= 30.0:
 				AiutiGiocatori.traccia_recinto(sim, caso, 0.9 if genere else (0.3 if casual else (0.7 if legge > 0.5 else 0.5)))
-			if sim.sbloccato("abitato") and not abitato_voluto and caso.randf() < (1.0 if genere else 0.1):
+			if sim.sbloccato("abitato") and not abitato_voluto and caso.randf() < (1.0 if genere or fede else 0.1):
 				abitato_voluto = true
 			if abitato_voluto and sim.zona_abitato.is_empty() and sim.sbloccato("abitato"):
 				AiutiGiocatori.stendi_abitato(sim, caso, 0.9 if genere else (0.3 if casual else 0.6))
 			# Officina del fabbro (epoca 2): chi conosce il genere subito e nel posto giusto.
-			if sim.sbloccato("officina") and not officina_voluta and caso.randf() < (1.0 if genere else 0.05):
+			if sim.sbloccato("officina") and not officina_voluta and caso.randf() < (1.0 if genere or fede else 0.05):
 				officina_voluta = true
 			if officina_voluta and sim.officine.is_empty() and sim.sbloccato("officina") and sim.legna + sim.ultima_legna >= SimVillaggio.COSTO_OFFICINA:
 				AiutiGiocatori.costruisci_officina(sim, caso, 0.9 if genere else (0.2 if casual else (0.6 if legge > 0.5 else 0.4)))
@@ -273,7 +289,7 @@ func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dicti
 			if pascolo_voluto and sim.pascolo.is_empty() and sim.sbloccato("pascolo"):
 				AiutiGiocatori.stendi_pascolo(sim, caso, 0.9 if genere else (0.2 if casual else 0.5), 15.0 if genere else 8.0)
 			# Chi conosce il genere allarga il pascolo quando l'erba finisce.
-			if genere and not sim.pascolo.is_empty() and sim.erba < 0.05 and sim.pascolo.size() * SimVillaggio.AREA_PIXEL_HA < 40.0:
+			if (genere or fede) and not sim.pascolo.is_empty() and sim.erba < 0.05 and sim.pascolo.size() * SimVillaggio.AREA_PIXEL_HA < 40.0:
 				AiutiGiocatori.stendi_pascolo(sim, caso, 0.9, 8.0)
 			if bosco_voluto and sim.bosco_sacro.is_empty() and sim.sbloccato("bosco_sacro"):
 				AiutiGiocatori.stendi_bosco_sacro(sim, caso, 0.9 if genere else (0.3 if casual else 0.5), 10.0 if genere else 6.0)
@@ -284,7 +300,7 @@ func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dicti
 						granaio_anno = eta
 						break
 			# Sentieri verso i posti di lavoro lontani (chi conosce il genere sempre, gli altri meno).
-			AiutiGiocatori.traccia_sentieri_lavoro(sim, caso, 0.9 if genere else (0.15 if casual else 0.4))
+			AiutiGiocatori.traccia_sentieri_lavoro(sim, caso, 0.9 if genere or fede else (0.15 if casual else 0.4))
 			# Il raccolto alle famiglie, appena si apre: si prova una volta, metà dei giocatori.
 			if not raccolto_provato and sim.sbloccato("raccolto"):
 				raccolto_provato = true

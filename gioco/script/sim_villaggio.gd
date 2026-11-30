@@ -925,6 +925,8 @@ func passo_fatto(c: String) -> bool:
 			return not officine.is_empty()
 		"abitato":
 			return not zona_abitato.is_empty()
+		"recinto":
+			return recinto_tracciato()
 		"risemina":
 			return legnaie.any(func(l: Dictionary) -> bool: return risemina_legnaia(l))
 	return _guida_pronta.has(c)
