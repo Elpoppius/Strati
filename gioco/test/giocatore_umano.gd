@@ -61,6 +61,14 @@ func _initialize() -> void:
 			for seme in range(1, semi + 1):
 				var r := _gioca(d, sito, profilo, seme * 31 + int(sito["n"]))
 				_righe.append("%s,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s,%d,%d,%d,%d,%d,%d,%.1f,%d,%d,%.1f,%d,%d,%d,%d,%s,%.1f,%d,%d,%s,%s,%.2f,%.2f,%d,%.2f,%d,%s,%.2f,%.2f,%.1f,%d,%d,%d,%d,%d,%d,%d,%.2f,%d" % [profilo, String(sito["nome"]).replace(",", " "), seme, r["pop"], r["minima"], r["carestie"], r["gravi"], r["abbandoni"], r["scissioni"], r["pause"], r["tutorial"], r["piene"], r["granaio"], r["imparato"], r["legnaie"], r["casali"], r["nucleo"], r["poste"], r["capanni"], r["sacro"], r["bosco_sacro"], r["sacerdote"], r["capi"], r["pascolo_ha"], r["segni"], r["scorrerie"], r["case_bruciate"], r["torre"], r["pericolo"], r["sentieri_km"], r["strade"], r["anno_fine"], r["soglia"], r["governo"], r["id_terra"], r["id_decide"], r["anziani"], r["disuguaglianza"], r["officina"], r["lavoro_fabbro"], r["attrezzi"], r["armi"], r["recinto"], r["case_dentro"], r["zona_abitato"], r["case_impalcato"], r["divisione"], r["eminenti"], r["case"], r["comuni"], r["quota_prestigio"], r["legittimita"]])
+				_scrivi(file)
+	_scrivi(file)
+	print("Scritto " + file)
+	quit()
+
+
+## Scrive i risultati (anche dopo ogni partita: le prove lunghe si leggono a metà).
+func _scrivi(file: String) -> void:
 	if _serie:
 		var fs := FileAccess.open(file + ".serie.csv", FileAccess.WRITE)
 		fs.store_string("profilo,sito,seme,eta,pop,case,affollamento,cibo,raccolto,caccia,pesca,consumo,abbondanza,legna,massimo_legna,tronchi,consumo_legna,capacita_taglio,legnaie,campi,zona,boscaioli,salute,consenso,tappa,decenni,celle_tagliate,raggio_taglio,attese_casa,alberi_1km,campi_1km,taglio_1km,case_1km,alberi_3km,campi_3km,taglio_3km,case_3km,alberi_mappa,tolti_mappa\n" + "\n".join(_righe_serie) + "\n")
@@ -68,8 +76,6 @@ func _initialize() -> void:
 	var f := FileAccess.open(file, FileAccess.WRITE)
 	f.store_string("\n".join(_righe) + "\n")
 	f.close()
-	print("Scritto " + file)
-	quit()
 
 
 func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dictionary:

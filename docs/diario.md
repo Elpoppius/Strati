@@ -2,6 +2,20 @@
 
 Voci più recenti in cima.
 
+## 30/11/2026 (mezzogiorno) — partite lunghe fino al 700 a.C. (fine dell'epoca 2)
+**Fatto** (Claude; Fede alle 11:15: "vorrei integrare la partita fino al termine di epoca 2", 11:22 "perfetto così")
+- 12 partite lunghe, 6 siti, profili "fede" e "chi legge", dall'inizio al 700 a.C. (`giocatore_umano.gd -- /tmp/e2_fede.txt 1 epoca2 fede serie`; circa 50 minuti con due processi). `giocatore_umano.gd` ora scrive i risultati dopo ogni partita: le prove lunghe si leggono anche a metà.
+- **Abitanti:** 1100–1200 al primo millennio, 1550–1650 nel secondo, 1400 alla fine; 10 villaggi su 12 tra 870 e 2100 abitanti al 700 a.C.
+- **Cibo:** scarso (meno di tre mesi di scorte) il 24–39% del tempo: nelle partite lunghe i villaggi stanno al limite della terra. Carestie e flessioni 76–182 a partita, ma le gravi (un decimo degli abitanti perso) 0–4.
+- **Legna, il problema vero:** senza risemina il bosco raggiungibile (le legnaie stanno entro 1000 m dal centro, i boscaioli entro 600 m dalla legnaia) finisce durante l'epoca 1, che dura almeno 3000 anni. Legna sotto 20 il 50–63% del tempo dal secondo millennio ("fede"), 19–72% ("chi legge", in salita); famiglie senza casa dal 6% al 21%. In epoca 2 la risemina arriva tardi: ripianta solo gli alberi tagliati da quel momento, le radure vecchie restano. Legna sotto 20 per quasi tutta l'epoca 2 in 4 siti su 6 per "fede", 3 su 6 per "chi legge".
+- **Dosso nelle paludi:** il villaggio muore con il bosco (37 e 71 abitanti al 700 a.C.): verso il 5000 a.C. non resta un albero alla portata delle legnaie, le case non si rifanno più e crollano una a una in 3000 anni, con il cibo che avanza.
+- **Scorrerie:** 0–12 a partita in 5300 anni (una ogni 450–1300 anni); le 12 della partita di Fede del 28/11 stanno in cima a questa forbice. Nessuna correzione per ora.
+- **Epoca 2:** officina e recinto in 9 villaggi su 12; mancano dove la legna è a zero (Pianura aperta con "fede") e nel Dosso.
+
+**Proposte di Claude (da decidere con Fede):** vedi la conversazione delle 12 e `todo.md` (Punti aperti al 30/11).
+
+**Prossimo passo:** la decisione di Fede sul bosco dell'epoca 1; stasera la prova al PC.
+
 ## 30/11/2026 (tarda mattina) — recinto più facile da chiudere, profilo "fede", fotogrammi lenti
 **Fatto** (Claude, dopo il "ok tutto approvato, puoi procedere" di Fede delle 10:36)
 - **Recinto:** nel registro del 28/11 pomeriggio molti tentativi di chiuderlo. Causa probabile: il clic destro (che Fede usa per spostare la vista) annullava tutto il tracciato. Ora il clic destro secco toglie solo l'ultimo punto, il **doppio clic** chiude l'anello, e un clic entro 45 m dal primo punto lo chiude (prima serviva più precisione). Passo del tutorial e testi aggiornati. Verifica nuova in `verifica_partita.gd`.
