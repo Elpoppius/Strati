@@ -60,16 +60,23 @@ func avvia(s: Node, seme_voluto: int = -1) -> void:
 	# Le foto di controllo (test/foto_*.gd) partono senza tutorial, che coprirebbero la scena.
 	var ml := Engine.get_main_loop()
 	var script_avvio: String = (ml.get_script() as Script).resource_path if ml.get_script() != null else ""
-	# Dal 26/11/2026 si possono spegnere nelle impostazioni (voce 10).
-	if not script_avvio.contains("/test/foto") and Impostazioni.valore("tutorial"):
-		sim.tutorial_attivi = true
-		sim.tutorial(["fondare"], "Inizio della partita")
+	# Dal 30/11/2026 (Fede) la partita si apre con la schermata "Strati" e la domanda sul tutorial
+	# guidato; le verifiche la saltano e scelgono con `scegli_avvio`.
+	_chiedi_avvio = not script_avvio.contains("/test/")
+	sim.schede_novita = not script_avvio.contains("/test/foto")
 	vista = VistaVillaggio.new()
 	vista.name = "Villaggio"
 	vista.prepara(sim, uso, s.terreno)
 	vista.cam = s.cam
 	s.add_child(vista)
 	var hud: Hud = s.hud
+	hud.guida_continua.connect(func() -> void:
+		registra("gioco", "tutorial: continua (%s)" % sim.guida_corrente())
+		sim.guida_continua())
+	hud.guida_salta.connect(func() -> void:
+		registra("gioco", "tutorial saltato")
+		sim.salta_tutorial()
+		Impostazioni.imposta("tutorial", false))
 	# Menù logici (decisione di Fede, come in Cities: Skylines e Age of Empires). Per ora le voci
 	# della prima epoca; le altre arriveranno con le epoche (pascolo, luogo sacro, recinti…).
 	hud.aggiungi_menu("insediamento", "Insediamento", "Dove nasce il villaggio.", [
@@ -283,15 +290,57 @@ func pausa_o_riprendi() -> void:
 	imposta_velocita(0 if velocita > 0 else _ultima_velocita)
 
 
+## Schermata iniziale (30/11/2026, Fede): si mostra una volta, all'inizio di una partita nuova.
+var _chiedi_avvio := false
+## Il passo della guida mostrato ("" se nessuno) e quanti se ne sono fatti.
+var _guida_mostrata := ""
+var _passi_guida := 0
+
+
+## La scelta della schermata iniziale: con il tutorial guidato o senza.
+func scegli_avvio(tutorial: bool) -> void:
+	_chiedi_avvio = false
+	sim.tutorial_attivi = tutorial
+	Impostazioni.imposta("tutorial", tutorial)
+	registra("gioco", "avvio: tutorial %s" % ("sì" if tutorial else "no"))
+	sim.tutorial(["fondare"], "Inizio della partita")
+
+
+## Tiene il riquadro della guida allineato al passo in corso.
+func _aggiorna_guida() -> void:
+	var hud: Hud = scena.hud
+	var c := sim.guida_corrente() if sim.tutorial_attivi else ""
+	if c == _guida_mostrata:
+		return
+	if _guida_mostrata != "":
+		_passi_guida += 1
+	_guida_mostrata = c
+	if c == "":
+		hud.nascondi_guida()
+		return
+	var d := Tutorial.scheda(c)
+	hud.mostra_guida(c, d, _passi_guida + 1)
+	registra("pausa", "tutorial guidato: %s" % d.get("titolo", c))
+	# Nei passi di attesa il tempo deve scorrere.
+	if String(d.get("tipo", "info")) == "attesa" and velocita == 0:
+		imposta_velocita(1)
+
+
 func _process(delta: float) -> void:
 	if sim == null:
 		return
 	var hud: Hud = scena.hud
+	if _chiedi_avvio and not hud.modale_aperta():
+		_chiedi_avvio = false
+		hud.mostra_avvio(scegli_avvio)
+		return
+	_aggiorna_guida()
 	# Passo elastico (voce 6): ogni passo è un anno, o un decennio calcolato anno per anno. Gli anni da
 	# fare si spalmano sui fotogrammi con un tetto di tempo (TEMPO_ANNI_MS), così a decenni il gioco
 	# non si inceppa; se il calcolo non sta dietro, il tempo va un po' più piano. Una scelta ferma il
 	# passo nell'anno in cui arriva.
-	var gioca := velocita > 0 and sim.fondato and not sim.finito and not sim.in_attesa() and not hud.modale_aperta()
+	# Con un passo del tutorial guidato da fare, il tempo è fermo (30/11/2026, Fede).
+	var gioca := velocita > 0 and sim.fondato and not sim.finito and not sim.in_attesa() and not hud.modale_aperta() and not sim.guida_ferma()
 	if gioca:
 		_accumulo += delta * VELOCITA[velocita]
 		var passi := 0
@@ -301,7 +350,7 @@ func _process(delta: float) -> void:
 			passi += 1
 		# Se il calcolo resta indietro, l'accumulo non cresce oltre un passo.
 		_accumulo = minf(_accumulo, 1.0)
-	if _anni_da_fare > 0 and (sim.in_attesa() or sim.finito or not sim.fondato or hud.modale_aperta()):
+	if _anni_da_fare > 0 and (sim.in_attesa() or sim.finito or not sim.fondato or hud.modale_aperta() or sim.guida_ferma()):
 		_anni_da_fare = 0
 	if gioca and _anni_da_fare > 0:
 		var t0 := Time.get_ticks_usec()
@@ -314,7 +363,7 @@ func _process(delta: float) -> void:
 			scena.uso.avanza_anni(1)
 			_anni_da_fare -= 1
 			fatti += 1
-			if sim.in_attesa() or sim.finito or not sim.fondato:
+			if sim.in_attesa() or sim.finito or not sim.fondato or sim.guida_ferma():
 				_anni_da_fare = 0
 		vista.sincronizza()
 		aggiorna_hud()
@@ -350,7 +399,7 @@ func _process(delta: float) -> void:
 	if sim.in_attesa() and not hud.modale_aperta():
 		_accumulo = 0.0
 		var d: Dictionary = sim.decisioni[0]
-		var tipi := {"sorgenti": "Presagio", "cometa": "Presagio", "primo_cattivo": "Momento decisivo", "affollamento": "Momento decisivo", "stranieri": "Evento", "pericolo": "Pericolo", "piena": "Evento", "abbandono": "Abbandono", "fine": "Fine del prototipo", "soglia": "Evento soglia", "epoca": "Nuova epoca"}
+		var tipi := {"sorgenti": "Presagio", "cometa": "Presagio", "primo_cattivo": "Momento decisivo", "affollamento": "Momento decisivo", "stranieri": "Evento", "pericolo": "Pericolo", "piena": "Evento", "abbandono": "Abbandono", "fine": "Fine del prototipo", "soglia": "Evento soglia", "epoca": "Nuova epoca", "novita": "Novità", "nuove_tecnologie": "Nuova epoca"}
 		if d["tipo"] == "tutorial":
 			registra("pausa", "tutorial: %s" % d["titolo"])
 			hud.mostra_tutorial(d, _scelto.bind(d["id"], d["tipo"]))
@@ -1560,9 +1609,10 @@ func _celle_del_pixel(i: int) -> Array[Vector2i]:
 
 ## Celle tagliate dalla simulazione che aspettano di sparire dalla mappa: si tolgono una alla volta
 ## durante l'anno (Fede, 26/11/2026: il taglio dev'essere progressivo e lento, non tutto insieme).
-var _coda_tagli: Array[Vector2i] = []
+## Dal 30/11/2026 la coda è di alberi, uno per uno ([x, z, ripiantato]), seguiti dalle celle finite
+## senza risemina ([cella della mappa], che diventano radura).
+var _coda_tagli: Array = []
 var _celle_zona_bloccate := {}  # vuoto dal 28/11/2026 sera: le zone di taglio non si bloccano più
-var _senza_ceppaie := {}  # celle in coda tagliate senza risemina: ricrescono dai semi
 
 
 func _cella_uso(c: Vector2i) -> Vector2i:
@@ -1574,13 +1624,12 @@ func _abbatti_tagli() -> void:
 	var uso: UsoSuolo = scena.uso
 	# Quel che resta dell'anno prima si taglia subito: la coda non si allunga mai oltre un anno.
 	_svuota_coda_tagli(_coda_tagli.size())
+	# Un albero alla volta (30/11/2026, Fede), poi le celle finite senza risemina diventano radura.
+	_coda_tagli.append_array(sim.alberi_anno)
+	sim.alberi_anno = []
 	for c in sim.tagli_anno:
-		var cu := _cella_uso(c)
-		_coda_tagli.append(cu)
-		# Senza risemina niente ceppaie: il bosco torna dai semi dei margini, lento (28/11/2026 sera,
-		# Fede: niente radure per sempre, ma neanche alberi immortali). Prima queste celle si bloccavano.
 		if sim.celle_spoglie.has(c):
-			_senza_ceppaie[cu] = true
+			_coda_tagli.append([_cella_uso(c)])
 	sim.tagli_anno = []
 	# Il pascolo tiene aperte le radure (decisione di Fede del 25/11/2026); le zone di taglio no.
 	var entrate: Array[Vector2i] = []
@@ -1608,9 +1657,16 @@ func _abbatti_tagli() -> void:
 func sblocca_tagli_riseminati() -> void:
 	var uso: UsoSuolo = scena.uso
 	var restano := {}
-	# Dal 28/11/2026 sera anche il bosco tagliato senza risemina torna, dai semi (senza ceppaie).
+	# Dal 30/11/2026 il bosco tagliato senza risemina resta tagliato.
+	var spoglie: Array[Vector2i] = []
 	for c in sim.celle_spoglie:
-		uso.ceppaie.erase(_cella_uso(c))
+		var cu := _cella_uso(c)
+		uso.ceppaie.erase(cu)
+		restano[cu] = true
+		if not uso.bloccate.has(cu):
+			spoglie.append(cu)
+	if not spoglie.is_empty():
+		uso.blocca_ricrescita(spoglie, true)
 	for i in sim.pascolo:
 		for c in _celle_del_pixel(i):
 			restano[c] = true
@@ -1623,21 +1679,19 @@ func sblocca_tagli_riseminati() -> void:
 	_celle_zona_bloccate = {}
 
 
-## Toglie dalla mappa le prime `quante` celle della coda (gli alberi più vicini alla legnaia per primi).
-func _svuota_coda_tagli(quante: int) -> void:
-	if quante <= 0 or _coda_tagli.is_empty():
+## Toglie dalla mappa i primi `quanti` alberi della coda (i più vicini alla legnaia per primi).
+func _svuota_coda_tagli(quanti: int) -> void:
+	if quanti <= 0 or _coda_tagli.is_empty():
 		return
 	var uso: UsoSuolo = scena.uso
-	var ora: Array[Vector2i] = []
-	for k in mini(quante, _coda_tagli.size()):
-		ora.append(_coda_tagli[k])
-	_coda_tagli = _coda_tagli.slice(ora.size())
-	uso.abbatti_ceduo(ora)
-	# Niente blocco qui (corretto il 28/11/2026): il bosco tagliato ricresce; senza risemina dai semi.
-	for c in ora:
-		if _senza_ceppaie.has(c):
-			uso.ceppaie.erase(c)
-			_senza_ceppaie.erase(c)
+	var n := mini(quanti, _coda_tagli.size())
+	for k in n:
+		var voce: Array = _coda_tagli[k]
+		if voce.size() == 3:
+			uso.abbatti_albero(float(voce[0]), float(voce[1]), bool(voce[2]))
+		else:
+			uso.cella_spoglia(voce[0])
+	_coda_tagli = _coda_tagli.slice(n)
 
 
 # ---------- salvataggio (todo voce 9, 26/11/2026) ----------
@@ -1730,9 +1784,9 @@ func ripristina(d: Dictionary) -> void:
 	_celle_zona_bloccate = d.get("celle_zona_bloccate", {})
 	_coda_tagli = []
 	sblocca_tagli_riseminati()
-	if sim.fondato and sim.versione_legna < 2:
+	if sim.fondato and sim.versione_legna < 3:
 		sim.ricalcola_valori_legnaie()
-		sim.versione_legna = 2
+		sim.versione_legna = 3
 	famiglia = NESSUNA_CASA
 	legnaia_aperta = -1
 	officina_aperta = -1
@@ -1906,11 +1960,12 @@ func dati_legnaia(k: int) -> Dictionary:
 		["Stato", sim.stato_legnaia(l), "Al lavoro due famiglie di boscaioli tagliano gli alberi, dal più vicino, finché la catasta non è piena; poi tornano ai campi. Con la catasta quasi vuota le famiglie diventano quattro e tagliano il doppio. A riposo restano ai campi."],
 		["Alberi", ("i più vicini a %d m" % roundi(vicino)) if vicino >= 0.0 else "nessuno entro %d m" % roundi(SimVillaggio.RAGGIO_LEGNAIA), "Più gli alberi sono lontani, più i boscaioli camminano e meno portano: la metà a %d m." % roundi(SimVillaggio.DISTANZA_META_LEGNAIA)],
 		["Tronchi", "fino a %d m³ l'anno" % roundi(sim.capacita_legnaia(l)), "Quanti tronchi può portare in un anno, con gli alberi a questa distanza."],
-		["Risemina", "sì: il bosco ricresce in %d anni" % SimVillaggio.ANNI_RICRESCITA if risemina else "no: il bosco torna da solo in %d anni circa, dai margini" % SimVillaggio.ANNI_BOSCO_SPONTANEO, "Con la risemina i boscaioli ripiantano dietro di sé: portano un quinto di tronchi in meno, ma il bosco ricresce dovunque in %d anni. Senza, il bosco torna da solo dai semi dei margini, più lento (circa %d anni): una radura grande resta aperta a lungo." % [SimVillaggio.ANNI_RICRESCITA, SimVillaggio.ANNI_BOSCO_SPONTANEO]],
+		(["Risemina", "sì: ogni albero tagliato si ripianta e ricresce in %d anni" % SimVillaggio.ANNI_RICRESCITA if risemina else "no: il bosco tagliato resta tagliato", "Con la risemina i boscaioli ripiantano ogni albero che tagliano: portano un quinto di tronchi in meno, ma il bosco ricresce in %d anni e si taglia di nuovo, per sempre. Senza, il bosco tagliato resta radura." % SimVillaggio.ANNI_RICRESCITA]
+			if sim.risemina_possibile() else ["Risemina", "non ancora", "Il bosco tagliato resta tagliato. Ripiantare gli alberi si impara più avanti, con l'abitato e il fabbro."]),
 	]
 	return {"scheda": "LEGNAIA", "titolo": "Legnaia %d" % (k + 1), "valore": "a riposo" if riposo else ("in costruzione" if int(l["cantiere"]) > 0 else "al lavoro"),
 		"righe": righe, "scelte": [{"id": "lavoro", "testo": "Al lavoro", "attiva": not riposo}, {"id": "riposo", "testo": "A riposo", "attiva": riposo},
-			{"id": "risemina", "testo": "Risemina", "attiva": risemina, "a_capo": true}, {"id": "radura", "testo": "Senza risemina", "attiva": not risemina}]}
+			] + ([{"id": "risemina", "testo": "Risemina", "attiva": risemina, "a_capo": true}, {"id": "radura", "testo": "Senza risemina", "attiva": not risemina}] if sim.risemina_possibile() else [])}
 
 
 func _scelta_focus(id: String) -> void:

@@ -12,8 +12,8 @@ const FILE := "impostazioni.cfg"
 ## Le voci, nell'ordine della finestra: chiave -> sezione, nome, scelte [valore, testo], predefinito,
 ## spiegazione breve.
 const VOCI := [
-	{"chiave": "tutorial", "sezione": "Partita", "nome": "Tutorial", "scelte": [[true, "Accesi"], [false, "Spenti"]], "predefinito": true,
-		"nota": "Le schede che spiegano le novità, nelle partite nuove."},
+	{"chiave": "tutorial", "sezione": "Partita", "nome": "Tutorial guidato", "scelte": [[true, "Acceso"], [false, "Spento"]], "predefinito": true,
+		"nota": "Ti guida un passo alla volta, con il tempo fermo finché non fai ciò che chiede. Spento, le novità arrivano in una scheda breve."},
 	{"chiave": "automatici", "sezione": "Partita", "nome": "Salvataggi automatici", "scelte": [["tappe_50", "Tappe e 50 anni"], ["tappe", "Solo tappe"], ["no", "Spenti"]], "predefinito": "tappe_50",
 		"nota": "Se ne tengono gli ultimi tre."},
 	{"chiave": "velocita_partenza", "sezione": "Partita", "nome": "Tempo dopo la fondazione", "scelte": [[0, "Fermo"], [1, "Lento"], [2, "Medio"], [3, "Veloce"]], "predefinito": 0,

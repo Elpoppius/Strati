@@ -300,11 +300,13 @@ const COSTO_EDIFICIO_RISORSE := 5.0  # capanno da pesca, posta di caccia (la leg
 ## mezza casa, e la stessa legna viene da un quarto delle celle.
 ## Ancora +50% il 28/11/2026 sera (Fede: "ogni albero ha un valore alto"; per bilanciare legna e
 ## cibo, che con i campi più ricchi e il pascolo era cresciuto più della legna).
-const VALORE_SPECIE := [24.0, 12.0, 18.0, 1.8, 0.0]
+## Triplicati il 30/11/2026 (Fede: "un albero alla volta, che assume valori molto alti"): una quercia
+## media vale 72 m³, più di tre case; se ne tagliano pochi l'anno (ALBERI_TAGLIO).
+const VALORE_SPECIE := [72.0, 36.0, 54.0, 5.4, 0.0]
 const LATO_CELLA_TAGLIO := 10.0  # come la griglia dell'uso del suolo
 ## Legno di palude per cella da 10 m (salici, ontani, fascine): m³ e quanto conta in "alberi" per il
 ## limite della legnaia (leggero da portare).
-const VALORE_CELLA_PALUDE := 1.5
+const VALORE_CELLA_PALUDE := 4.5
 const ALBERI_CELLA_PALUDE := 0.1
 ## Legnaie (27/11/2026 sera, numeri di Claude): i boscaioli abbattono fino a ALBERI_TAGLIO alberi
 ## l'anno con il bosco a ridosso, la metà a DISTANZA_META_LEGNAIA metri, sempre meno più lontano;
@@ -312,7 +314,9 @@ const ALBERI_CELLA_PALUDE := 0.1
 ## che valgono di più (querce grandi) dà più legna con la stessa fatica.
 ## 40 fino al 27/11/2026; 12 dal 28/11 (Fede), con gli alberi che valgono quattro volte tanto: la
 ## stessa legna, un quarto delle celle tagliate.
-const ALBERI_TAGLIO := 12.0
+## 4 dal 30/11/2026 (Fede: "il bosco viene tagliato lentamente, un albero alla volta"), con gli alberi
+## che valgono tre volte tanto: la stessa legna, un terzo degli alberi.
+const ALBERI_TAGLIO := 4.0
 const DISTANZA_META_LEGNAIA := 150.0
 const BOSCAIOLI_LEGNAIA := 2.0 * ABITANTI_PER_CASA  # due famiglie
 ## Serve legna: le case aspettano o la catasta non arriva a un anno di consumo e due case.
@@ -343,20 +347,18 @@ const RAGGIO_LEGNAIA := 600.0  # metri: oltre, i boscaioli non vanno
 ## risemina resta radura (`celle_spoglie`). 60 dal 28/11/2026 (Fede: "la ricrescita è troppo
 ## rapida"; prima 25): come il bosco che torna da solo (UsoSuolo.ANNI_MATURO).
 const ANNI_RICRESCITA := 60
-## Senza risemina il bosco torna da solo, dai semi dei margini (28/11/2026 sera, Fede: "gli alberi non
-## devono creare la radura, ma neanche essere immortali"; prima la radura restava per sempre). Nella
-## partita vera conta quando gli alberi della mappa sono tornati (`albero_presente`): una radura
-## grande si richiude dai bordi. 120 anni: proposta di Claude.
-const ANNI_BOSCO_SPONTANEO := 120
+## Senza risemina il bosco tagliato resta tagliato (30/11/2026, Fede; dal 28/11 sera al 30/11 tornava
+## da solo in 120 anni). La risemina si sblocca con l'epoca 2 (`risemina_possibile`).
+const ANNI_MAI := 1 << 30
 
 
-## Anni perché una cella tagliata torni bosco da tagliare: con la risemina o da sola.
+## Anni perché una cella tagliata torni bosco da tagliare: con la risemina ANNI_RICRESCITA, senza mai.
 func anni_ricrescita_cella(c: Vector2i) -> int:
-	return ANNI_BOSCO_SPONTANEO if celle_spoglie.has(c) else ANNI_RICRESCITA
+	return ANNI_MAI if celle_spoglie.has(c) else ANNI_RICRESCITA
 
 
 func _anni_ricrescita_px(i: int) -> int:
-	return ANNI_BOSCO_SPONTANEO if pixel_spogli.has(i) else ANNI_RICRESCITA
+	return ANNI_MAI if pixel_spogli.has(i) else ANNI_RICRESCITA
 const ANNI_SENZA_TAGLIO := 10  # non più usato dalla legnaia (27/11/2026 sera)
 const ANNI_CANTIERE_LEGNAIA := 2
 const DISTANZA_MASSIMA_LEGNAIA := 1000.0  # dal centro del villaggio
@@ -382,6 +384,9 @@ var _celle_px := {}  # pixel -> celle con alberi
 var _tagli_px := {}  # pixel -> celle tagliate
 ## Celle tagliate nell'ultimo anno: la partita le toglie dalla mappa, una alla volta.
 var tagli_anno: Array[Vector2i] = []
+## Alberi tagliati quest'anno, uno per uno (30/11/2026): [x, z, ripiantato]. La partita li toglie dalla
+## mappa uno alla volta; `tagli_anno` dice le celle finite.
+var alberi_anno: Array = []
 var _pixel_caduto := false
 ## Pixel abbattuti senza risemina: lì il bosco non ricresce (è `pixel_spogli`).
 var zona_attiva := {}
@@ -815,46 +820,119 @@ func _decidi(tipo: String, titolo: String, testo: String, opzioni: Array) -> voi
 	_prossimo_id += 1
 
 
-## Mostra le schede del tutorial di una novità (o di più novità insieme, come pagine dello stesso
-## riquadro). Con i tutorial saltati, una notifica grigia per scheda: il gioco non si ferma.
-## `tappa` è il nome che compare in testa al riquadro (per esempio "Villaggio (100 abitanti)").
+## Le novità della partita (30/11/2026, Fede). Con il tutorial guidato (`tutorial_attivi`) ogni novità
+## diventa un passo della guida (`guida`): un compito alla volta, con il tempo fermo finché non lo si
+## fa. Senza, una scheda breve: "Hai accesso a una nuova tecnologia", con l'elenco sintetico di cosa si
+## è scoperto (le schede dettagliate restano nel tutorial). `tappa` è il nome in testa alla scheda.
 func tutorial(chiavi: Array, tappa: String) -> void:
 	var nuove: Array = []
 	for c in chiavi:
 		if Tutorial.ha(c) and not _tutorial_visti.has(c):
 			_tutorial_visti[c] = true
 			nuove.append(c)
-	for k in nuove.size():
-		var sc := Tutorial.scheda(nuove[k])
-		if not tutorial_attivi:
-			_notifica(sc["avviso"], false, mondo_di_px(centro) if fondato else Vector2(-1, -1))
+	if nuove.is_empty():
+		return
+	if tutorial_attivi:
+		for c in nuove:
+			guida.append(c)
+		return
+	# Senza tutorial: la fondazione si spiega da sola (schermata iniziale e lettura del sito); il
+	# resto in una scheda breve.
+	var elenco: Array = []
+	for c in nuove:
+		var sc := Tutorial.scheda(c)
+		if bool(sc.get("solo_guida", false)):
 			continue
-		_decidi("tutorial", sc["titolo"], sc["testo"], [{"id": "continua", "testo": "Continua", "nota": ""}, {"id": "salta", "testo": "Salta i tutorial", "nota": ""}])
-		var d: Dictionary = decisioni[-1]
-		d["chiave"] = nuove[k]
-		d["domanda"] = sc["domanda"]
-		d["dettaglio"] = sc["dettaglio"]
-		d["tappa"] = tappa
-		d["pagina"] = k + 1
-		d["pagine"] = nuove.size()
+		elenco.append(sc["avviso"])
+	if elenco.is_empty():
+		return
+	# Senza la partita (prove della simulazione) le novità restano notifiche grigie.
+	if not schede_novita:
+		for a in elenco:
+			_notifica(a, false, mondo_di_px(centro) if fondato else Vector2(-1, -1))
+		return
+	var titolo := "Hai accesso a una nuova tecnologia" if elenco.size() == 1 else "Hai accesso a nuove tecnologie"
+	_decidi("novita", titolo, "Cosa hai scoperto:\n· " + "\n· ".join(elenco), [{"id": "continua", "testo": "Continua", "nota": ""}])
+	decisioni[-1]["tappa"] = tappa
+	decisioni[-1]["chiavi"] = nuove
 
 
-## "Salta i tutorial" (Fede, 26/11/2026): vale per tutti i riquadri della partita in corso. Quelli
-## già in coda diventano notifiche grigie.
+## Le schede brevi delle novità: le accende la partita (e i giocatori "umani" delle prove).
+var schede_novita := false
+
+
+## Tutorial guidato (30/11/2026, Fede): i passi ancora da fare, nell'ordine, e quelli fatti.
+var guida: Array = []
+var _guida_pronta := {}  # passi informativi letti ("Continua")
+
+
+## Il passo della guida in corso ("" se nessuno).
+func guida_corrente() -> String:
+	while not guida.is_empty() and passo_fatto(guida[0]):
+		guida.pop_front()
+	return "" if guida.is_empty() else String(guida[0])
+
+
+## Con un passo da fare il tempo si ferma; nei passi di attesa ("lascia scorrere il tempo") no.
+func guida_ferma() -> bool:
+	var c := guida_corrente()
+	return c != "" and String(Tutorial.scheda(c).get("tipo", "info")) != "attesa"
+
+
+## "Continua" su un passo informativo, o "Più tardi" su un compito.
+func guida_continua() -> void:
+	var c := guida_corrente()
+	if c != "":
+		_guida_pronta[c] = true
+
+
+## "Salta il tutorial": la guida finisce; le novità arriveranno come schede brevi.
 func salta_tutorial() -> void:
 	tutorial_attivi = false
+	guida = []
 	var resto: Array = []
 	for d in decisioni:
-		if d["tipo"] == "tutorial":
-			_notifica(Tutorial.scheda(d["chiave"])["avviso"], false, mondo_di_px(centro) if fondato else Vector2(-1, -1))
-		else:
+		if d["tipo"] != "tutorial":
 			resto.append(d)
 	decisioni = resto
 
 
+## Un passo della guida è fatto: per i compiti, quando nella partita c'è ciò che si chiedeva; per le
+## spiegazioni, quando il giocatore le ha lette.
+func passo_fatto(c: String) -> bool:
+	# "Più tardi" (o Continua) lascia andare avanti anche un compito non fatto: non si resta bloccati
+	# se manca, per esempio, la legna per costruire.
+	if _guida_pronta.has(c):
+		return true
+	match c:
+		"fondare":
+			return fondato
+		"zona":
+			return not zona.is_empty()
+		"campi":
+			return campi.size() >= 4
+		"legnaia":
+			return not legnaie.is_empty()
+		"sentiero":
+			return not sentieri.is_empty()
+		"granaio":
+			return granaio.x >= 0.0
+		"luogo_sacro":
+			return luogo_sacro.x >= 0.0
+		"pascolo":
+			return not pascolo.is_empty()
+		"fabbro":
+			return not officine.is_empty()
+		"abitato":
+			return not zona_abitato.is_empty()
+		"risemina":
+			return legnaie.any(func(l: Dictionary) -> bool: return risemina_legnaia(l))
+	return _guida_pronta.has(c)
+
+
 ## Quante decisioni in attesa sono tutorial (le prove le contano a parte dalle pause vere).
 func tutorial_in_attesa() -> bool:
-	return not decisioni.is_empty() and decisioni[0]["tipo"] == "tutorial"
+	return not decisioni.is_empty() and decisioni[0]["tipo"] in ["tutorial", "novita", "nuove_tecnologie"]
 
 
 func in_attesa() -> bool:
@@ -936,14 +1014,14 @@ func puo_fondare(p: Vector2i) -> bool:
 
 ## Valori degli alberi nelle celle delle legnaie: 1 fino al 27/11/2026, 2 con gli alberi che valgono
 ## quattro volte tanto (28/11). Le partite fondate prima restano a 1 e si aggiornano al caricamento.
-var versione_legna := 1
+var versione_legna := 1  # 3 dal 30/11/2026: alberi uno per uno nelle celle, valori triplicati
 
 
 func fonda(p: Vector2i) -> void:
 	if not puo_fondare(p):
 		return
 	fondato = true
-	versione_legna = 2
+	versione_legna = 3
 	centro = p
 	pop = 30.0
 	cibo = 45.0
@@ -964,6 +1042,7 @@ func fonda(p: Vector2i) -> void:
 	poste = []
 	capanni = []
 	tagli_anno = []
+	alberi_anno = []
 	zona_attiva = pixel_spogli
 	cibo_animali = 0.0
 	concime = 0.0
@@ -2770,13 +2849,14 @@ static func valore_albero(modello: int, scala: float) -> float:
 
 
 ## Le celle da 10 m con alberi entro RAGGIO_LEGNAIA da un punto, dalla più vicina: [distanza, cella,
-## valore (somma degli alberi della cella), numero di alberi]. Le celle di campi e del bosco sacro
-## restano fuori.
+## valore (somma degli alberi della cella), numero di alberi, alberi uno per uno (x, z, valore, dal
+## più vicino alla legnaia; vuoto per le paludi)]. Le celle di campi e del bosco sacro restano fuori.
 func _celle_di_alberi(punto: Vector2) -> Array:
 	var a := _alberi()
 	var k := Alberi.CAMPI
 	var valori := {}
 	var quanti := {}
+	var singoli := {}
 	var b0 := Vector2i(floori((punto.x - RAGGIO_LEGNAIA) / Alberi.LATO_BLOCCO), floori((punto.y - RAGGIO_LEGNAIA) / Alberi.LATO_BLOCCO))
 	var b1 := Vector2i(floori((punto.x + RAGGIO_LEGNAIA) / Alberi.LATO_BLOCCO), floori((punto.y + RAGGIO_LEGNAIA) / Alberi.LATO_BLOCCO))
 	var nb := ceili(dati.lato_metri() / Alberi.LATO_BLOCCO)
@@ -2794,6 +2874,10 @@ func _celle_di_alberi(punto: Vector2) -> Array:
 				var c := Vector2i(floori(x / LATO_CELLA_TAGLIO), floori(z / LATO_CELLA_TAGLIO))
 				valori[c] = float(valori.get(c, 0.0)) + v
 				quanti[c] = float(quanti.get(c, 0.0)) + 1.0
+				# Gli alberi della cella, uno per uno (30/11/2026: si tagliano un albero alla volta).
+				if not singoli.has(c):
+					singoli[c] = []
+				(singoli[c] as Array).append([Vector2(x, z).distance_to(punto), x, z, v])
 	# Le paludi danno legno anche senza alberi grandi: salici e ontani a ceppaia, fascine (27/11/2026
 	# sera; prima la legna di palude veniva dalla raccolta). Poco per cella, leggero da portare.
 	var pc := px_da_mondo(punto.x, punto.y)
@@ -2819,7 +2903,14 @@ func _celle_di_alberi(punto: Vector2) -> Array:
 		var i := px(px_da_mondo(w.x, w.y))
 		if campi.has(i) or bosco_sacro.has(i):
 			continue
-		lista.append([w.distance_to(punto), c, valori[c], quanti[c]])
+		# [distanza, cella, valore, alberi, singoli: x, z, valore di ciascuno dal più vicino]
+		var uno := PackedFloat32Array()
+		if singoli.has(c):
+			var sl: Array = singoli[c]
+			sl.sort_custom(func(a1: Array, b1: Array) -> bool: return a1[0] < b1[0])
+			for t2 in sl:
+				uno.append_array([t2[1], t2[2], t2[3]])
+		lista.append([w.distance_to(punto), c, valori[c], quanti[c], uno])
 		if not _celle_px.has(i) or int(_celle_px[i]) < 1:
 			_celle_px[i] = 0
 	lista.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
@@ -2929,11 +3020,17 @@ func ricalcola_valori_legnaie() -> void:
 		l["primo"] = 0
 		l["rinascita"] = 1 << 30
 		l["debito"] = 0.0
+		l["avviate"] = {}
 
 
-## La risemina di una legnaia (accesa se non detto: le partite salvate prima del 27/11 sera).
+## La risemina si sblocca con l'epoca 2 (30/11/2026, Fede; passerà alla 3 quando ci sarà).
+func risemina_possibile() -> bool:
+	return epoca >= 2
+
+
+## La risemina di una legnaia: accesa dal giocatore, e solo dall'epoca 2.
 func risemina_legnaia(l: Dictionary) -> bool:
-	return bool(l.get("risemina", true))
+	return risemina_possibile() and bool(l.get("risemina", false))
 
 
 ## Quanta legna vale in media un albero attorno alla legnaia (m³): si calcola una volta sola.
@@ -3001,7 +3098,7 @@ func metti_a_riposo(k: int, riposo: bool) -> void:
 
 ## Accende o spegne la risemina di una legnaia (Fede, 27/11/2026 sera).
 func imposta_risemina(k: int, risemina: bool) -> void:
-	if k < 0 or k >= legnaie.size():
+	if k < 0 or k >= legnaie.size() or (risemina and not risemina_possibile()):
 		return
 	legnaie[k]["risemina"] = risemina
 
@@ -3035,6 +3132,7 @@ func _lavora_legnaie() -> void:
 func _lavora_legnaie_dentro() -> void:
 	_controlla_puntatori()
 	tagli_anno = []
+	alberi_anno = []
 	raccolta_legna = 0.0
 	tronchi_legna = 0.0
 	capacita_taglio = 0.0
@@ -3072,7 +3170,10 @@ func _lavora_legnaie_dentro() -> void:
 		boscaioli += float(famiglie_legnaia()) * ABITANTI_PER_CASA * quota / capacita[k]
 		l["debito"] = float(l["debito"]) + quota
 		var celle: Array = l["celle"]
-		var ultima_cella := 5.0
+		var ultimo := 5.0
+		var avviate: Dictionary = l.get("avviate", {})
+		l["avviate"] = avviate
+		var ripianta := risemina_legnaia(l)
 		for j in range(_primo_in_piedi(l), celle.size()):
 			var voce: Array = celle[j]
 			if float(l["debito"]) <= 0.0:
@@ -3080,15 +3181,33 @@ func _lavora_legnaie_dentro() -> void:
 			var c: Vector2i = voce[1]
 			if not cella_in_piedi(c):
 				continue
-			_taglia_cella(l, c, float(voce[0]))
-			l["debito"] = float(l["debito"]) - float(voce[2])
-			ultima_cella = maxf(float(voce[2]), 5.0)
-			tronchi_legna += float(voce[2])
-			l["tagliato"] = float(l["tagliato"]) + float(voce[2])
-		# Il debito non si porta avanti oltre una cella: se il bosco è finito, si azzera. La legna
-		# presa in più con l'ultima cella si sconta l'anno dopo (28/11/2026: con alberi che valgono
-		# di più una cella vale anni di taglio, e senza lo sconto l'area cresceva lo stesso).
-		l["debito"] = clampf(float(l["debito"]), -ultima_cella, 5.0)
+			# Un albero alla volta, dal più vicino (30/11/2026, Fede): la cella è finita quando non
+			# ha più alberi. Le paludi (senza alberi singoli) si tagliano tutte insieme.
+			var uno: PackedFloat32Array = voce[4] if (voce as Array).size() > 4 else PackedFloat32Array()
+			var preso := 0.0
+			if uno.is_empty():
+				preso = float(voce[2])
+				l["debito"] = float(l["debito"]) - preso
+			else:
+				var t := int(avviate.get(c, 0))
+				while t * 3 < uno.size() and float(l["debito"]) > 0.0:
+					var v := uno[t * 3 + 2]
+					alberi_anno.append([uno[t * 3], uno[t * 3 + 1], ripianta])
+					l["debito"] = float(l["debito"]) - v
+					preso += v
+					t += 1
+				if t * 3 < uno.size():
+					avviate[c] = t
+				else:
+					avviate.erase(c)
+			if not avviate.has(c):
+				_taglia_cella(l, c, float(voce[0]))
+			ultimo = maxf(preso, 5.0)
+			tronchi_legna += preso
+			l["tagliato"] = float(l["tagliato"]) + preso
+		# Il debito non si porta avanti oltre un albero: se il bosco è finito, si azzera. La legna
+		# presa in più con l'ultimo albero si sconta l'anno dopo.
+		l["debito"] = clampf(float(l["debito"]), -ultimo, 5.0)
 	ultima_legna = tronchi_legna
 	fatica_legna = boscaioli
 	_aggiorna_zone_taglio()
@@ -3983,6 +4102,9 @@ func _applica_scelta(tipo: String, o: String) -> void:
 		"tutorial":
 			if o == "salta":
 				salta_tutorial()
+		"nuove_tecnologie":
+			tutorial_attivi = o == "si"
+			tutorial(["fabbro", "risemina"], "Il metallo")
 		"soglia":
 			_transizione(o)
 		"sorgenti":
@@ -5326,7 +5448,8 @@ func _transizione(o: String) -> void:
 		"La città nascerà aperta alle vie del commercio." if o == "aprirsi" else "La città nascerà chiusa e agricola, fedele alle usanze."]
 	_decidi("epoca", "%s: il metallo e lo scambio" % anno_testo(anno), testo, [{"id": "ok", "testo": "Comincia l'epoca dell'abitato", "nota": ""}])
 	_scrivi("Comincia l'epoca dell'abitato. Il metallo arriva %s: si può costruire l'officina del fabbro." % ("con i mercanti delle vie" if o == "aprirsi" else "poco, dai mercanti di passaggio"), "buono")
-	tutorial(["fabbro"], "Il metallo")
+	# Al cambio d'epoca si chiede di nuovo se seguire il tutorial (30/11/2026, Fede).
+	_decidi("nuove_tecnologie", "Hai accesso a nuove tecnologie!", "Con il metallo arrivano il fabbro, l'abitato e la risemina dei boschi. Vuoi seguire il tutorial?", [{"id": "si", "testo": "Sì, guidami", "nota": ""}, {"id": "no", "testo": "No, scopro da solo", "nota": ""}])
 
 
 ## Fine del prototipo nell'epoca 2: dell'abitato si gioca per ora solo il fabbro.

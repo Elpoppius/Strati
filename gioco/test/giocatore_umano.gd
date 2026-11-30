@@ -68,6 +68,7 @@ func _initialize() -> void:
 
 func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dictionary:
 	var sim := SimVillaggio.new(d, seme)
+	sim.schede_novita = true  # le schede brevi delle novità (30/11/2026): il giocatore le vede
 	sim.scorrerie_spente = _senza_scorrerie
 	var caso := RandomNumberGenerator.new()
 	caso.seed = seme * 104729 + (1 if profilo == "legge" else 0)
@@ -121,16 +122,20 @@ func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dicti
 	while not sim.finito and sim.anno < _anno_limite:
 		while sim.in_attesa():
 			var dec: Dictionary = sim.decisioni[0]
-			if dec["tipo"] == "tutorial":
+			if dec["tipo"] in ["tutorial", "novita", "nuove_tecnologie"]:
 				tutorial += 1
+				# Dal 30/11/2026 le novità arrivano in una scheda breve con l'elenco (`chiavi`); al cambio
+				# d'epoca si chiede del tutorial guidato, e i giocatori automatici dicono di no.
+				var chiavi: Array = dec.get("chiavi", [dec.get("chiave", "")])
 				# La scheda del metallo invoglia a provare l'officina (chi legge quasi sempre).
-				if String(dec.get("chiave", "")) == "fabbro" and caso.randf() < (0.4 if casual else 0.5 + 0.5 * legge):
+				if "fabbro" in chiavi and caso.randf() < (0.4 if casual else 0.5 + 0.5 * legge):
 					officina_voluta = true
-				if String(dec.get("chiave", "")) == "recinto" and caso.randf() < (0.3 if casual else 0.5 + 0.5 * legge):
+				if "recinto" in chiavi and caso.randf() < (0.3 if casual else 0.5 + 0.5 * legge):
 					recinto_voluto = true
-				if String(dec.get("chiave", "")) == "abitato" and caso.randf() < (0.3 if casual else 0.5 + 0.5 * legge):
+				if "abitato" in chiavi and caso.randf() < (0.3 if casual else 0.5 + 0.5 * legge):
 					abitato_voluto = true
-				sim.scegli(dec["id"], "salta" if genere or (casual and tutorial >= 3) else "continua")
+				var risposta := "no" if dec["tipo"] == "nuove_tecnologie" else ("salta" if dec["tipo"] == "tutorial" and (genere or (casual and tutorial >= 3)) else "continua")
+				sim.scegli(dec["id"], risposta)
 				continue
 			# Il riepilogo dell'evento soglia (prima "fine", ora "epoca") non si conta, come prima.
 			if dec["tipo"] != "fine" and dec["tipo"] != "epoca":

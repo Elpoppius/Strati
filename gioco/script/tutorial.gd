@@ -11,13 +11,17 @@ extends RefCounted
 ## l'opzione dei tutorial, è nel todo.
 ##
 ## Ogni scheda: titolo, testo (le due o tre righe del riquadro), domanda (il tasto che apre la
-## spiegazione), dettaglio (la spiegazione), avviso (la notifica grigia se i tutorial sono saltati).
+## spiegazione), dettaglio (la spiegazione), avviso (la riga nella scheda breve "Hai accesso a una
+## nuova tecnologia" quando il tutorial è spento). Dal 30/11/2026 (Fede) il tutorial è guidato, un passo
+## alla volta con il tempo fermo: `tipo` dice se il passo è un compito ("azione", si va avanti quando
+## lo si è fatto: `SimVillaggio.passo_fatto`), un'attesa ("attesa", il tempo scorre finché non succede)
+## o una spiegazione ("info", si va avanti con Continua); `passo` è il compito da fare.
 ## Testi del gioco: nessun riferimento ad altri giochi (decisione di Fede del 24/11/2026). Il tutorial
 ## parla con la voce del mondo del gioco, non dei suoi meccanismi (Fede, 26/11/2026: "meno annunci
 ## falsi" è tecnico): si dicono il comando e il costo, niente percentuali né gergo.
 
 ## Le schede che apre la fondazione, nell'ordine in cui si mostrano.
-const DOPO_FONDAZIONE := ["zona", "campi", "sentiero", "legnaia", "capanno", "posta", "fonti"]
+const DOPO_FONDAZIONE := ["zona", "campi", "legnaia", "sentiero", "capanno", "posta", "fonti"]
 
 const SCHEDE := {
 	"fondare": {
@@ -26,6 +30,9 @@ const SCHEDE := {
 		"domanda": "Come si sceglie un buon luogo?",
 		"dettaglio": "Guarda la terra prima di fermarti. Passando con il puntatore, gli anziani ti dicono com'è il luogo: se c'è acqua, se la terra è grassa, se i boschi danno selvaggina e il fiume pesce, se le piene arrivano fin lì, se ci si può difendere, se l'aria è buona. Le voci in rosso sono i loro timori. Il cerchio mostra fin dove le famiglie andranno a coltivare, e si allargherà con il villaggio. Vicino al fiume si mangia meglio, ma il fiume a volte si riprende la sua terra. Quando hai deciso, fai clic.",
 		"avviso": "Scegli il luogo del villaggio: gli anziani ti dicono com'è la terra.",
+		"tipo": "azione",
+		"passo": "Fonda il tuo villaggio: passa con il puntatore sulla valle, ascolta gli anziani e fai clic dove vuoi fermarti.",
+		"solo_guida": true,
 	},
 	"zona": {
 		"titolo": "Zona agricola",
@@ -33,6 +40,8 @@ const SCHEDE := {
 		"domanda": "Come lavorano le famiglie la terra?",
 		"dettaglio": "In Territorio (Z), stendi la zona come con un pennello, dentro il cerchio del contado. Le famiglie non dissodano più del necessario: prima guardano quanto danno la caccia e la pesca, poi aprono nuovi campi un po' ogni anno, lontano dalle case. Con Togli restituisci la terra al prato senza toccare i campi già fatti.",
 		"avviso": "Zona agricola (Z): mostra alle famiglie dove possono coltivare.",
+		"tipo": "azione",
+		"passo": "Disegna la zona agricola attorno al villaggio: Gestione › Zona agricola, poi trascina il pennello sulla terra buona.",
 	},
 	"campi": {
 		"titolo": "Campo",
@@ -40,6 +49,8 @@ const SCHEDE := {
 		"domanda": "Quando conviene scegliere i campi a mano?",
 		"dettaglio": "In Territorio (C), un clic apre i campi nel cerchio. Serve a guidare il villaggio: per tenere i campi lontano dalle terre che il fiume allaga, o vicini a un sentiero. La terra grassa e l'acqua vicina danno più grano. Per abbandonare un campo si usa Demolisci.",
 		"avviso": "Campo (C): scegli tu dove dissodare.",
+		"tipo": "attesa",
+		"passo": "Ora lascia scorrere il tempo: le famiglie dissodano da sole i primi campi nella zona.",
 	},
 	"sentiero": {
 		"titolo": "Sentiero",
@@ -47,13 +58,17 @@ const SCHEDE := {
 		"domanda": "Come si tracciano i sentieri?",
 		"dettaglio": "In Vie (V): un clic dove comincia il sentiero, uno dove finisce, e si continua da lì; Esc chiude il tracciato. Con Collega alla rete ogni sentiero parte dal punto più vicino di quelli che ci sono già. Contano i sentieri che arrivano al villaggio: un tratto isolato in mezzo ai campi non porta nessun vantaggio.",
 		"avviso": "Sentiero (V): i campi lungo le vie del villaggio rendono di più.",
+		"tipo": "azione",
+		"passo": "Traccia un sentiero dalla legnaia al villaggio: Gestione › Sentiero, un clic per ogni curva, doppio clic per finire.",
 	},
 	"legnaia": {
 		"titolo": "Legnaia",
 		"testo": "Per costruire e rifare le case serve legna. Manda i boscaioli nel bosco.",
 		"domanda": "Cosa fa una legnaia?",
-		"dettaglio": "In Edifici (L), vicino al bosco; costa solo braccia. Due famiglie di boscaioli abbattono gli alberi uno alla volta, dai più vicini alla legnaia, e portano i tronchi alla catasta; ogni albero vale secondo la sua specie e la sua grandezza. Più gli alberi si allontanano, più i boscaioli camminano e meno portano: allora conviene una legnaia nuova più vicina al bosco. Quando la catasta è piena tornano ai campi; quando è quasi vuota vanno a tagliare altre due famiglie. Nella scheda della legnaia (clic) puoi accendere la risemina: i boscaioli ripiantano e il bosco ricresce in una sessantina d'anni; senza, resta la radura. Il fuoco delle case lo fanno le famiglie da sole, con i rami del bosco. Attento ai boschi lungo il fiume: senza alberi, le piene corrono più forti.",
+		"dettaglio": "In Edifici (L), vicino al bosco; costa solo braccia. Due famiglie di boscaioli abbattono gli alberi uno alla volta, dai più vicini alla legnaia, e portano i tronchi alla catasta; ogni albero vale secondo la sua specie e la sua grandezza. Più gli alberi si allontanano, più i boscaioli camminano e meno portano: allora conviene una legnaia nuova più vicina al bosco. Quando la catasta è piena tornano ai campi; quando è quasi vuota vanno a tagliare altre due famiglie. Ogni albero vale molto: se ne tagliano pochi l'anno e il bosco arretra piano. Il bosco tagliato resta tagliato: ripiantare si impara più avanti, con l'abitato. Il fuoco delle case lo fanno le famiglie da sole, con i rami del bosco. Attento ai boschi lungo il fiume: senza alberi, le piene corrono più forti.",
 		"avviso": "Legnaia (L): senza boscaioli non arriva legna.",
+		"tipo": "azione",
+		"passo": "Costruisci una legnaia vicino al bosco: Edifici › Legnaia, poi fai clic al margine degli alberi.",
 	},
 	"capanno": {
 		"titolo": "Capanno da pesca",
@@ -61,6 +76,7 @@ const SCHEDE := {
 		"domanda": "Cosa fa un capanno da pesca?",
 		"dettaglio": "In Edifici (K): il capanno si posa sulla riva più vicina, rivolto all'acqua. Il fiume grande è più generoso dei torrenti, la palude dà poco. Se troppi capanni pescano nello stesso tratto il pesce si fa raro; lasciato in pace, torna. Servono due anni per costruirlo.",
 		"avviso": "Capanno da pesca (K): con il capanno il fiume dà più pesce.",
+		"tipo": "info",
 	},
 	"posta": {
 		"titolo": "Posta di caccia",
@@ -68,6 +84,7 @@ const SCHEDE := {
 		"domanda": "Cosa fa una posta di caccia?",
 		"dettaglio": "In Edifici (T): la posta si mette appena fuori dal bosco, con gli alberi alle spalle. Dove il bosco è fitto la caccia è più ricca. Se si caccia troppo nello stesso bosco gli animali spariscono e conviene spostarsi; lasciati in pace, tornano. Servono due anni per costruirla.",
 		"avviso": "Posta di caccia (T): al margine del bosco si torna con più selvaggina.",
+		"tipo": "info",
 	},
 	"fonti": {
 		"titolo": "Fonti di cibo",
@@ -75,6 +92,7 @@ const SCHEDE := {
 		"domanda": "Come si sceglie dove lavorare?",
 		"dettaglio": "In Gestione, tra le Politiche (P). Se le famiglie smettono di cacciare, o di pescare, o di coltivare, le loro braccia vanno nelle altre fatiche; almeno una resta sempre. Cambiare le abitudini scontenta un po' il villaggio. A sinistra, sotto Fonti di cibo, vedi quanto si prende da ciascuna e quanto potrebbe dare.",
 		"avviso": "Fonti di cibo: nelle Politiche (P) decidi dove lavorano le famiglie.",
+		"tipo": "info",
 	},
 	# Specchietto dei rapporti di forza (Fede, 26/11/2026): alla tappa dei 60 abitanti.
 	"rapporti": {
@@ -83,6 +101,7 @@ const SCHEDE := {
 		"domanda": "Come vedo chi è contento e chi conta?",
 		"dettaglio": "Lo specchietto dei rapporti di forza (R, o un clic su Consenso) dice, per ogni gruppo, quanto conta e di che umore è, e se sta cambiando. Sotto, quanta tensione c'è nel villaggio e verso dove lo stanno portando le sue usanze. Prima di usare uno strumento, sopra la sua scheda le Conseguenze dicono chi ci guadagna, chi ci perde, cosa cambia sulla terra e cosa ne resterà. Un clic su una persona o su una casa apre la scheda della sua famiglia: dove abita, che lavoro fa, di che umore è e cosa vorrebbe.",
 		"avviso": "Rapporti di forza (R): chi conta nel villaggio e di che umore è.",
+		"tipo": "info",
 	},
 	"granaio": {
 		"titolo": "Granaio",
@@ -90,6 +109,8 @@ const SCHEDE := {
 		"domanda": "Cosa fa il granaio?",
 		"dettaglio": "In Edifici (H), non lontano dal centro. Servono 15 di legna e tre anni di lavoro. Sopra i pali, al riparo dai topi e dall'umido, il grano si conserva a lungo: è la prima difesa contro la fame, insieme agli animali e ai segni ascoltati.",
 		"avviso": "Granaio (H): conserva il grano per gli anni magri.",
+		"tipo": "azione",
+		"passo": "Costruisci un granaio vicino alle case: Edifici › Granaio.",
 	},
 	"raccolto": {
 		"titolo": "Divisione del raccolto",
@@ -97,6 +118,7 @@ const SCHEDE := {
 		"domanda": "Cosa cambia tra le due usanze?",
 		"dettaglio": "In Gestione, tra le Politiche (P). In comune, il raccolto si divide tra tutti e gli anziani ne sono contenti. Alle famiglie, ognuna tiene il suo: si lavora con più impegno e le mandrie crescono, le famiglie sono contente, ma gli anziani mormorano e qualcuno comincia ad avere più degli altri.",
 		"avviso": "Divisione del raccolto: nelle Politiche (P), in comune o alle famiglie.",
+		"tipo": "info",
 	},
 	"luogo_sacro": {
 		"titolo": "Luogo sacro",
@@ -104,6 +126,8 @@ const SCHEDE := {
 		"domanda": "Cosa fa un luogo sacro?",
 		"dettaglio": "In Edifici (O): un cerchio di pali attorno a una pietra eretta, uno solo, non lontano dalle case. Servono 10 di legna e tre anni di lavoro. Da oggi il sacerdote ha voce nel villaggio e non avrà pace finché il luogo sacro non sarà eretto. Contento, i suoi segni saranno chiari e affidabili; scontento, parlerà per enigmi, più spesso, e più spesso si sbaglierà. Le famiglie amano costruire le case vicino al luogo sacro.",
 		"avviso": "Luogo sacro (O): il sacerdote lo chiede; senza, si adira.",
+		"tipo": "azione",
+		"passo": "Erigi un luogo sacro: Edifici › Luogo sacro. Il sacerdote lo aspetta.",
 	},
 	"pascolo": {
 		"titolo": "Pascolo",
@@ -111,6 +135,8 @@ const SCHEDE := {
 		"domanda": "Come funziona il pascolo?",
 		"dettaglio": "In Territorio (N), si stende come la zona agricola. Il prato nutre molti animali, il bosco pochi, le stoppie dei campi un po'; la mandria cresce finché c'è erba, e dove pascola il bosco non ricresce. Ogni capo dà latte, formaggio e qualche bestia ogni anno; il letame concima i campi (fino a un quinto di raccolto in più, con un capo ogni quattro campi). Negli anni magri qualche bestia in più si macella. Troppi animali sui pendii smuovono la terra, e le piene peggiorano.",
 		"avviso": "Pascolo (N): la mandria dà cibo e concima i campi.",
+		"tipo": "azione",
+		"passo": "Disegna un pascolo per gli animali: Gestione › Pascolo, poi trascina il pennello sul prato.",
 	},
 	"stranieri": {
 		"titolo": "Accoglienza degli stranieri",
@@ -157,6 +183,8 @@ const SCHEDE := {
 		"domanda": "Cosa fa il fabbro?",
 		"dettaglio": "In Edifici (M): l'officina del fabbro, una tettoia con la fornace e l'incudine. Servono 12 di legna e tre anni di lavoro, entro 600 m dal centro; ne basta una. Il fabbro e la sua famiglia lasciano i campi per l'officina; la fornace brucia gli scarti delle legnaie. Il metallo arriva poco dai mercanti di passaggio, di più se il villaggio si è aperto alle vie. Il fabbro lavora meglio vicino all'acqua e a una legnaia. Tienilo lontano dalle case: una scintilla basta a bruciarne una.",
 		"avviso": "Officina del fabbro (M): attrezzi e armi di metallo.",
+		"tipo": "azione",
+		"passo": "Costruisci l'officina del fabbro: Edifici › Officina (M).",
 	},
 	# Recinto e zone dell'abitato (epoca 2; Fede, 27/11/2026).
 	"recinto": {
@@ -179,6 +207,8 @@ const SCHEDE := {
 		"domanda": "Come funzionano le zone?",
 		"dettaglio": "In Territorio, Zona dell'abitato: dipingi i lotti dove le famiglie possono costruire. Le case nuove nascono lì quando servono, prima dentro il recinto e poi fuori; preferiscono i lotti lungo le vie, con la porta sulla strada. Dentro il recinto si stringono l'una all'altra: sono più sicure, ma le case fitte fanno ammalare di più. Dove servono case la zona prende il posto dei campi. Se la zona è piena, le case crescono da sole fuori, come prima.",
 		"avviso": "Zona dell'abitato: le case nuove nascono lì, prima dentro il recinto.",
+		"tipo": "azione",
+		"passo": "Disegna una zona dell'abitato: dove vuoi che crescano le case.",
 	},
 	"officina_lavoro": {
 		"titolo": "L'officina al lavoro",
@@ -200,6 +230,15 @@ const SCHEDE := {
 		"domanda": "Cosa fa un bosco sacro?",
 		"dettaglio": "In Territorio (B), si stende come un pennello sul bosco vicino al villaggio. I boscaioli lo rispettano e le famiglie non vi aprono campi. Più è grande, più il sacerdote è contento. Abbatterlo lo offende profondamente.",
 		"avviso": "Bosco sacro (B): un bosco che il sacerdote vuole intatto.",
+	},
+	"risemina": {
+		"titolo": "La risemina",
+		"testo": "Con il metallo e l'abitato si impara a ripiantare il bosco: ogni albero tagliato ne lascia uno nuovo.",
+		"domanda": "Come funziona la risemina?",
+		"dettaglio": "Nella scheda della legnaia (clic sulla legnaia) accendi la risemina: i boscaioli ripiantano ogni albero che tagliano, dove il terreno lo consente. Portano un quinto di tronchi in meno, ma il bosco ricresce in una sessantina d'anni e si taglia di nuovo, per sempre. Senza risemina il bosco tagliato resta radura.",
+		"avviso": "Risemina (scheda della legnaia): ogni albero tagliato si ripianta e il bosco ricresce.",
+		"tipo": "azione",
+		"passo": "Fai clic su una legnaia e accendi la risemina: il bosco tagliato ricrescerà.",
 	},
 	"casali": {
 		"titolo": "Casali nel contado",

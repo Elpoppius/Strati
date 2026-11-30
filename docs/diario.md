@@ -11,7 +11,16 @@ Voci più recenti in cima.
 - **Cambio d'epoca:** "Hai accesso a nuove tecnologie! Vuoi seguire il tutorial?"
 - **Schede alle tappe:** fuori dal tutorial compaiono solo brevi: "Hai accesso a una nuova tecnologia, cosa hai scoperto" con un elenco sintetico. Le schede dettagliate restano nella modalità tutorial. (Fede: "tendevo a saltarle e non leggerle dopo la prima volta".)
 
-**Prossimo passo:** il bosco (taglio per albero, valori alti, niente ricrescita in epoca 1, risemina dall'epoca 2), poi la schermata iniziale e il tutorial guidato; prove con le 72 partite per cibo e legna.
+**Fatto** (10:20, Claude)
+- **Bosco un albero alla volta:** la legnaia conosce ogni albero e ne taglia uno alla volta, dal più vicino; la mappa li toglie uno per uno (`UsoSuolo.abbatti_albero`); la cella rimasta senza alberi diventa radura (`cella_spoglia`). Alberi tre volte più cari (quercia media 72 m³), 4 alberi l'anno per legnaia (8 con la catasta quasi vuota). Senza risemina il bosco resta tagliato.
+- **Risemina dall'epoca 2:** opzione della scheda solo dall'epoca 2; ogni albero tagliato si ripianta al suo posto e ricresce in 60 anni.
+- **Schermata iniziale** "Strati" con la spiegazione e "Vuoi seguire il tutorial?"; interruttore "Tutorial guidato" nelle Impostazioni.
+- **Tutorial guidato:** un passo alla volta in un riquadro in alto (compito, spiegazione con "Cosa fa…?"), tempo fermo finché non si fa il compito; passi di attesa con il tempo che scorre; "Più tardi" e "Salta il tutorial". Al cambio d'epoca "Hai accesso a nuove tecnologie! Vuoi seguire il tutorial?".
+- **Schede brevi:** senza tutorial "Hai accesso a una nuova tecnologia" con l'elenco sintetico.
+- Prove: 12 verifiche superate (nuove: schermata iniziale, guida a tempo fermo, salta, scheda breve, alberi tolti uno per uno, risemina solo dall'epoca 2, bosco che non ricresce in 500 anni). 72 partite brevi: legna scarsa il 10% del tempo (prima 9%), cibo 11% (uguale), famiglie senza casa 3%, raggio medio di taglio a 500 anni 342 m (prima 400); chi impara sbagliando e il casual 13–14% di legna scarsa, chi conosce il genere 2%.
+- Numeri e testi di Claude, da confermare: 72 m³ per quercia media, 4 alberi l'anno, i passi del tutorial e il testo della schermata iniziale.
+
+**Prossimo passo:** Fede prova al PC (Pull): schermata iniziale, tutorial guidato, taglio un albero alla volta. Poi il profilo "fede" in `giocatore_umano.gd`.
 
 ## 28/11/2026 (sera) — cibo e legna in equilibrio, il bosco torna da solo, epoca 2 per tutte le risorse
 **Decisioni** (Fede, 17:12): "Rendi sinergici cibo e legna in modo tale che uno non sovrasti l'altro. Evita risemina automatica e maggese. Fonti di cibo: pesca (per ora tralasciata), caccia (per ora tralasciata), campi, pascoli. Fonti di legna: bosco. Gli alberi non devono creare la radura come visto qualche intervento fa, ma neanche essere immortali. Ogni albero ha un valore alto. Epoca 2: assieme al miglioramento dei campi anche quello delle altre risorse."

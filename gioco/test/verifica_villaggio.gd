@@ -948,7 +948,7 @@ func _initialize() -> void:
 	# Legnaia (decisione di Fede del 25/11/2026; legna rifatta il 26/11/2026 sera): senza legnaia non si
 	# raccoglie legna; la legna da ardere si raccoglie senza abbattere; i tronchi vengono dagli alberi
 	# abbattuti uno alla volta, dal più vicino, e il fronte del taglio avanza piano.
-	controlla(is_equal_approx(SimVillaggio.valore_albero(0, 1.15), 24.0) and SimVillaggio.valore_albero(7, 1.15) < 3.0 and SimVillaggio.valore_albero(9, 1.15) == 0.0, "ogni albero ha il suo valore: quercia media 24 m³, arbusto poco, canne niente")
+	controlla(is_equal_approx(SimVillaggio.valore_albero(0, 1.15), 72.0) and SimVillaggio.valore_albero(7, 1.15) < 8.0 and SimVillaggio.valore_albero(9, 1.15) == 0.0, "ogni albero ha il suo valore: quercia media 72 m³, arbusto poco, canne niente")
 	var tl := SimVillaggio.new(d, 3)
 	tl.fonda(Vector2i(d.siti[2]["px"]))
 	tl.decisioni.clear()
@@ -987,13 +987,13 @@ func _initialize() -> void:
 		tl.tagli_anno.clear()
 	# Con la catasta sempre vuota le famiglie sono quattro (28/11/2026): il limite raddoppia.
 	var fam := float(tl.famiglie_legnaia()) / SimVillaggio.FAMIGLIE_LEGNAIA
-	controlla(tl.tronchi_legna <= cap0 * fam + 10.0 and tagli_max <= 40, "il taglio è progressivo: al massimo %d celle di alberi l'anno (tronchi %.1f)" % [tagli_max, tl.tronchi_legna])
+	controlla(tl.tronchi_legna <= cap0 * fam + SimVillaggio.valore_albero(0, 2.3) and tagli_max <= 12, "il taglio è progressivo: al massimo %d celle di alberi finite l'anno (tronchi %.1f)" % [tagli_max, tl.tronchi_legna])
 	# Il limite della legnaia si conta in alberi (Fede, 27/11/2026): la capacità è ALBERI_TAGLIO alberi
 	# del valore medio del bosco attorno.
 	var vm := tl.valore_medio_legnaia(l0)
 	controlla(vm > 0.5 and cap0 > 0.0 and cap0 <= SimVillaggio.ALBERI_TAGLIO * vm * 1.1 + 0.01, "una legnaia abbatte fino a %d alberi l'anno da %.1f m³ in media (%.0f m³)" % [roundi(SimVillaggio.ALBERI_TAGLIO), vm, cap0])
 	controlla(tl.fatica_legna > 0.0 and tl.fatica_legna <= SimVillaggio.BOSCAIOLI_LEGNAIA * fam + 0.01, "i boscaioli sono tolti ai campi solo quando tagliano (%.1f su %d)" % [tl.fatica_legna, roundi(SimVillaggio.BOSCAIOLI_LEGNAIA)])
-	controlla(SimVillaggio.valore_albero(0, 1.15) == 24.0 and SimVillaggio.valore_albero(0, 2.3) == 96.0, "una quercia media vale 24 m³, una grande il quadruplo")
+	controlla(SimVillaggio.valore_albero(0, 1.15) == 72.0 and SimVillaggio.valore_albero(0, 2.3) == 288.0, "una quercia media vale 72 m³, una grande il quadruplo")
 	controlla(primo_taglio >= 0.0 and primo_taglio < 60.0, "si comincia dagli alberi attorno alla legnaia (primo taglio a %d m)" % roundi(primo_taglio))
 	controlla(not tl.celle_tagliate.is_empty() and tl.capacita_legnaia(l0) / fam < cap0 and float(l0["raggio"]) < 400.0, "il fronte avanza piano e i tronchi calano (%.1f → %.1f l'anno a famiglie uguali, fronte a %d m)" % [cap0, tl.capacita_legnaia(l0) / fam, roundi(float(l0["raggio"]))])
 	var vicine_in_piedi := 0
@@ -1002,15 +1002,17 @@ func _initialize() -> void:
 			vicine_in_piedi += 1
 	controlla(vicine_in_piedi == 0, "dietro il fronte non restano alberi da tagliare (gli abbattuti non ricrescono)")
 	var una: Vector2i = (l0["fatte"] as Dictionary).keys()[0]
-	# Senza risemina il bosco torna da solo, lento (28/11/2026 sera, Fede: niente radure per sempre,
-	# ma neanche alberi immortali).
-	controlla(tl.celle_spoglie.has(una), "senza risemina la cella tagliata resta spoglia per ora (%s)" % tl.stato_legnaia(l0))
+	# Senza risemina il bosco resta tagliato (30/11/2026, Fede).
+	controlla(tl.celle_spoglie.has(una), "senza risemina la cella tagliata resta spoglia (%s)" % tl.stato_legnaia(l0))
 	var anno_prova := tl.anno
-	tl.anno = int(tl.celle_tagliate[una]) + SimVillaggio.ANNI_BOSCO_SPONTANEO - 1
-	controlla(not tl.cella_in_piedi(una), "senza risemina il bosco non è ancora tornato dopo %d anni" % (SimVillaggio.ANNI_BOSCO_SPONTANEO - 1))
-	tl.anno = int(tl.celle_tagliate[una]) + SimVillaggio.ANNI_BOSCO_SPONTANEO
-	controlla(tl.cella_in_piedi(una) and not tl.celle_spoglie.has(una), "senza risemina il bosco torna da solo in %d anni" % SimVillaggio.ANNI_BOSCO_SPONTANEO)
+	tl.anno += 500
+	controlla(not tl.cella_in_piedi(una), "senza risemina il bosco non ricresce nemmeno in 500 anni")
 	tl.anno = anno_prova
+	# Un albero alla volta (30/11/2026, Fede): ogni anno si tagliano pochi alberi, uno per uno.
+	controlla(tl.ALBERI_TAGLIO <= 8.0 and (l0["celle"][0] as Array).size() > 4, "gli alberi si tagliano uno per uno (la legnaia conosce ogni albero)")
+	controlla(not tl.risemina_possibile() and not tl.risemina_legnaia(l0), "in epoca 1 la risemina non c'è ancora")
+	tl.imposta_risemina(0, true)
+	controlla(not tl.risemina_legnaia(l0), "in epoca 1 la risemina non si può accendere")
 	# A riposo i boscaioli tornano ai campi.
 	tl.metti_a_riposo(0, true)
 	controlla(not tl.legnaia_attiva(l0) and tl.capacita_legnaia(l0) == 0.0, "a riposo la legnaia non taglia")
@@ -1019,7 +1021,9 @@ func _initialize() -> void:
 	controlla(tl.tronchi_legna == 0.0 and tl.fatica_legna == 0.0, "a riposo nessun boscaiolo lascia i campi")
 	tl.metti_a_riposo(0, false)
 	controlla(tl.legnaia_attiva(l0), "la legnaia torna al lavoro")
-	# Risemina: un po' meno tronchi, e il bosco ricresce in ANNI_RICRESCITA anni.
+	# Risemina (dall'epoca 2): un po' meno tronchi, e il bosco ricresce in ANNI_RICRESCITA anni.
+	var epoca_prova := tl.epoca
+	tl.epoca = 2
 	var senza := tl.capacita_legnaia(l0)
 	tl.imposta_risemina(0, true)
 	controlla(tl.risemina_legnaia(l0) and absf(tl.capacita_legnaia(l0) - senza * SimVillaggio.RESA_RISEMINA) < 0.01, "con la risemina i boscaioli portano un quinto di tronchi in meno (%.0f → %.0f)" % [senza, tl.capacita_legnaia(l0)])
@@ -1035,6 +1039,8 @@ func _initialize() -> void:
 	controlla(riseminata.x != -99999, "con la risemina le celle tagliate non restano spoglie")
 	tl.anno += SimVillaggio.ANNI_RICRESCITA
 	controlla(riseminata.x != -99999 and tl.cella_in_piedi(riseminata), "il bosco riseminato ricresce in %d anni e si può tagliare di nuovo" % SimVillaggio.ANNI_RICRESCITA)
+	tl.imposta_risemina(0, false)
+	tl.epoca = epoca_prova
 	# La catasta piena ferma i boscaioli.
 	tl.legna = tl.massimo_legna()
 	tl.decisioni.clear()

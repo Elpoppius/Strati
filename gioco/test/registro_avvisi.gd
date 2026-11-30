@@ -37,6 +37,7 @@ func _initialize() -> void:
 
 func _gioca(d: MappaDati, sito: Vector2i, k: int, seme: int, nome: String) -> Dictionary:
 	var sim := SimVillaggio.new(d, seme)
+	sim.schede_novita = true
 	var caso := RandomNumberGenerator.new()
 	caso.seed = seme * 7919 + k
 	# Tutorial alle tappe (decisione di Fede del 26/11/2026): accesi come nella partita, contati a
@@ -67,10 +68,10 @@ func _gioca(d: MappaDati, sito: Vector2i, k: int, seme: int, nome: String) -> Di
 			_uscita.append("%5d  [%4d s]  DECENNI" % [sim.anno - anno0, roundi(_secondi)])
 		while sim.in_attesa():
 			var dec: Dictionary = sim.decisioni[0]
-			if dec["tipo"] == "tutorial":
+			if dec["tipo"] in ["tutorial", "novita", "nuove_tecnologie"]:
 				conti["tutorial"] += 1
 				_uscita.append("%5d  [%4d s]  TUTORIAL  %s" % [sim.anno - anno0, roundi(_secondi), dec["titolo"]])
-				sim.scegli(dec["id"], "salta" if k >= 7 else "continua")
+				sim.scegli(dec["id"], "no" if dec["tipo"] == "nuove_tecnologie" else ("salta" if dec["tipo"] == "tutorial" and k >= 7 else "continua"))
 				continue
 			if dec["tipo"] != "fine":
 				conti["pause"] += 1

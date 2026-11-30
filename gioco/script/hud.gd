@@ -1609,6 +1609,217 @@ func mostra_tutorial(d: Dictionary, al_termine: Callable) -> void:
 		al_termine.call(scelta))
 
 
+## Schermata iniziale (30/11/2026, Fede): "Strati", una breve spiegazione un po' narrativa e "Vuoi
+## seguire il tutorial? Sì / No". `al_termine` riceve true se il giocatore vuole il tutorial.
+const TESTO_AVVIO := "Seimila anni prima di Cristo, un gruppo di famiglie risale la valle in cerca di una terra dove fermarsi.\n\nStrati è la storia di quel luogo, dal primo villaggio alla città. Scegli dove fondare, dai la terra ai campi e al bosco, tracci le vie, decidi chi guadagna e chi perde. Ogni scelta lascia un segno nel terreno, e chi viene dopo costruisce sopra: strato su strato.\n\nNon c'è fretta. Posa le cose, e guarda che succede."
+
+func mostra_avvio(al_termine: Callable) -> void:
+	chiudi_scelta()
+	var velo := ColorRect.new()
+	velo.name = "Avvio"
+	velo.color = Color(0, 0, 0, 0.55)
+	velo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	velo.mouse_filter = Control.MOUSE_FILTER_STOP
+	_radice.add_child(velo)
+	_modale = velo
+	var centro := CenterContainer.new()
+	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	velo.add_child(centro)
+	var p := PanelContainer.new()
+	p.custom_minimum_size.x = 600
+	centro.add_child(p)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 12)
+	p.add_child(col)
+	var t := Label.new()
+	t.text = "STRATI"
+	t.add_theme_font_override("font", _carattere(true, 6.0))
+	t.add_theme_font_size_override("font_size", 40)
+	col.add_child(t)
+	var riga := ColorRect.new()
+	riga.color = RIGA
+	riga.custom_minimum_size.y = 1
+	col.add_child(riga)
+	var corpo := Label.new()
+	corpo.text = TESTO_AVVIO
+	corpo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	corpo.custom_minimum_size.x = 568
+	col.add_child(corpo)
+	var riga2 := ColorRect.new()
+	riga2.color = RIGA
+	riga2.custom_minimum_size.y = 1
+	col.add_child(riga2)
+	var domanda := Label.new()
+	domanda.text = "Vuoi seguire il tutorial?"
+	domanda.add_theme_font_override("font", _carattere(true))
+	domanda.add_theme_font_size_override("font_size", 18)
+	col.add_child(domanda)
+	var nota := Label.new()
+	nota.text = "Ti guida un passo alla volta, con il tempo fermo finché non fai ciò che chiede. Si può cambiare nelle Impostazioni (F10)."
+	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nota.custom_minimum_size.x = 568
+	nota.add_theme_font_size_override("font_size", 12)
+	nota.add_theme_color_override("font_color", GRIGIO)
+	col.add_child(nota)
+	var piede := HBoxContainer.new()
+	piede.add_theme_constant_override("separation", 12)
+	piede.alignment = BoxContainer.ALIGNMENT_END
+	col.add_child(piede)
+	for scelta in [[false, "No, gioco da solo", "No"], [true, "Sì, guidami", "Si"]]:
+		var b := Button.new()
+		b.name = scelta[2]
+		b.text = scelta[1]
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(160, 36)
+		var st := StyleBoxFlat.new()
+		st.set_content_margin_all(8)
+		if scelta[0]:
+			st.bg_color = Color.WHITE
+			b.add_theme_color_override("font_color", Color.BLACK)
+		else:
+			st.bg_color = Color(0, 0, 0, 0)
+			st.set_border_width_all(1)
+			st.border_color = RIGA
+		b.add_theme_stylebox_override("normal", st)
+		b.add_theme_stylebox_override("hover", st)
+		b.add_theme_stylebox_override("pressed", st)
+		piede.add_child(b)
+		var si: bool = scelta[0]
+		b.pressed.connect(func() -> void:
+			chiudi_scelta()
+			al_termine.call(si))
+
+
+## Tutorial guidato (30/11/2026, Fede): un riquadro in alto, non modale (la mappa si usa per fare il
+## passo). Dice il compito; "Cosa fa…?" apre la spiegazione; Continua solo per i passi da leggere.
+signal guida_continua
+signal guida_salta
+var _guida: PanelContainer
+var _guida_chiave := ""
+
+
+func guida_visibile() -> bool:
+	return _guida != null and is_instance_valid(_guida)
+
+
+func guida_chiave() -> String:
+	return _guida_chiave if guida_visibile() else ""
+
+
+func nascondi_guida() -> void:
+	if guida_visibile():
+		_guida.queue_free()
+	_guida = null
+	_guida_chiave = ""
+
+
+func mostra_guida(chiave: String, d: Dictionary, numero: int) -> void:
+	nascondi_guida()
+	_guida_chiave = chiave
+	var p := PanelContainer.new()
+	p.name = "Guida"
+	p.custom_minimum_size.x = 520
+	p.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	p.position = Vector2(-260, 64)
+	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	p.offset_left = -260
+	p.offset_right = 260
+	p.offset_top = 64
+	_radice.add_child(p)
+	_guida = p
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	p.add_child(col)
+	var tipo := String(d.get("tipo", "info"))
+	var k := Label.new()
+	k.text = ("Tutorial · passo %d" % numero).to_upper()
+	k.add_theme_font_override("font", _carattere(true, 1.6))
+	k.add_theme_font_size_override("font_size", 11)
+	k.add_theme_color_override("font_color", GRIGIO)
+	col.add_child(k)
+	var t := Label.new()
+	t.text = d.get("titolo", "")
+	t.add_theme_font_override("font", _carattere(true))
+	t.add_theme_font_size_override("font_size", 20)
+	col.add_child(t)
+	var corpo := Label.new()
+	corpo.text = d.get("testo", "")
+	corpo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	corpo.custom_minimum_size.x = 488
+	col.add_child(corpo)
+	if d.get("passo", "") != "":
+		var passo := Label.new()
+		passo.name = "Passo"
+		passo.text = "→  " + String(d["passo"])
+		passo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		passo.custom_minimum_size.x = 488
+		passo.add_theme_font_override("font", _carattere(true))
+		col.add_child(passo)
+	var domanda := Button.new()
+	domanda.text = "%s  +" % d.get("domanda", "Cosa fa?")
+	domanda.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	domanda.focus_mode = Control.FOCUS_NONE
+	domanda.flat = true
+	domanda.add_theme_color_override("font_color", Color.WHITE)
+	col.add_child(domanda)
+	var dettaglio := Label.new()
+	dettaglio.text = d.get("dettaglio", "")
+	dettaglio.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dettaglio.custom_minimum_size.x = 488
+	dettaglio.add_theme_font_size_override("font_size", 13)
+	dettaglio.add_theme_color_override("font_color", GRIGIO.lerp(Color.WHITE, 0.5))
+	dettaglio.visible = false
+	col.add_child(dettaglio)
+	domanda.pressed.connect(func() -> void:
+		dettaglio.visible = not dettaglio.visible
+		domanda.text = "%s  %s" % [d.get("domanda", "Cosa fa?"), "−" if dettaglio.visible else "+"])
+	var piede := HBoxContainer.new()
+	piede.add_theme_constant_override("separation", 12)
+	col.add_child(piede)
+	var salta := Button.new()
+	salta.name = "SaltaGuida"
+	salta.text = "Salta il tutorial"
+	salta.flat = true
+	salta.focus_mode = Control.FOCUS_NONE
+	salta.add_theme_font_size_override("font_size", 12)
+	salta.add_theme_color_override("font_color", GRIGIO)
+	salta.pressed.connect(func() -> void: guida_salta.emit())
+	piede.add_child(salta)
+	var spazio := Control.new()
+	spazio.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	piede.add_child(spazio)
+	var stato := Label.new()
+	stato.add_theme_font_size_override("font_size", 12)
+	stato.add_theme_color_override("font_color", GRIGIO)
+	if tipo == "info":
+		var continua := Button.new()
+		continua.name = "ContinuaGuida"
+		continua.text = "Continua"
+		continua.focus_mode = Control.FOCUS_NONE
+		continua.custom_minimum_size = Vector2(120, 32)
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color.WHITE
+		st.set_content_margin_all(8)
+		continua.add_theme_stylebox_override("normal", st)
+		continua.add_theme_stylebox_override("hover", st)
+		continua.add_theme_color_override("font_color", Color.BLACK)
+		continua.pressed.connect(func() -> void: guida_continua.emit())
+		piede.add_child(continua)
+	else:
+		stato.text = "Il tempo scorre: aspetta." if tipo == "attesa" else "Il tempo è fermo finché non lo fai."
+		piede.add_child(stato)
+		if tipo == "azione":
+			var dopo := Button.new()
+			dopo.name = "PiuTardi"
+			dopo.text = "Più tardi"
+			dopo.flat = true
+			dopo.focus_mode = Control.FOCUS_NONE
+			dopo.add_theme_font_size_override("font_size", 12)
+			dopo.tooltip_text = "Passa al prossimo passo senza fare questo."
+			dopo.pressed.connect(func() -> void: guida_continua.emit())
+			piede.add_child(dopo)
+
+
 func chiudi_scelta() -> void:
 	if _modale:
 		_modale.queue_free()

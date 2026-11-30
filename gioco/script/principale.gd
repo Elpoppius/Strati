@@ -438,9 +438,13 @@ func _applica_impostazione(chiave: String) -> void:
 		"scala":
 			hud.imposta_scala(float(Impostazioni.valore("scala")))
 		"tutorial":
-			# Vale anche per la partita in corso: spenti, le schede non compaiono più.
-			if partita and partita.sim.fondato:
-				partita.sim.tutorial_attivi = bool(Impostazioni.valore("tutorial"))
+			# Vale anche per la partita in corso: acceso, le novità che verranno diventano passi della
+			# guida; spento, la guida finisce e le novità arrivano in una scheda breve.
+			if partita:
+				if bool(Impostazioni.valore("tutorial")):
+					partita.sim.tutorial_attivi = true
+				else:
+					partita.sim.salta_tutorial()
 
 
 func _azione(id: String) -> void:

@@ -81,13 +81,13 @@ In tutto **7–10 ore di lavoro di Claude**, cioè 2–3 giornate, più le confe
 
 ## Per chi riprende: il lavoro in ordine
 
-### G. [ ] Direttive di Fede del 30/11/2026 (diario del 30/11)
-1. [ ] **Bosco un albero alla volta:** il fronte di taglio avanza albero per albero dal più vicino alla legnaia; alberi di valore molto alto, pochi l'anno. Senza risemina il bosco resta tagliato (niente ricrescita spontanea).
-2. [ ] **Risemina dall'epoca 2** (poi dalla 3 quando ci sarà): ogni albero tagliato si ripianta dove il terreno lo consente, il bosco ricresce al ritmo del taglio.
-3. [ ] **Schermata iniziale** "Strati" con breve spiegazione narrativa e "Vuoi accedere al tutorial? Sì / No"; interruttore anche nelle Impostazioni.
-4. [ ] **Tutorial guidato** passo passo e lento ("Fonda il tuo villaggio", "Ora costruisci una legnaia"…), con il tempo fermo finché non si fa il passo; al cambio d'epoca "Hai accesso a nuove tecnologie! Vuoi seguire il tutorial?".
-5. [ ] **Schede alle tappe brevi** fuori dal tutorial: "Hai accesso a una nuova tecnologia: cosa hai scoperto" con un elenco sintetico; le schede dettagliate solo nel tutorial.
-6. [ ] Prove: 72 partite per cibo e legna (non punire il casual, premiare chi gioca bene), 12 verifiche.
+### G. [~] Direttive di Fede del 30/11/2026 (fatte; da provare al PC) (diario del 30/11)
+1. [x] **Bosco un albero alla volta:** il fronte di taglio avanza albero per albero dal più vicino alla legnaia; alberi di valore molto alto, pochi l'anno. Senza risemina il bosco resta tagliato (niente ricrescita spontanea).
+2. [x] **Risemina dall'epoca 2** (poi dalla 3 quando ci sarà): ogni albero tagliato si ripianta dove il terreno lo consente, il bosco ricresce al ritmo del taglio.
+3. [x] **Schermata iniziale** "Strati" con breve spiegazione narrativa e "Vuoi accedere al tutorial? Sì / No"; interruttore anche nelle Impostazioni.
+4. [x] **Tutorial guidato** passo passo e lento ("Fonda il tuo villaggio", "Ora costruisci una legnaia"…), con il tempo fermo finché non si fa il passo; al cambio d'epoca "Hai accesso a nuove tecnologie! Vuoi seguire il tutorial?".
+5. [x] **Schede alle tappe brevi** fuori dal tutorial: "Hai accesso a una nuova tecnologia: cosa hai scoperto" con un elenco sintetico; le schede dettagliate solo nel tutorial.
+6. [x] Prove: 72 partite per cibo e legna (non punire il casual, premiare chi gioca bene), 12 verifiche.
 
 ### F. [~] Correzioni dalle partite di Fede del 28/11/2026
 **Sera (decisioni di Fede, diario):** il bosco torna da solo senza risemina (120 anni); alberi +50%; epoca 2 +25% legna e animali; cibo e legna in equilibrio (scarsità 11% e 9%). **Da provare al PC.**

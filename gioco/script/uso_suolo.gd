@@ -296,6 +296,15 @@ func avanza_anni(quanti: int) -> void:
 		# di un quarto dei blocchi; in media il bosco ricresce alla stessa velocità di prima.
 		_anno_vista += 1
 		var fase := _anno_vista % ANNI_VISTA_RICRESCITA
+		# Gli alberi ripiantati crescono: a turno si ridisegnano; cresciuti, escono dall'elenco.
+		var rf: Dictionary = _ripiantati_fasi[fase]
+		for k in rf.keys():
+			var x := float(k.x) * 0.5
+			var z := float(k.y) * 0.5
+			if _anno_vista - int(alberi_tolti.get(k, _anno_vista)) >= ANNI_MATURO + 6:
+				alberi_tolti.erase(k)
+				rf.erase(k)
+			_tocca_blocco(cella(x, z))
 		var crescono: Array[Vector2i] = []
 		for c in (_fasi[fase] as Dictionary).keys():
 			if bloccate.has(c):
@@ -336,6 +345,55 @@ var _anno_vista := 0
 ## Le celle in ricrescita divise per turno (lo stesso insieme di _in_ricrescita).
 var _fasi: Array = [{}, {}, {}, {}]
 
+## Alberi tagliati uno per uno dalle legnaie (30/11/2026, Fede: "un albero alla volta"): chiave
+## `chiave_albero(x, z)` -> anno (contatore `_anno_vista`) in cui è stato ripiantato, o -1 se non si
+## ripianta. Un albero ripiantato ricresce in ANNI_MATURO anni, poi esce dall'elenco.
+var alberi_tolti := {}
+var _ripiantati_fasi: Array = [{}, {}, {}, {}]
+
+
+static func chiave_albero(x: float, z: float) -> Vector2i:
+	return Vector2i(roundi(x * 2.0), roundi(z * 2.0))
+
+
+## Toglie un albero dalla mappa; se `ripianta`, al suo posto cresce un albero nuovo.
+func abbatti_albero(x: float, z: float, ripianta: bool) -> void:
+	var k := chiave_albero(x, z)
+	alberi_tolti[k] = _anno_vista if ripianta else -1
+	if ripianta:
+		(_ripiantati_fasi[_fase_blocco(cella(x, z))] as Dictionary)[k] = true
+	_tocca_blocco(cella(x, z))
+
+
+## Una cella le cui piante sono state tagliate tutte senza risemina: diventa radura e resta tale.
+func cella_spoglia(c: Vector2i) -> void:
+	if c.x < 0 or c.y < 0 or c.x >= n or c.y >= n:
+		return
+	var i := c.y * n + c.x
+	var s := celle[i] & MASCHERA_STATO
+	if s != NATURALE and s != LIBERO:
+		return
+	ceppaie.erase(c)
+	bloccate[c] = true
+	_imposta(c, LIBERO, true)
+	_tocca_blocco(c)
+	_aggiorna_immagine([c] as Array[Vector2i])
+
+
+## Crescita di un albero ripiantato (0 appena tagliato, 1 cresciuto), o -1 se non è stato tolto.
+func _crescita_ripiantato(x: float, z: float, modello: int, caso: float) -> float:
+	var k := chiave_albero(x, z)
+	if not alberi_tolti.has(k):
+		return -1.0
+	var t: int = alberi_tolti[k]
+	if t < 0:
+		return 0.0
+	var eta := float(_anno_vista - t) - caso * 6.0
+	var f := (eta - 8.0) / float(ANNI_MATURO - 15)
+	if modello >= Alberi.VARIANTI[Alberi.CESPUGLIO][0]:
+		f = (eta - 2.0) / 10.0
+	return 0.0 if f < 0.12 else clampf(f, 0.12, 1.0)
+
 
 func _fase_blocco(c: Vector2i) -> int:
 	var p := centro(c)
@@ -361,6 +419,10 @@ func blocco_toccato(b: Vector2i) -> bool:
 ## 0 se non c'è (tagliato o non ancora cresciuto), in mezzo se sta ricrescendo.
 ## `caso` è un numero in [0, 1) proprio dell'albero, `modello` l'indice in Alberi.MODELLI.
 func fattore_albero(x: float, z: float, modello: int, caso: float) -> float:
+	if not alberi_tolti.is_empty():
+		var r := _crescita_ripiantato(x, z, modello, caso)
+		if r >= 0.0:
+			return r
 	var c := cella(x, z)
 	var v := celle[c.y * n + c.x]
 	var s := v & MASCHERA_STATO
@@ -495,7 +557,7 @@ func _aggiorna_immagine(lista: Array[Vector2i], memoria := true) -> void:
 ## le immagini per lo shader (rifarle da capo pixel per pixel richiederebbe secondi).
 func stato_salvato() -> Dictionary:
 	return {"n": n, "celle": celle, "anni": anni, "tecniche": tecniche, "in_ricrescita": _in_ricrescita,
-		"ceppaie": ceppaie, "bloccate": bloccate, "toccati": _toccati, "anno_vista": _anno_vista,
+		"ceppaie": ceppaie, "bloccate": bloccate, "toccati": _toccati, "anno_vista": _anno_vista, "alberi_tolti": alberi_tolti,
 		"immagine": immagine.get_data(), "memoria": immagine_memoria.get_data(), "immagine_tecniche": immagine_tecniche.get_data()}
 
 
@@ -515,6 +577,11 @@ func ripristina(d: Dictionary) -> void:
 		(_fasi[_fase_blocco(c)] as Dictionary)[c] = true
 	ceppaie = d["ceppaie"]
 	bloccate = d["bloccate"]
+	alberi_tolti = d.get("alberi_tolti", {})
+	_ripiantati_fasi = [{}, {}, {}, {}]
+	for k in alberi_tolti:
+		if int(alberi_tolti[k]) >= 0:
+			(_ripiantati_fasi[_fase_blocco(cella(float(k.x) * 0.5, float(k.y) * 0.5))] as Dictionary)[k] = true
 	_toccati = d["toccati"]
 	immagine.set_data(n, n, false, Image.FORMAT_RGBA8, d["immagine"])
 	immagine_memoria.set_data(n, n, false, Image.FORMAT_R8, d["memoria"])
