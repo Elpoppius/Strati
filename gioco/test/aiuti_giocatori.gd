@@ -8,7 +8,8 @@ extends RefCounted
 static func costruisci_legnaia(sim: SimVillaggio, caso: RandomNumberGenerator, qualita: float) -> bool:
 	var c := sim.mondo_di_px(sim.centro)
 	var candidati: Array[Vector2] = []
-	for r: float in [120.0, 250.0, 400.0, 550.0, 700.0, 850.0, 950.0]:
+	# Fino a 1900 m (le legnaie vanno fino a 2000 m dal centro dal 30/11/2026).
+	for r: float in [120.0, 250.0, 400.0, 550.0, 700.0, 850.0, 950.0, 1150.0, 1400.0, 1650.0, 1900.0]:
 		for k in 16:
 			var a := k * TAU / 16.0 + r * 0.01
 			var p := c + Vector2(cos(a), sin(a)) * r
@@ -31,6 +32,16 @@ static func costruisci_legnaia(sim: SimVillaggio, caso: RandomNumberGenerator, q
 				meglio = v
 				scelto = p
 	return sim.costruisci_legnaia(scelto) == ""
+
+
+## Le legnaie che hanno ancora alberi alla portata: quelle finite non contano (un giocatore ne fa una
+## nuova dove c'è bosco).
+static func legnaie_vive(sim: SimVillaggio) -> int:
+	var n := 0
+	for l in sim.legnaie:
+		if int(l.get("cantiere", 0)) > 0 or sim._bosco_vicino_legnaia(l) >= 0.0:
+			n += 1
+	return n
 
 
 ## I giocatori automatici non ammassano le legnaie nello stesso bosco (il gioco lo permette).

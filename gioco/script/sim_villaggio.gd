@@ -316,7 +316,9 @@ const ALBERI_CELLA_PALUDE := 0.1
 ## stessa legna, un quarto delle celle tagliate.
 ## 4 dal 30/11/2026 (Fede: "il bosco viene tagliato lentamente, un albero alla volta"), con gli alberi
 ## che valgono tre volte tanto: la stessa legna, un terzo degli alberi.
-const ALBERI_TAGLIO := 4.0
+## 3 dal 30/11/2026 mezzogiorno (Fede, dopo le partite lunghe fino al 700 a.C.: "legnaie anche più
+## lontane, raccolta legna più lenta"): il bosco raggiungibile finiva durante l'epoca 1.
+const ALBERI_TAGLIO := 3.0
 const DISTANZA_META_LEGNAIA := 150.0
 const BOSCAIOLI_LEGNAIA := 2.0 * ABITANTI_PER_CASA  # due famiglie
 ## Serve legna: le case aspettano o la catasta non arriva a un anno di consumo e due case.
@@ -361,7 +363,9 @@ func _anni_ricrescita_px(i: int) -> int:
 	return ANNI_MAI if pixel_spogli.has(i) else ANNI_RICRESCITA
 const ANNI_SENZA_TAGLIO := 10  # non più usato dalla legnaia (27/11/2026 sera)
 const ANNI_CANTIERE_LEGNAIA := 2
-const DISTANZA_MASSIMA_LEGNAIA := 1000.0  # dal centro del villaggio
+## Dal centro del villaggio: 1000 m fino al 30/11/2026, 2000 dal 30/11 mezzogiorno (Fede: "legnaie
+## anche più lontane"), così quando il bosco vicino è finito se ne raggiunge un altro.
+const DISTANZA_MASSIMA_LEGNAIA := 2000.0
 ## Legnaie: {punto, cantiere, bosco (pixel di bosco attorno, dal più vicino: per la raccolta),
 ## celle ([distanza, cella da 10 m, valore], dalla più vicina: per il taglio), debito (m³ da tagliare),
 ## raggio (fino a dove ha tagliato), ultimo (anno dell'ultimo taglio), riposo, risemina, pixel (pixel

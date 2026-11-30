@@ -2,6 +2,16 @@
 
 Voci più recenti in cima.
 
+## 30/11/2026 (primo pomeriggio) — legnaie più lontane e raccolta più lenta
+**Decisione** (Fede, dopo le partite lunghe del mezzogiorno, fra le proposte di Claude): "legnaie più lontane, legnaie anche più lontane, raccolta legna più lenta". Le altre proposte (risemina delle radure vecchie, ricrescita lentissima in epoca 1, case più durevoli) non scelte.
+**Fatto** (Claude; numeri di Claude): legnaie fino a **2000 m** dal centro (prima 1000), **3 alberi l'anno** per legnaia (prima 4; 6 con la catasta quasi vuota). I giocatori automatici contano solo le legnaie che hanno ancora alberi (`AiutiGiocatori.legnaie_vive`) e cercano il posto fino a 1900 m.
+**Prove:**
+- 12 partite lunghe fino al 700 a.C. ("fede" e "chi legge"): legna sotto 20 dallo 0 al 2% del tempo dal secondo millennio (prima 50–63% per "fede", fino a 72% per "chi legge"); famiglie senza casa 6–9% (prima fino a 21–23%); il Dosso nelle paludi non muore più (1290–1400 abitanti al 700 a.C., prima 37–71), con 8–12 legnaie fatte una dopo l'altra; officina e recinto in 12 villaggi su 12 (prima 9). Il cibo resta al limite (scarso un terzo del tempo).
+- 72 partite brevi (500 anni): legna scarsa 15% del tempo (prima 10%): l'inizio è un po' più stretto per la raccolta più lenta (chi impara sbagliando 22%, chi legge 17%, il casual 16%, chi conosce il genere 5%); cibo scarso 11% (uguale); famiglie senza casa 3%.
+- 12 verifiche superate (quella della risemina ora gioca qualche anno finché una cella è finita: con 3 alberi l'anno può volerci più di un anno).
+
+**Prossimo passo:** stasera la prova di Fede al PC (Pull): schermata iniziale, tutorial guidato, recinto, legnaie lontane. Da guardare poi: il cibo al limite nelle partite lunghe.
+
 ## 30/11/2026 (mezzogiorno) — partite lunghe fino al 700 a.C. (fine dell'epoca 2)
 **Fatto** (Claude; Fede alle 11:15: "vorrei integrare la partita fino al termine di epoca 2", 11:22 "perfetto così")
 - 12 partite lunghe, 6 siti, profili "fede" e "chi legge", dall'inizio al 700 a.C. (`giocatore_umano.gd -- /tmp/e2_fede.txt 1 epoca2 fede serie`; circa 50 minuti con due processi). `giocatore_umano.gd` ora scrive i risultati dopo ogni partita: le prove lunghe si leggono anche a metà.

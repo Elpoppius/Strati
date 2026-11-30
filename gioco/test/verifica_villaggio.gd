@@ -1027,14 +1027,18 @@ func _initialize() -> void:
 	var senza := tl.capacita_legnaia(l0)
 	tl.imposta_risemina(0, true)
 	controlla(tl.risemina_legnaia(l0) and absf(tl.capacita_legnaia(l0) - senza * SimVillaggio.RESA_RISEMINA) < 0.01, "con la risemina i boscaioli portano un quinto di tronchi in meno (%.0f → %.0f)" % [senza, tl.capacita_legnaia(l0)])
-	tl.legna = 0.0
-	tl.decisioni.clear()
-	tl.cibo = maxf(tl.cibo, tl.pop)
-	tl.passo()
+	# Con pochi alberi l'anno una cella può chiedere più anni: si gioca finché una è finita.
 	var riseminata := Vector2i(-99999, -99999)
-	for cf in l0["fatte"]:
-		if not tl.celle_spoglie.has(cf):
-			riseminata = cf
+	for anno_risemina in 12:
+		tl.legna = 0.0
+		tl.decisioni.clear()
+		tl.cibo = maxf(tl.cibo, tl.pop)
+		tl.passo()
+		for cf in l0["fatte"]:
+			if not tl.celle_spoglie.has(cf):
+				riseminata = cf
+				break
+		if riseminata.x != -99999:
 			break
 	controlla(riseminata.x != -99999, "con la risemina le celle tagliate non restano spoglie")
 	tl.anno += SimVillaggio.ANNI_RICRESCITA

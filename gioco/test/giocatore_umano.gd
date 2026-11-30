@@ -215,7 +215,7 @@ func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dicti
 					elif c.contains("gli anziani lo vedono male") and sim.politica("raccolto") == "famiglie":
 						sim.imposta_politica("raccolto", "comune")
 						imparato["usanze"] = true
-					elif (c.contains("Senza legnaia") or c.contains("il bosco è finito") or c.contains("vanno lontano") or c.contains("legnaia nuova") or c.contains("legnaia più vicina") or c.contains("non ci sono più alberi") or c.contains("non restano alberi")) and sim.legnaie.size() < 4:
+					elif (c.contains("Senza legnaia") or c.contains("il bosco è finito") or c.contains("vanno lontano") or c.contains("legnaia nuova") or c.contains("legnaia più vicina") or c.contains("non ci sono più alberi") or c.contains("non restano alberi")) and AiutiGiocatori.legnaie_vive(sim) < 4:
 						AiutiGiocatori.costruisci_legnaia(sim, caso, 0.7)
 						imparato["legnaia"] = true
 					elif c.contains("finché non si erige il luogo sacro"):
@@ -237,14 +237,14 @@ func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dicti
 						AiutiGiocatori.costruisci_edificio_risorse(sim, caso, 0.7, false)
 						imparato["capanno"] = true
 			# Fede: una legnaia nuova solo quando la legna manca davvero; la risemina appena c'è.
-			if fede and AiutiGiocatori.legna_scarsa(sim) and sim.legna < SimVillaggio.COSTO_CASA * 2.0 and sim.legnaie.size() < 4:
+			if fede and AiutiGiocatori.legna_scarsa(sim) and sim.legna < SimVillaggio.COSTO_CASA * 2.0 and AiutiGiocatori.legnaie_vive(sim) < 4:
 				AiutiGiocatori.costruisci_legnaia(sim, caso, 0.7)
 			if fede and sim.risemina_possibile():
 				for k in sim.legnaie.size():
 					if not sim.risemina_legnaia(sim.legnaie[k]):
 						sim.imposta_risemina(k, true)
 			# Chi conosce il genere: legnaia in più quando la legna scarseggia, granaio appena si può.
-			if genere and (sim.legnaie.is_empty() or AiutiGiocatori.legna_scarsa(sim)) and sim.legnaie.size() < 4:
+			if genere and (sim.legnaie.is_empty() or AiutiGiocatori.legna_scarsa(sim)) and AiutiGiocatori.legnaie_vive(sim) < 4:
 				AiutiGiocatori.costruisci_legnaia(sim, caso, 0.9)
 			# Chi conosce il genere: un'altra posta o un altro capanno quando quelli che ha non bastano.
 			if genere:
