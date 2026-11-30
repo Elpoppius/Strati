@@ -18,7 +18,7 @@ Voci più recenti in cima.
 - **Tutorial guidato:** un passo alla volta in un riquadro in alto (compito, spiegazione con "Cosa fa…?"), tempo fermo finché non si fa il compito; passi di attesa con il tempo che scorre; "Più tardi" e "Salta il tutorial". Al cambio d'epoca "Hai accesso a nuove tecnologie! Vuoi seguire il tutorial?".
 - **Schede brevi:** senza tutorial "Hai accesso a una nuova tecnologia" con l'elenco sintetico.
 - Prove: 12 verifiche superate (nuove: schermata iniziale, guida a tempo fermo, salta, scheda breve, alberi tolti uno per uno, risemina solo dall'epoca 2, bosco che non ricresce in 500 anni). 72 partite brevi: legna scarsa il 10% del tempo (prima 9%), cibo 11% (uguale), famiglie senza casa 3%, raggio medio di taglio a 500 anni 342 m (prima 400); chi impara sbagliando e il casual 13–14% di legna scarsa, chi conosce il genere 2%.
-- Numeri e testi di Claude, da confermare: 72 m³ per quercia media, 4 alberi l'anno, i passi del tutorial e il testo della schermata iniziale.
+- Numeri e testi di Claude (72 m³ per quercia media, 4 alberi l'anno, i passi del tutorial, il testo della schermata iniziale), **approvati da Fede alle 10:36** insieme alle altre proposte in attesa (margine delle case vuote, cibo e letame degli animali, +25% in epoca 2, soglie del rinforzo): "ok tutto approvato, puoi procedere". La prova al PC resta per stasera.
 
 **Prossimo passo:** Fede prova al PC (Pull): schermata iniziale, tutorial guidato, taglio un albero alla volta. Poi il profilo "fede" in `giocatore_umano.gd`.
 
