@@ -34,7 +34,7 @@ Il campo di gioco resta libero: l'interfaccia sta in una fascia in basso e in du
 - **Fascia in basso a cinque blocchi** (decisione di Fede del 24/11/2026), da sinistra:
   1. **Info:** gli indicatori (popolazione, cibo, salute, legittimità), come le risorse; il valore diventa rosso quando è in pericolo. Larghezza fissa di 300 px con la colonna dei nomi fissa e i valori allineati a destra; le cifre dei valori (e dell'anno in alto) sono tabellari, tutte larghe uguali, così i numeri che crescono non spostano le colonne né i blocchi accanto (segnalato da Fede il 24/11). Un valore che non ci sta si tronca con i puntini.
   2. **Descrizione:** la scheda dello strumento scelto (come la scheda dell'unità selezionata): nome, cosa fa o messaggio dell'ultima azione, lettura del lotto sotto il puntatore.
-  3. **Costruzione:** schede Insediamento, Territorio (Zona agricola, Z; Campo, C), Vie, Edifici. Dopo la fondazione il tasto Fondare sparisce, e con lui la scheda Insediamento finché resta vuota (torna se il villaggio è abbandonato).
+  3. **Costruzione:** schede Insediamento, Territorio (Campi, cioè la zona agricola, Z; Orto, il campo a mano, C: nomi di Fede del 30/11/2026 sera, "Zona non si capisce cosa sia finché non si va sopra"), Vie, Edifici. Dopo la fondazione il tasto Fondare sparisce, e con lui la scheda Insediamento finché resta vuota (torna se il villaggio è abbandonato).
   4. **Gestione:** scheda Politiche (tasto P, apre il pannello delle politiche) e, allo stesso livello, scheda **Ammodernamento** (decisione di Fede) con un tasto per settore: oggi Agricolo; poi Viario (strade), Abitativo e gli altri. Il tasto di un settore è spento finché non c'è niente da ammodernare e diventa invertito quando l'ammodernamento è attivo; un clic lo avvia o lo sospende.
   5. **Strumenti:** schede Demolizione (Demolisci, X: vale su tutto e non è una costruzione) e Prova (+10 anni, Y, solo per le prove).
 
@@ -56,8 +56,8 @@ In `gioco/asset/icone/`, SVG fatti da noi: bianchi su trasparente, 28 px su una 
 | Icona | Comando | Figura |
 |---|---|---|
 | `fonda` | Fondare | palo piantato con la bandiera |
-| `zona_agricola` | Zona agricola | area tratteggiata con dentro un campo |
-| `campi` | Campo | due appezzamenti con i solchi in versi diversi |
+| `zona_agricola` | Campi (zona agricola) | area tratteggiata con dentro un campo |
+| `campi` | Orto (campo a mano) | due appezzamenti con i solchi in versi diversi |
 | `sentiero` | Sentiero | traccia a tratti che serpeggia tra due punti |
 | `granaio` | Granaio | casa delle scorte su pali |
 | `demolisci` | Demolisci | costruzione cancellata da una croce |
@@ -106,7 +106,7 @@ Sono una prima serie (proposta di Claude), da confermare con Fede.
 | fps, alberi (livello), cache | in alto a destra | prestazioni, per le prove sui PC |
 
 ## Tasti
-1–8 mappe · G griglia · I isoipse · F fondare · Z zona agricola · C campo · N pascolo · B bosco sacro · V sentiero · H granaio · L legnaia · K capanno da pesca · T posta di caccia · O luogo sacro · U torre di avvistamento · Spazio pausa o riprendi · + e − velocità del tempo · X demolisci · P politiche · R rapporti di forza · Y +10 anni · [ e ] raggio dello strumento · Esc o clic destro chiude il pannello di focus o le politiche, chiude la catena dei sentieri o toglie lo strumento · Q E ruota · rotella zoom · tasto destro trascinato, tasto centrale o WASD sposta · Home torna al sito · F3 finestra Debug · F9 segnalibro nel registro tecnico.
+1–8 mappe · G griglia · I isoipse · F fondare · Z campi (zona agricola) · C orto · N pascolo · B bosco sacro · V sentiero · H granaio · L legnaia · K capanno da pesca · T posta di caccia · O luogo sacro · U torre di avvistamento · Spazio pausa o riprendi · + e − velocità del tempo · X demolisci · P politiche · R rapporti di forza · Y +10 anni · [ e ] raggio dello strumento · Esc o clic destro chiude il pannello di focus o le politiche, chiude la catena dei sentieri o toglie lo strumento · Q E ruota · rotella zoom · tasto destro trascinato, tasto centrale o WASD sposta · Home torna al sito · F3 finestra Debug · F9 segnalibro nel registro tecnico.
 
 ## Puntatore, cursori e cose che compaiono (Fede, 26/11/2026 sera)
 - **Cursori** (`script/cursori.gd`, disegni in `gioco/asset/cursori/`): bianchi a tratto pieno con il bordo scuro, come l'HUD. La freccia; la freccia con un quadratino quando sotto il puntatore c'è qualcosa da scegliere; il mirino quando è scelto uno strumento.

@@ -889,8 +889,15 @@ func _initialize() -> void:
 	controlla(t.motivo_campo(c + Vector2i(60, 0)) != "", "un campo troppo lontano non si può fare")
 	var lista: Array[Vector2i] = [c + Vector2i(3, 0), c + Vector2i(4, 0)]
 	controlla(t.aggiungi_campi(lista) == 2 and t.campi.size() == 2, "due campi vicini al villaggio")
-	var sentiero := t.traccia_sentiero(c + Vector2i(0, -30))
-	controlla(sentiero == "" and t.sentieri.size() == 30, "un sentiero di 1,2 km verso nord (%s)" % sentiero)
+	# Limiti del villaggio (30/11/2026, Fede): niente sentieri che finiscono fuori dal contado, se non
+	# a un edificio del villaggio (una legnaia lontana).
+	controlla(t.traccia_sentiero(c + Vector2i(0, -30)) != "" and t.sentieri.is_empty(), "un sentiero di 1,2 km che finisce nel nulla non si traccia")
+	t.legnaie.append({"punto": t.mondo_di_px(c + Vector2i(0, -30))})
+	controlla(t.motivo_sentiero(c + Vector2i(0, -9), c + Vector2i(0, -30)) == "", "un sentiero dal contado a una legnaia lontana si traccia")
+	controlla(t.motivo_sentiero(c + Vector2i(20, -20), c + Vector2i(0, -30)) != "", "ma deve partire dal contado, dalla rete o da un edificio")
+	t.legnaie.pop_back()
+	var sentiero := t.traccia_sentiero(c + Vector2i(0, -9))
+	controlla(sentiero == "" and t.sentieri.size() == 9, "un sentiero di 360 m verso nord (%s)" % sentiero)
 	# Contado (decisione di Fede): 400 m alla fondazione, cresce con gli abitanti fino a 800 m; i
 	# sentieri non lo allargano ma rendono di più i campi che servono.
 	controlla(is_equal_approx(t.raggio_contado(), 400.0) and t.motivo_campo(c + Vector2i(0, -10)) == "" and t.motivo_campo(c + Vector2i(0, -11)) != "", "contado di 400 m alla fondazione")

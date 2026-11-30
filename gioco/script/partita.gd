@@ -84,13 +84,13 @@ func avvia(s: Node, seme_voluto: int = -1) -> void:
 		 "descrizione": "Clicca dove fondare. Il cerchio mostra fin dove arriveranno i campi. È la scelta più importante della partita."},
 	])
 	hud.aggiungi_menu("territorio", "Territorio", "A cosa si destina la terra attorno al villaggio.", [
-		{"id": "zona", "icona": "zona_agricola", "testo": "Zona agricola", "breve": "Zona", "tasto": "Z",
+		{"id": "zona", "icona": "zona_agricola", "testo": "Campi (zona agricola)", "breve": "Campi", "tasto": "Z",
 		 "descrizione": "Tieni premuto e trascina, come un pennello: la terra sotto il cerchio è destinata alla coltivazione. Dentro la zona le famiglie dissodano da sole i campi quando servono, dalla terra migliore e più vicina. Per toglierla senza toccare i campi: opzione Togli."},
 		# Pascolo (decisioni di Fede del 25/11/2026); tasto N, proposta di Claude.
 		{"id": "pascolo", "icona": "pascolo", "testo": "Pascolo", "breve": "Pascolo", "tasto": "N",
 		 "descrizione": "Tieni premuto e trascina, come un pennello, su prati, radure e margini del bosco: le famiglie ci portano gli animali, e lì il bosco non ricresce. Sui campi coltivati gli animali pascolano solo le stoppie dopo il raccolto. Gli animali danno cibo ogni anno e il loro letame fa rendere di più i campi. Per toglierlo: opzione Togli."},
-		{"id": "campi", "icona": "campi", "testo": "Campo", "breve": "Campo", "tasto": "C",
-		 "descrizione": "Un clic dissoda subito la terra libera nel cerchio, a mano; i campi che ci sono già restano. Gli alberi sui nuovi campi si tagliano. Per abbandonare un campo: Demolisci."},
+		{"id": "campi", "icona": "campi", "testo": "Orto (campo a mano)", "breve": "Orto", "tasto": "C",
+		 "descrizione": "Un clic dissoda subito, a mano, la terra libera nel cerchio: dove vuoi tu, anche fuori dalla zona dei campi; quelli che ci sono già restano. Gli alberi sui nuovi campi si tagliano. Per abbandonare un campo: Demolisci."},
 		# Bosco sacro (decisione di Fede: tappa dei 150, la riserva); tasto B, proposta di Claude
 		# approvata da Fede il 25/11/2026 sera.
 		# Zona dell'abitato (epoca 2; Fede, 26–27/11/2026): una sola densità, prima dentro il recinto.
@@ -101,7 +101,7 @@ func avvia(s: Node, seme_voluto: int = -1) -> void:
 	])
 	hud.aggiungi_menu("vie", "Vie", "Come ci si muove.", [
 		{"id": "sentiero", "icona": "sentiero", "testo": "Tracciare un sentiero", "breve": "Sentiero", "tasto": "V",
-		 "descrizione": "Un clic dove comincia, un clic dove finisce, poi si continua da lì; Esc chiude. I campi serviti da un sentiero collegato al villaggio rendono di più; i sentieri più battuti diventano strade."},
+		 "descrizione": "Un clic dove comincia, un clic dove finisce, poi si continua da lì; Esc chiude. I campi serviti da un sentiero collegato al villaggio rendono di più; i sentieri più battuti diventano strade. Ogni tratto arriva nel contado o a un edificio del villaggio (una legnaia lontana, una posta, un casale)."},
 	])
 	hud.aggiungi_menu("edifici", "Edifici", "Costruzioni comuni. Le case nascono da sole.", [
 		{"id": "granaio", "icona": "granaio", "testo": "Granaio (15 di legna)", "breve": "Granaio", "tasto": "H",
@@ -850,8 +850,11 @@ func aggiorna_hud() -> void:
 	hud.imposta_interruttori("fonti", sim.fonti, "Il cibo viene da: %s." % ", ".join(accese))
 	scena.aggiorna_zone_taglio()
 	aggiorna_mappe_tematiche()
+	# Le schede di legnaia e officina si aggiornano da sole a ogni anno (30/11/2026: la scheda del
+	# fabbro si chiudeva a ogni anno che passava, perché si aggiornava solo con una legnaia aperta).
 	if legnaia_aperta >= 0:
 		_aggiorna_legnaia()
+	if officina_aperta >= 0:
 		_aggiorna_officina()
 	if famiglia != NESSUNA_CASA:
 		if on:
@@ -859,7 +862,7 @@ func aggiorna_hud() -> void:
 		else:
 			hud.chiudi_focus()
 			_evidenzia_famiglia(NESSUNA_CASA)
-	elif hud.focus_aperto() != "" and hud.focus_aperto() != _titolo_legnaia:
+	elif hud.focus_aperto() != "" and hud.focus_aperto() != _titolo_legnaia and not (officina_aperta >= 0 and hud.focus_aperto() == _titolo_officina):
 		if on:
 			hud.aggiorna_focus(dati_focus(hud.focus_aperto()))
 		else:
@@ -1221,7 +1224,7 @@ func conseguenze(cmd: String, punto: Vector2, raggio: float) -> Dictionary:
 	var poca_legna := func(costo: float) -> bool: return sim.legna - costo < SimVillaggio.COSTO_CASA * 3.0
 	match cmd:
 		"zona", "campi":
-			var nome := "Zona agricola" if cmd == "zona" else "Campo"
+			var nome := "Campi" if cmd == "zona" else "Orto"
 			if cmd == "zona" and togli_zona:
 				return {"titolo": "Togli zona agricola · " + _ettari_testo(ha), "guadagna": nessuno, "perde": nessuno,
 					"territorio": "la terra torna prato; i campi restano", "costo": "nessuno", "resta": "i campi già dissodati"}

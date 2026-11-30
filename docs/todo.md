@@ -88,6 +88,17 @@ In tutto **7–10 ore di lavoro di Claude**, cioè 2–3 giornate, più le confe
 **Deciso da Fede (30/11, primo pomeriggio):** legnaie fino a 2000 m e raccolta più lenta (3 alberi l'anno): fatto, legna a posto nelle partite lunghe (diario). **Era da decidere, dalle partite lunghe:** il bosco raggiungibile finisce durante l'epoca 1 (almeno 3000 anni senza ricrescita): legna a zero più di metà del tempo dal secondo millennio, famiglie senza casa fino al 21%, il villaggio del Dosso muore. Proposte di Claude: (a) in epoca 2 la risemina ripianta anche le radure vecchie attorno alla legnaia, a poco a poco; (b) in epoca 1 una ricrescita spontanea molto lenta, solo ai margini del bosco rimasto (secoli); (c) case dell'epoca 1 che durano di più, così chiedono meno legna; (d) legnaie anche oltre 1000 m dal centro. Il cibo sta al limite (scarso un quarto–un terzo del tempo): da guardare dopo.
 **Più avanti:** il resto della simulazione dell'epoca 2 (voce sotto), la base tecnica (voce 9).
 
+### I. [~] Prova di Fede del 30/11/2026 sera (diario del 30/11 notte)
+1. [x] Scheda del fabbro che si chiudeva a ogni anno.
+2. [~] Omini che spariscono a ogni anno: memoria delle figure non più rifatta ogni anno; da confermare al PC.
+3. [x] Zona → Campi, Campo → Orto (Fede).
+4. [x] Casali fuori dal bosco.
+5. [~] Limiti dei sentieri: regola proposta da Claude, da confermare (`prototipo0-godot.md`).
+6. [x] Risemina: testo della scheda corretto; **(?)** risemina delle radure vecchie.
+7. [ ] **(?)** Piene grandi troppo frequenti col disboscamento e senza notifica.
+8. [ ] **(?)** Attesa fra territorio pieno (3600 a.C.) e metallo (3000 a.C.).
+9. [ ] Costo dell'anno nei villaggi grandi: 72 ms (case 20, traffico 15, dissodamento 14, zone di taglio 7,5): 9 fps a 15 anni al secondo.
+
 ### H. [~] Equilibrio del cibo e proiezioni (30/11/2026 sera, diario)
 1. [x] Proiezioni a formule in `strumenti/proiezioni/` (`docs/proiezioni.md`): prima i numeri con le proiezioni, poi una prova dei giocatori "umani".
 2. [x] Equilibrio: stima della terra vera, riserva secondo il granaio, margine 1,35.

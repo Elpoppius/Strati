@@ -636,6 +636,9 @@ var siccita_grave := false
 const NUCLEO_MASSIMO := 280.0
 const CASE_PER_CASALE := 6  # 4 fino al 28/11/2026 (Fede: più posto nei casali)
 const CASALE_DISTANZA_MIN := 300.0
+## Quanto pesa il bosco contro un sito di casale (30/11/2026): più della paura delle piene, così
+## i casali stanno nelle radure e lungo i campi; nel bosco solo se non c'è altro.
+const BOSCO_CASALE := 20.0
 const CASALE_DISTANZA_MAX := 1200.0  # 800 fino al 28/11/2026 (Fede: più posto nei casali)
 const CASALE_SPAZIO := 200.0
 var casali: Array[Vector2i] = []  # lotto al centro di ogni casale
@@ -1415,9 +1418,38 @@ func motivo_sentiero(a: Vector2i, b: Vector2i) -> String:
 			nuovi += 1
 	if nuovi == 0:
 		return "Il sentiero passa già da qui."
+	if not nel_territorio(b) or not (nel_territorio(a) or sentieri.has(px(a)) or a == centro):
+		return "Fuori dal territorio: un sentiero arriva nel contado (oggi %d m dal villaggio) o a un edificio del villaggio, come una legnaia." % roundi(raggio_contado())
 	if sentieri.size() + nuovi > MAX_SENTIERO:
 		return "Sentieri lunghi al massimo %d km in tutto." % roundi(MAX_SENTIERO * dati.metri_per_px / 1000.0)
 	return ""
+
+
+## Limiti del villaggio per i sentieri (30/11/2026, Fede: "bisogna gestire i limiti cittadini,
+## posso tracciare sentieri per tutta la mappa"; regola proposta da Claude): un tratto deve finire
+## nel contado o presso un edificio del villaggio fuori dal contado (legnaie, capanni, poste, torre,
+## casali), e cominciare in uno di questi posti o sulla rete. Così si raggiungono le legnaie lontane,
+## ma non si attraversa la mappa.
+const VICINO_EDIFICIO_SENTIERO := 150.0
+
+
+func nel_territorio(p: Vector2i) -> bool:
+	if not fondato:
+		return false
+	var w := mondo_di_px(p)
+	if w.distance_to(mondo_di_px(centro)) <= raggio_contado() + dati.metri_per_px * 0.5:
+		return true
+	var punti: Array = []
+	for e in legnaie + capanni + poste + officine:
+		punti.append(e["punto"])
+	for c in casali:
+		punti.append(centro_lotto(c))
+	if torre.x >= 0:
+		punti.append(torre)
+	for q in punti:
+		if (q as Vector2).distance_to(w) <= VICINO_EDIFICIO_SENTIERO:
+			return true
+	return false
 
 
 ## Traccia un sentiero dritto da `a` a `b` (come in Cities: Skylines, l'inizio è libero).
@@ -3017,16 +3049,24 @@ func _bosco_vicino_legnaia(l: Dictionary) -> float:
 ## comunque ogni 25 anni (`_controlla_puntatori`).
 func _primo_in_piedi(l: Dictionary) -> int:
 	var celle: Array = l["celle"]
-	# Una cella saltata perché tagliata (fuori da una zona di taglio attiva) può ricrescere: quando
-	# arriva l'anno della prima ricrescita possibile si ricomincia da capo.
-	if anno >= int(l.get("rinascita", 1 << 30)):
-		l["primo"] = 0
-		l["rinascita"] = 1 << 30
+	# Una cella saltata perché tagliata può ricrescere (risemina): ogni cella saltata si segna
+	# nell'anno in cui ricresce (anno -> prima cella che ricresce quell'anno), e quando l'anno arriva
+	# si riprende da lì. Fino al 30/11/2026 si ripartiva dalla prima cella: con la risemina succedeva
+	# quasi ogni anno e scorrere da capo le migliaia di celle tagliate costava fino a 15 ms per
+	# legnaia (anno da 94 ms nel villaggio di Fede del 30/11 sera). Il risultato è lo stesso.
+	var rinascite: Dictionary = l.get("rinascite", {})
+	l["rinascite"] = rinascite
 	var k := int(l.get("primo", 0))
+	if not rinascite.is_empty():
+		for a in rinascite.keys():
+			if anno >= int(a):
+				k = mini(k, int(rinascite[a]))
+				rinascite.erase(a)
 	while k < celle.size() and not cella_in_piedi(celle[k][1]):
 		var c: Vector2i = celle[k][1]
-		if celle_tagliate.has(c):
-			l["rinascita"] = mini(int(l.get("rinascita", 1 << 30)), int(celle_tagliate[c]) + anni_ricrescita_cella(c))
+		if celle_tagliate.has(c) and not celle_spoglie.has(c):
+			var a := int(celle_tagliate[c]) + anni_ricrescita_cella(c)
+			rinascite[a] = mini(int(rinascite.get(a, k)), k)
 		k += 1
 	l["primo"] = k
 	return k
@@ -3045,7 +3085,7 @@ func _controlla_puntatori() -> void:
 		return
 	for l in legnaie:
 		l["primo"] = 0
-		l["rinascita"] = 1 << 30
+		l["rinascite"] = {}
 
 
 ## Quanti tronchi l'anno può tagliare una legnaia (27/11/2026 sera): ALBERI_TAGLIO alberi con il bosco
@@ -3074,7 +3114,7 @@ func ricalcola_valori_legnaie() -> void:
 		l["celle"] = _celle_di_alberi(l["punto"])
 		l.erase("valore_medio")
 		l["primo"] = 0
-		l["rinascita"] = 1 << 30
+		l["rinascite"] = {}
 		l["debito"] = 0.0
 		l["avviate"] = {}
 
@@ -3166,8 +3206,12 @@ func stato_legnaia(l: Dictionary) -> String:
 	if bool(l["riposo"]):
 		return "a riposo: i boscaioli sono ai campi"
 	if _bosco_vicino_legnaia(l) < 0.0:
-		if risemina_legnaia(l) and not (l["fatte"] as Dictionary).is_empty():
+		# Aspetta solo se qualche cella è stata tagliata con la risemina: le radure di prima non
+		# ricrescono (30/11/2026: la scheda diceva "aspetta" anche quando non sarebbe tornato niente).
+		if risemina_legnaia(l) and (l["fatte"] as Dictionary).keys().any(func(c: Vector2i) -> bool: return not celle_spoglie.has(c)):
 			return "aspetta che il bosco riseminato ricresca"
+		if risemina_legnaia(l):
+			return "esaurita: il bosco vicino fu tagliato prima della risemina e non ricresce"
 		return "esaurita: entro %d m non restano alberi" % roundi(RAGGIO_LEGNAIA)
 	if float(l.get("tagliato", 1.0)) <= 0.0 and legna >= massimo_legna() - 1.0:
 		return "ferma: la catasta è piena"
@@ -5317,6 +5361,11 @@ func _sito_casale() -> Vector2i:
 						vicini += 1
 			# Dopo una scorreria i casali nuovi nascono più vicini al villaggio (memoria della paura).
 			var sc := vicini * 0.2 - piena(i) * (0.5 + paura) * 8.0 + acqua_qualsiasi(i) - d / 1000.0 * (1.0 + 3.0 * memoria_scorrerie / 100.0)
+			# Niente casali in mezzo al bosco (30/11/2026, Fede: "nascono case in mezzo ai boschi";
+			# dopo le piene la paura dell'acqua li spingeva nel bosco): nel bosco solo se non c'è
+			# altro posto.
+			if bosco_in_piedi(i):
+				sc -= BOSCO_CASALE
 			if sc > punteggio:
 				punteggio = sc
 				migliore = lotto_da_mondo(w.x, w.y)
@@ -5324,6 +5373,12 @@ func _sito_casale() -> Vector2i:
 
 
 func _lotto_nel_casale(centro_casale: Vector2i, occupati: Dictionary) -> Vector2i:
+	# Prima i lotti fuori dal bosco; nel bosco solo se il casale non ha altro posto (30/11/2026).
+	var l := _lotto_nel_casale_dove(centro_casale, occupati, false)
+	return l if l.x > -99999 else _lotto_nel_casale_dove(centro_casale, occupati, true)
+
+
+func _lotto_nel_casale_dove(centro_casale: Vector2i, occupati: Dictionary, anche_bosco: bool) -> Vector2i:
 	for raggio in [0, 2, 3]:
 		for dy in range(-raggio, raggio + 1):
 			for dx in range(-raggio, raggio + 1):
@@ -5344,7 +5399,7 @@ func _lotto_nel_casale(centro_casale: Vector2i, occupati: Dictionary) -> Vector2
 					continue
 				var w := centro_lotto(l)
 				var i := px(px_da_mondo(w.x, w.y))
-				if edificabile(i) and not campi.has(i) and not sentieri.has(i):
+				if edificabile(i) and not campi.has(i) and not sentieri.has(i) and (anche_bosco or not bosco_in_piedi(i)):
 					return l
 	return Vector2i(-99999, 0)
 

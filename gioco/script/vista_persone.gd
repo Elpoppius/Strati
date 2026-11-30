@@ -396,10 +396,22 @@ func _aggiorna_conti() -> void:
 		if a != "":
 			conti["%s:%s" % [a, "donna" if f["donna"] else "uomo"]] += 1
 	for k in _corpi:
-		(_corpi[k] as MultiMeshInstance3D).multimesh.instance_count = conti[k]
+		_conta(_corpi[k] as MultiMeshInstance3D, conti[k])
 	for k in _attrezzi:
-		(_attrezzi[k] as MultiMeshInstance3D).multimesh.instance_count = conti[k]
+		_conta(_attrezzi[k] as MultiMeshInstance3D, conti[k])
 	_muovi(0.0)
+
+
+## Quante figure disegna una MultiMesh (30/11/2026, Fede: "al passaggio di ogni anno gli omini
+## spariscono e poi compaiono nuovamente"). Cambiare `instance_count` rifà da capo la memoria delle
+## istanze (posizioni, colori e dati azzerati) e lo faceva ogni anno, per ogni modello; ora la
+## memoria si alloca una volta per il tetto delle figure (si allarga solo se serve) e si cambia
+## soltanto quante se ne disegnano (`visible_instance_count`), che non tocca i dati.
+func _conta(mmi: MultiMeshInstance3D, quante: int) -> void:
+	var mm := mmi.multimesh
+	if quante > mm.instance_count:
+		mm.instance_count = maxi(quante, TETTO)
+	mm.visible_instance_count = quante
 
 
 func _process(delta: float) -> void:
@@ -442,7 +454,7 @@ func _muovi(dt: float) -> void:
 		var chiave := "%d:%s" % [f["modello"], liv]
 		var i: int = indici.get(chiave, 0)
 		var mm := (_corpi[chiave] as MultiMeshInstance3D).multimesh
-		if i < mm.instance_count:
+		if i < mm.visible_instance_count:
 			mm.set_instance_transform(i, t)
 			mm.set_instance_color(i, colore)
 			mm.set_instance_custom_data(i, dati)
@@ -451,7 +463,7 @@ func _muovi(dt: float) -> void:
 			var ca := "%s:%s" % [att, "donna" if f["donna"] else "uomo"]
 			var j: int = indici.get(ca, 0)
 			var ma := (_attrezzi[ca] as MultiMeshInstance3D).multimesh
-			if j < ma.instance_count:
+			if j < ma.visible_instance_count:
 				ma.set_instance_transform(j, t)
 				ma.set_instance_color(j, colore)
 				ma.set_instance_custom_data(j, dati)
