@@ -263,9 +263,9 @@ var abbondanza_lenta := 0.0
 ## e andava a debito a ogni giro. Ora le famiglie nuove si fermano quando la terra non ha più cibo da
 ## dare (campi possibili nella zona agricola, contati in cibo: l'aratro fa posto a più famiglie) e
 ## quando le case restano indietro. Numeri di Claude: si cresce pieni con la terra che può dare il
-## 40% in più del bisogno, ci si ferma al 15% in più (un margine per le annate cattive); ci si ferma
-## con il 15% delle famiglie senza casa.
-const RISERVA_TERRA := 0.15
+## 40% in più del bisogno, ci si ferma al 5% in più (un margine per le annate cattive; 15% nella prima
+## prova del 30/11, troppo tranquillo: Fede, "prova"); ci si ferma con il 15% delle famiglie senza casa.
+const RISERVA_TERRA := 0.05
 const MARGINE_TERRA := 0.25
 const SENZA_CASA_FERMO := 0.15
 ## Cibo che la terra può dare (campi, zona ancora da dissodare, caccia, pesca, animali) e i due freni

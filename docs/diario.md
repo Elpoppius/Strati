@@ -2,6 +2,11 @@
 
 Voci più recenti in cima.
 
+## 30/11/2026 (pomeriggio, 3) — riserva della terra al 5%
+**Fede (16:04): "prova"** (la riserva più bassa proposta da Claude). `RISERVA_TERRA` 0,15 → 0,05.
+**Prove:** partite lunghe: abitanti +8% (epoca 1 1305–1380, epoca 2 1620–1720), scorte mediane 20–32 mesi (prima 18–46), cibo scarso 0%, carestie 0–1 a partita, famiglie senza casa 3%. Partite brevi: chi legge 1065 abitanti a 500 anni (prima 930), chi conosce il genere 1300 (1180), casual 515 (500); cibo scarso 1%, legna scarsa 9%. 12 verifiche superate.
+**Lettura di Claude:** il ciclo di debito non torna nemmeno con il 5%: il cibo in più che le famiglie coltivano per mettere da parte (`MARGINE_RACCOLTO` 1,4) riempie le scorte anche con poca riserva. La tensione ora dovrebbe venire dagli eventi (siccità, piene, scorrerie), non dalla crescita. **Da decidere con Fede.**
+
 ## 30/11/2026 (pomeriggio, 2) — una famiglia nuova ha bisogno di un campo e di un tetto
 **Domanda di Fede** (14:28): "Come possiamo gestire la crescita demografica così veloce senza andare continuamente a debito?" Diagnosi di Claude: le nascite seguono le scorte con 15 anni di ritardo (`ANNI_NASCITE`, decisione del 25/11), così il villaggio sfonda il limite della terra, va a debito, cala e riparte. Proposte di Claude: nascite legate alla terra libera, politica sui matrimoni, partenze dei giovani, case come freno. Fede (14:46): "Matrimonio nel 6000 a.C.? O 4 o 1" (la politica sui matrimoni è anacronistica, e lo era anche la giustificazione di Claude per la 1: il freno del "ci si sposa quando c'è un fondo" è dell'Europa tardomedievale e moderna). Claude: la 1 senza matrimonio, insieme alla 4: "una famiglia nuova ha bisogno di un campo e di un tetto", terra contata in cibo (l'aratro fa posto). **Fede (14:52): "perfetto, vai".**
 **Fatto** (Claude; numeri di Claude): `_aggiorna_freni_crescita`: `capacita_terra` = cibo atteso dai campi + zona agricola ancora da dissodare (in cibo) + caccia, pesca, animali; `freno_terra` pieno quando la terra può dare il 40% in più del bisogno, zero al 15% in più (`RISERVA_TERRA`, `MARGINE_TERRA`); `freno_tetto` zero con il 15% delle famiglie senza casa (`SENZA_CASA_FERMO`). I freni toccano solo la crescita, non il calo. Nuove colonne nella serie dei giocatori umani; verifica nuova in `verifica_villaggio.gd`.
