@@ -233,6 +233,15 @@ const SCHEDE := {
 		"dettaglio": "In Territorio (B), si stende come un pennello sul bosco vicino al villaggio. I boscaioli lo rispettano e le famiglie non vi aprono campi. Più è grande, più il sacerdote è contento. Abbatterlo lo offende profondamente.",
 		"avviso": "Bosco sacro (B): un bosco che il sacerdote vuole intatto.",
 	},
+	"aratro": {
+		"titolo": "L'aratro",
+		"testo": "Con l'abitato arriva l'aratro: i campi rendono di più e chiedono meno braccia. Quelli nuovi nascono già arati; i vecchi vanno rifatti.",
+		"domanda": "Come si rifanno i campi vecchi?",
+		"dettaglio": "In Gestione › Ammodernamento accendi l'Agricolo: ogni anno una parte dei campi vecchi passa all'aratro, dai più vicini al centro. È un investimento: chi rifà i campi quell'anno non raccoglie, ma poi ogni campo rifatto rende un terzo in più e chiede un quinto di braccia in meno.",
+		"avviso": "Aratro (Gestione › Ammodernamento): i campi rifatti rendono di più e chiedono meno braccia.",
+		"tipo": "azione",
+		"passo": "Apri Gestione › Ammodernamento e accendi l'Agricolo per rifare i campi vecchi con l'aratro.",
+	},
 	"risemina": {
 		"titolo": "La risemina",
 		"testo": "Con il metallo e l'abitato si impara a ripiantare il bosco: ogni albero tagliato ne lascia uno nuovo.",

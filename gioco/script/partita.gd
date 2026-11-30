@@ -160,7 +160,7 @@ func avvia(s: Node, seme_voluto: int = -1) -> void:
 	# Ora l'agricolo; poi viario (strade), abitativo… Il tasto c'è già, spento finché non c'è niente
 	# da ammodernare.
 	hud.aggiungi_menu("ammodernamento", "Ammodernamento", "Rifà con la tecnica nuova ciò che è vecchio.", [
-		{"id": "amm_agricolo", "icona": "ammodernamento_agricolo", "testo": "Ammodernamento agricolo: rifà i campi vecchi con la tecnica dell'epoca, un po' ogni anno, pagando cibo",
+		{"id": "amm_agricolo", "icona": "ammodernamento_agricolo", "testo": "Ammodernamento agricolo: rifà i campi vecchi con la tecnica dell'epoca, un po' ogni anno: chi li rifà quell'anno non li lavora",
 		 "breve": "Agricolo", "tasto": "", "strumento": false},
 	], "gestione")
 	hud.aggiungi_politiche([
@@ -261,7 +261,7 @@ func _azione(id: String) -> void:
 		"amm_agricolo":
 			var attivo: bool = not sim.ammodernamenti["agricolo"]
 			sim.imposta_ammodernamento("agricolo", attivo)
-			scena.hud.imposta_messaggio(("Ammodernamento agricolo attivo: ogni anno una parte dei campi vecchi passa alla tecnica nuova, pagando cibo per il lavoro. %d campi da rifare." % sim.campi_da_ammodernare()) if attivo
+			scena.hud.imposta_messaggio(("Ammodernamento agricolo attivo: ogni anno una parte dei campi vecchi passa alla tecnica nuova; chi li rifà quell'anno non lavora i campi. %d campi da rifare." % sim.campi_da_ammodernare()) if attivo
 				else "Ammodernamento agricolo sospeso: i campi vecchi restano come sono e rendono meno.")
 		"v0", "v1", "v2", "v3":
 			imposta_velocita(int(id.substr(1)))

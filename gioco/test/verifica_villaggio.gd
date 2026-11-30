@@ -1123,7 +1123,8 @@ func _initialize() -> void:
 	var n_campi := t.campi.size()
 	t.imposta_ammodernamento("agricolo", true)
 	t._ammoderna()
-	controlla(t.campi.size() == n_campi and t.campi_da_ammodernare() < n_campi - 1 and t.cibo < 1000.0, "l'ammodernamento rifà i campi vecchi pagando cibo, senza aggiungerne")
+	controlla(t.campi.size() == n_campi and t.campi_da_ammodernare() < n_campi - 1 and t.cibo == 1000.0 and t.braccia_ammodernamento > 0.0, "l'ammodernamento rifà i campi vecchi pagando in braccia, non in cibo, senza aggiungerne (%.0f campi di lavoro)" % t.braccia_ammodernamento)
+	controlla(SimVillaggio.BRACCIA_TECNICA[1] < SimVillaggio.BRACCIA_TECNICA[0] and SimVillaggio.RESA_TECNICA[1] > SimVillaggio.RESA_TECNICA[0], "con l'aratro un campo rende di più e chiede meno braccia")
 	controlla(t.tecnica_campo(vecchio) == 0 or t._resa(vecchio) > resa_zappa, "un campo ammodernato rende di più")
 	for k in 50:
 		t._ammoderna()

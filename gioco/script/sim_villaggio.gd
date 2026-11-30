@@ -94,8 +94,9 @@ const POLITICHE := {
 ## Ammodernamento tecnologico (decisione di Fede del 24/11/2026), nel blocco Gestione allo stesso
 ## livello delle politiche, diviso per settore: agricolo ora; viario, abitativo… più avanti. Attivo,
 ## ogni anno una parte di ciò che è fatto con una tecnica vecchia passa alla tecnica dell'epoca,
-## pagando cibo (le braccia che ci lavorano); non si costruisce niente da zero, si sovrascrive il
-## tipo vecchio.
+## pagando in braccia: chi rifà i campi non li lavora (dal 30/11/2026, Fede: "l'ammodernamento non ha
+## senso venga pagato in cibo"; prima si pagava cibo); non si costruisce niente da zero, si
+## sovrascrive il tipo vecchio.
 var ammodernamenti := {"agricolo": false}
 
 # ---------- tecniche dei campi ----------
@@ -104,10 +105,16 @@ var ammodernamenti := {"agricolo": false}
 ## tecnico); i vecchi restano finché non si ammodernano. Rese: proposta di Claude, da tarare.
 const TECNICHE := ["zappa", "aratro in croce", "centuriazione", "strisce medievali", "meccanica"]
 const RESA_TECNICA := [1.0, 1.3, 1.55, 1.8, 3.0]
-## Cibo speso per ammodernare un pixel di campo (0,16 ha) e quota dei campi lavorabili che si
-## possono ammodernare in un anno (proposta di Claude).
-const COSTO_AMMODERNAMENTO := 0.8
+## Braccia che chiede un campo per tecnica, rispetto alla zappa (30/11/2026, Fede: "i campi
+## dovrebbero avere più resa e meno costo", cioè meno braccia per campo; numeri di Claude): con
+## l'aratro una famiglia lavora un quarto di campi in più.
+const BRACCIA_TECNICA := [1.0, 0.8, 0.7, 0.6, 0.3]
+## Braccia per rifare un campo con la tecnica nuova, in campi lavorati che si perdono quell'anno
+## (proposta di Claude), e quota dei campi lavorabili che si possono ammodernare in un anno.
+const COSTO_AMMODERNAMENTO := 1.0
 const QUOTA_AMMODERNAMENTO := 0.1
+## Campi (in braccia) tolti al raccolto quest'anno da chi ammoderna.
+var braccia_ammodernamento := 0.0
 var tecnica_corrente := 0
 
 # ---------- contado ed economia mista ----------
@@ -933,6 +940,8 @@ func passo_fatto(c: String) -> bool:
 			return recinto_tracciato()
 		"risemina":
 			return legnaie.any(func(l: Dictionary) -> bool: return risemina_legnaia(l))
+		"aratro":
+			return ammodernamenti["agricolo"] or campi_da_ammodernare() == 0
 	return _guida_pronta.has(c)
 
 
@@ -3899,8 +3908,9 @@ func campi_da_ammodernare() -> int:
 	return k
 
 
-## Un anno di ammodernamento: i campi vecchi più vicini al centro passano alla tecnica nuova,
-## finché basta il cibo. Restituisce quanti campi sono stati ammodernati.
+## Un anno di ammodernamento: i campi vecchi più vicini al centro passano alla tecnica nuova. È un
+## investimento (Fede, 30/11/2026): quell'anno le braccia che rifanno i campi non raccolgono, poi i
+## campi rifatti rendono di più e chiedono meno braccia. Restituisce quanti campi sono stati rifatti.
 func _ammoderna() -> int:
 	var vecchi: Array[int] = []
 	for i in campi:
@@ -3909,19 +3919,17 @@ func _ammoderna() -> int:
 	if vecchi.is_empty():
 		return 0
 	vecchi.sort_custom(func(a: int, b: int) -> bool: return cheb(px_di(a), centro) < cheb(px_di(b), centro))
+	# Si paga in braccia (30/11/2026, Fede): chi rifà un campo quell'anno non lavora un campo.
 	var quanti := mini(vecchi.size(), maxi(1, int(pop * 0.55 / 3.0 * AREA_CELLA * QUOTA_AMMODERNAMENTO)))
-	quanti = mini(quanti, int(cibo / COSTO_AMMODERNAMENTO))
 	for k in quanti:
 		_tecnica_campi[vecchi[k]] = tecnica_corrente
-	cibo -= quanti * COSTO_AMMODERNAMENTO
+	braccia_ammodernamento = quanti * COSTO_AMMODERNAMENTO
 	if quanti > 0 and quanti == vecchi.size():
 		_scrivi("Tutti i campi sono lavorati con la tecnica nuova (%s)." % TECNICHE[tecnica_corrente], "buono")
-	elif quanti == 0:
-		_scrivi("Ammodernamento fermo: manca il cibo per pagare il lavoro.")
 	return quanti
 
 
-## Avvia o sospende l'ammodernamento di un settore. Non costa consenso: il costo è il cibo speso
+## Avvia o sospende l'ammodernamento di un settore. Non costa consenso: il costo sono le braccia tolte
 ## ogni anno per il lavoro.
 func imposta_ammodernamento(settore: String, attivo: bool) -> bool:
 	if not ammodernamenti.has(settore) or ammodernamenti[settore] == attivo:
@@ -4110,7 +4118,7 @@ func _applica_scelta(tipo: String, o: String) -> void:
 				salta_tutorial()
 		"nuove_tecnologie":
 			tutorial_attivi = o == "si"
-			tutorial(["fabbro", "risemina"], "Il metallo")
+			tutorial(["fabbro", "aratro", "risemina"], "Il metallo")
 		"soglia":
 			_transizione(o)
 		"sorgenti":
@@ -4245,6 +4253,7 @@ func passo() -> void:
 	_soglia()
 	if anni_sapere > 0:
 		anni_sapere -= 1
+	braccia_ammodernamento = 0.0
 	if ammodernamenti["agricolo"]:
 		_ammoderna()
 	_dissoda_zona()
@@ -4277,6 +4286,9 @@ func passo() -> void:
 	# La famiglia del fabbro lavora all'officina, non ai campi; chi va a far legna da sé, nemmeno.
 	braccia = maxf(braccia - BRACCIA_FABBRO * 0.55 * lavoro_fabbro - fatica_legna * 0.55, 0.0)
 	var lavorabili := int(braccia / 3.0 * AREA_CELLA) if fonti["agricoltura"] else 0
+	# Le braccia si contano in campi a zappa: un campo con una tecnica nuova ne chiede meno
+	# (BRACCIA_TECNICA); chi ammoderna non lavora i campi quell'anno.
+	var lavoro_campi := maxf(float(lavorabili) - braccia_ammodernamento, 0.0)
 	var ordinati := campi.duplicate()
 	# Si lavorano prima i campi che rendono di più.
 	# (Il valore di ogni campo si calcola una volta sola prima di ordinare: stesso ordine di prima.)
@@ -4294,10 +4306,12 @@ func passo() -> void:
 		var i: int = ordinati[k]
 		var r := _resa(i)
 		raccolto_potenziale += r
-		if n_lavorati < lavorabili:
+		var fatica: float = BRACCIA_TECNICA[tecnica_campo(i)]
+		if lavoro_campi >= fatica:
 			raccolto += r
 			lavorati[i] = true
 			n_lavorati += 1
+			lavoro_campi -= fatica
 	_serviti_fermi = false
 	# Gli attrezzi del fabbro: falcetti e zappe di metallo (epoca 2).
 	raccolto *= 1.0 + BONUS_CAMPI * attrezzi

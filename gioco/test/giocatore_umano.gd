@@ -71,7 +71,7 @@ func _initialize() -> void:
 func _scrivi(file: String) -> void:
 	if _serie:
 		var fs := FileAccess.open(file + ".serie.csv", FileAccess.WRITE)
-		fs.store_string("profilo,sito,seme,eta,pop,case,affollamento,cibo,raccolto,caccia,pesca,consumo,abbondanza,legna,massimo_legna,tronchi,consumo_legna,capacita_taglio,legnaie,campi,zona,boscaioli,salute,consenso,tappa,decenni,celle_tagliate,raggio_taglio,attese_casa,alberi_1km,campi_1km,taglio_1km,case_1km,alberi_3km,campi_3km,taglio_3km,case_3km,alberi_mappa,tolti_mappa\n" + "\n".join(_righe_serie) + "\n")
+		fs.store_string("profilo,sito,seme,eta,pop,case,affollamento,cibo,raccolto,caccia,pesca,consumo,abbondanza,legna,massimo_legna,tronchi,consumo_legna,capacita_taglio,legnaie,campi,zona,boscaioli,salute,consenso,tappa,decenni,celle_tagliate,raggio_taglio,attese_casa,alberi_1km,campi_1km,taglio_1km,case_1km,alberi_3km,campi_3km,taglio_3km,case_3km,alberi_mappa,tolti_mappa,epoca,tecnica,campi_vecchi,ammodernamento,attrezzi,potenziale\n" + "\n".join(_righe_serie) + "\n")
 		fs.close()
 	var f := FileAccess.open(file, FileAccess.WRITE)
 	f.store_string("\n".join(_righe) + "\n")
@@ -243,6 +243,11 @@ func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dicti
 				for k in sim.legnaie.size():
 					if not sim.risemina_legnaia(sim.legnaie[k]):
 						sim.imposta_risemina(k, true)
+			# Ammodernamento dei campi (l'aratro dell'epoca 2): i giocatori automatici non lo avviavano mai
+			# (scoperto il 30/11/2026: le prove lunghe non contavano la tecnica nuova). Chi conosce il
+			# genere e Fede appena c'è, chi legge quasi sempre, gli altri a volte.
+			if not sim.ammodernamenti["agricolo"] and sim.campi_da_ammodernare() > 0 and caso.randf() < (1.0 if genere or fede else (0.1 if casual else (0.8 if legge > 0.5 else 0.3))):
+				sim.imposta_ammodernamento("agricolo", true)
 			# Chi conosce il genere: legnaia in più quando la legna scarseggia, granaio appena si può.
 			if genere and (sim.legnaie.is_empty() or AiutiGiocatori.legna_scarsa(sim)) and AiutiGiocatori.legnaie_vive(sim) < 4:
 				AiutiGiocatori.costruisci_legnaia(sim, caso, 0.9)
@@ -329,6 +334,7 @@ func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dicti
 				var m: Array = t[0]
 				riga = ",%d,%d,%d,%d,%d,%d,%d,%d,%d,%d" % [t[1000][0], t[1000][1], t[1000][2], t[1000][3], t[3000][0], t[3000][1], t[3000][2], t[3000][3], m[0], m[1] + m[2] + m[3]]
 			_righe_serie[-1] += riga
+			_righe_serie[-1] += ",%d,%d,%d,%d,%.2f,%d" % [sim.epoca, sim.tecnica_corrente, sim.campi_da_ammodernare(), 1 if sim.ammodernamenti["agricolo"] else 0, sim.attrezzi, roundi(sim.raccolto_potenziale)]
 		if sim.stat["carestie"] + int(sim.stat.get("flessioni", 0)) > prima and sim.pop < pop_prima * 0.9:
 			gravi += 1
 		if sim.fondato:
