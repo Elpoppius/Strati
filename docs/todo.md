@@ -84,7 +84,7 @@ In tutto **7–10 ore di lavoro di Claude**, cioè 2–3 giornate, più le confe
 ### J. [~] Epoca 2 completa (decisioni di Fede del 01/12/2026, 10:36; ordine proposto da Claude, P)
 Fede: il villaggio che attira sì, il ritmo dalle tappe storiche, l'evento soglia 2 anche prima del 700 a.C. quando i casali sono entrati; "l'ordine proponilo tu". Ogni voce comincia con il riepilogo a Fede e il suo ok (regola di sempre); dopo ogni voce le proiezioni (`divertimento.py`) e una prova dei giocatori "umani" anche lunga (`epoca2`). Dettaglio delle voci in `epoca2-proposte.md` § 5.
 1. [x] **Le tappe dell'epoca 2** (01/12, ok di Fede alle 10:48): Abitato, Età del bronzo (2300), Terramare (1650, con il recinto finito o comunque dal 1350), Età del ferro (950); il telaio su cui si appendono le voci sotto (`apre`). Prova › Tappa. Da provare al PC.
-2. [ ] **Il governo conta** e il **pannello dell'identità** (+20 anni dall'evento): cosa fa bene ogni forma (Comunità, Consiglio dei clan, Casa dominante).
+2. [x] **Il governo conta** e il **pannello dell'identità** (01/12, Fede: "resto perfetto"): cosa fa bene e cosa costa ogni forma, deriva del governo in un secolo, pannello con R due volte. Più l'avviso delle tecnologie di una tappa con la domanda del tutorial (Fede, 11:21). Da provare al PC.
 3. [ ] **Il villaggio che attira**: spinta dei casali, richiesta di entrare, trasferimento, rovina del casale; strada verso l'evento soglia 2.
 4. [ ] **Pozzo e granaio comune** (febbri delle case fitte; chi tiene il granaio dice chi comanda) e **santuario** sul luogo sacro.
 5. [ ] Tappa del **Bronzo antico** (2300 a.C.): **ponte** sul torrente largo e **approdo**; poi **scambio al guado** (se ci si è aperti) o mercanti di passaggio.

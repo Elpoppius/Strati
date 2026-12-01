@@ -534,6 +534,7 @@ func _verifica_soglia(d: MappaDati) -> void:
 	_verifica_recinto(d, c)
 	_verifica_eminenti(d, c)
 	_verifica_tappe_epoca2(d, c)
+	_verifica_governo(d, c)
 	s.identita["terra"] = -0.6
 	s.disuguaglianza = 0.1
 	s.consenso["anziani"] = 70.0
@@ -650,6 +651,34 @@ func _verifica_fabbro(s: SimVillaggio, d: MappaDati) -> void:
 
 ## Epoca 2, il recinto e le zone dell'abitato (decisioni di Fede del 27/11/2026).
 ## Epoca 2, famiglie eminenti e comuni (decisioni di Fede del 27/11/2026, era-origini.md § 6).
+## Il governo conta e cambia (voce J.2, Fede 01/12/2026).
+func _verifica_governo(d: MappaDati, sito: Vector2i) -> void:
+	var g := SimVillaggio.new(d, 46)
+	g.fonda(sito)
+	g.decisioni.clear()
+	g.epoca = 2
+	g.primo_governo = "Comunità"
+	g.anno = SimVillaggio.ANNO_INIZIO + 999
+	controlla(g.umore_comuni_governo() > 0.0 and g.fattore_armi_governo() < 1.0 and g.opere_rapide("comune") and not g.opere_rapide("capi"), "Comunità: comuni più contente, armi più deboli, opere comuni più rapide")
+	g.primo_governo = "Casa dominante"
+	controlla(g.umore_comuni_governo() < 0.0 and g.fattore_armi_governo() == 1.0 and g.opere_rapide("capi"), "Casa dominante: comuni scontente, officina più rapida")
+	# Deriva: con la terra alle famiglie e tanta disuguaglianza la Comunità scivola verso la Casa dominante.
+	g.primo_governo = "Comunità"
+	g.identita["terra"] = 1.0
+	g.disuguaglianza = 1.0
+	var verso := g.governo_da_identita()
+	g.anno = SimVillaggio.ANNO_INIZIO + 1000
+	g._deriva_governo()
+	controlla(verso != "Comunità" and g.governo_verso == verso and g.primo_governo == "Comunità", "la spinta delle regole si vede: si scivola verso %s" % verso)
+	g.anno += 50
+	g._deriva_governo()
+	controlla(g.primo_governo == "Comunità" and g.anni_al_cambio_governo() == 50, "dopo 50 anni non è ancora cambiato (mancano %d anni)" % g.anni_al_cambio_governo())
+	g.anno += 50
+	g._deriva_governo()
+	controlla(g.primo_governo == verso and g.cambi_governo == 1 and String(g.cronaca[0]["testo"]).begins_with("Il governo cambia"), "se la spinta dura un secolo il governo cambia (%s), senza pause" % g.primo_governo)
+	controlla(g.decisioni.is_empty(), "il cambio di governo non ferma il gioco")
+
+
 ## Tappe dell'epoca 2 (voce J.1, Fede 01/12/2026: il ritmo dalle tappe storiche).
 func _verifica_tappe_epoca2(d: MappaDati, sito: Vector2i) -> void:
 	var r := SimVillaggio.new(d, 43)
@@ -674,6 +703,20 @@ func _verifica_tappe_epoca2(d: MappaDati, sito: Vector2i) -> void:
 	r.anno = -950
 	r._aggiorna_tappa()
 	controlla(r.tappa_epoca2 == 3 and r.prossima_tappa_epoca2() == "", "al 950 a.C. l'età del ferro, l'ultima")
+	# Avviso delle tecnologie di una tappa (Fede, 01/12/2026): ferma il gioco e chiede il tutorial.
+	var w := SimVillaggio.new(d, 45)
+	w.fonda(sito)
+	w.decisioni.clear()
+	w.epoca = 2
+	w.annuncia_tecnologie(["fabbro", "aratro"], "Età del bronzo", "Prova.")
+	var dec: Dictionary = w.decisioni[0] if not w.decisioni.is_empty() else {}
+	controlla(not dec.is_empty() and dec["tipo"] == "nuove_tecnologie" and String(dec["testo"]).find("Vuoi seguire il tutorial?") >= 0 and w.tutorial_in_attesa(), "una tappa che apre strumenti ferma il gioco con l'avviso e la domanda del tutorial")
+	w.scegli(dec["id"], "no")
+	controlla(w.decisioni.is_empty() and not w.tutorial_attivi and w._tutorial_visti.has("fabbro"), "con «scopro da solo» nessuna seconda scheda")
+	w._tutorial_visti.clear()
+	w.annuncia_tecnologie(["fabbro"], "Età del bronzo")
+	w.scegli(w.decisioni[0]["id"], "si")
+	controlla(w.tutorial_attivi and w.guida.has("fabbro"), "con «guidami» parte il tutorial guidato")
 	var q := SimVillaggio.new(d, 44)
 	q.fonda(sito)
 	q.decisioni.clear()

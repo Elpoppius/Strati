@@ -1915,7 +1915,7 @@ func _reagisci_ai_segni() -> void:
 func _scorreria() -> void:
 	var r := calcola_rischio_scorrerie()
 	var f_politica: float = {"avanti": 1.0, "raccogliere": 0.5, "vegliare": 0.6}.get(politica("pericolo"), 1.0)
-	var f := lerpf(1.0, f_politica, efficacia_usanze()) * (PERDITE_TORRE if torre_pronta() else 1.0) * (1.0 - RIDUZIONE_ARMI * armi)
+	var f := lerpf(1.0, f_politica, efficacia_usanze()) * (PERDITE_TORRE if torre_pronta() else 1.0) * (1.0 - RIDUZIONE_ARMI * armi * fattore_armi_governo())
 	var quota_capi := clampf((0.1 + 0.3 * float(r["pascolo_lontano"]) * rng_scorrerie.randf_range(0.5, 1.0)) * f, 0.0, 0.4)
 	var capi_persi := floori(capi * quota_capi)
 	var cibo_perso := cibo * rng_scorrerie.randf_range(0.1, 0.25) * f * (0.7 if granaio_pronto() else 1.0)
@@ -1932,7 +1932,7 @@ func _scorreria() -> void:
 	var esposte: Array = case.filter(func(l: Vector2i) -> bool: return (case_casale.has(l) or centro_lotto(l).distance_to(c) > MARGINE_ABITATO) and not dentro_recinto(centro_lotto(l)))
 	esposte.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return centro_lotto(a).distance_to(segni_punto) < centro_lotto(b).distance_to(segni_punto))
 	var bruciate := 0
-	var p_case := 0.35 * (1.0 - float(r["difesa"])) * (0.5 if politica("pericolo") == "vegliare" else 1.0) * (PERDITE_TORRE if torre_pronta() else 1.0) * (1.0 - RIDUZIONE_ARMI * armi)
+	var p_case := 0.35 * (1.0 - float(r["difesa"])) * (0.5 if politica("pericolo") == "vegliare" else 1.0) * (PERDITE_TORRE if torre_pronta() else 1.0) * (1.0 - RIDUZIONE_ARMI * armi * fattore_armi_governo())
 	if not esposte.is_empty() and rng_scorrerie.randf() < p_case:
 		bruciate = mini(esposte.size(), 2 if rng_scorrerie.randf() < 0.3 else 1)
 		for k in bruciate:
@@ -2184,9 +2184,12 @@ func _lavora_officine() -> void:
 	carbone_anno = 0.0
 	var verso := [0.0, 0.0]
 	if epoca >= 2:
-		metallo_arrivato = METALLO_APERTI if soglia_scelta == "aprirsi" else METALLO_ISOLATI
+		metallo_arrivato = (METALLO_APERTI if soglia_scelta == "aprirsi" else METALLO_ISOLATI) * (METALLO_CASA_DOMINANTE if primo_governo == "Casa dominante" else 1.0)
 		metallo = minf(metallo + metallo_arrivato, METALLO_MASSIMO)
 	for e in officine:
+		# La Casa dominante fa prima l'officina (voce J.2).
+		if int(e["cantiere"]) > 1 and opere_rapide("capi"):
+			e["cantiere"] = int(e["cantiere"]) - 1
 		if int(e["cantiere"]) > 0:
 			e["cantiere"] = int(e["cantiere"]) - 1
 			if int(e["cantiere"]) == 0:
@@ -4334,7 +4337,23 @@ func _aggiorna_tappa_epoca2() -> void:
 		_scrivi(testo, "buono")
 		_notifica("Nuova tappa: %s." % t["nome"], false, mondo_di_px(centro))
 		if not (t["apre"] as Array).is_empty():
-			tutorial(t["apre"], t["nome"])
+			annuncia_tecnologie(t["apre"], String(t["nome"]), String(t["testo"]))
+
+
+## Quando una tappa apre strumenti nuovi (Fede, 01/12/2026: "quando si sblocca lo strumento serve un
+## avviso a schermo, con richiesta di tutorial"): il gioco si ferma, dice cosa si apre e chiede se
+## seguire il tutorial. Sì: i passi guidati; no: le novità restano scritte nell'avviso.
+func annuncia_tecnologie(chiavi: Array, tappa_nome: String, testo := "") -> void:
+	var nuove := chiavi.filter(func(c: String) -> bool: return Tutorial.ha(c) and not _tutorial_visti.has(c))
+	if nuove.is_empty():
+		return
+	var elenco: Array = []
+	for c in nuove:
+		elenco.append(String(Tutorial.scheda(c)["avviso"]))
+	var corpo := (testo + "\n\n" if testo != "" else "") + "Cosa si apre:\n· " + "\n· ".join(elenco) + "\n\nVuoi seguire il tutorial?"
+	_decidi("nuove_tecnologie", "%s: hai accesso a nuove tecnologie!" % tappa_nome, corpo, [{"id": "si", "testo": "Sì, guidami", "nota": ""}, {"id": "no", "testo": "No, scopro da solo", "nota": ""}])
+	decisioni[-1]["chiavi"] = nuove
+	decisioni[-1]["tappa"] = tappa_nome
 
 
 ## Il granaio funziona (costruito e finito).
@@ -4387,7 +4406,7 @@ func imposta_politica(id: String, valore: String) -> bool:
 		return true
 	# Le abitudini pesano: cambiare una regola costa consenso, meno se gli anziani sono contenti
 	# (decisione di Fede del 25/11/2026).
-	_cambia_consenso("anziani", -4.0 * (1.5 - consenso["anziani"] / 100.0))
+	_cambia_consenso("anziani", -4.0 * (1.5 - consenso["anziani"] / 100.0) * (COSTO_POLITICHE_CLAN if primo_governo == "Consiglio dei clan" and consenso["anziani"] >= 55.0 else 1.0))
 	match id + ":" + valore:
 		"raccolto:comune":
 			_scrivi("Il raccolto torna a essere diviso in comune.")
@@ -4464,18 +4483,25 @@ func scegli(id_decisione: int, opzione: String) -> void:
 		if d["id"] != id_decisione:
 			continue
 		decisioni.remove_at(k)
-		_applica_scelta(d["tipo"], opzione)
+		_applica_scelta(d["tipo"], opzione, d)
 		return
 
 
-func _applica_scelta(tipo: String, o: String) -> void:
+func _applica_scelta(tipo: String, o: String, d := {}) -> void:
 	match tipo:
 		"tutorial":
 			if o == "salta":
 				salta_tutorial()
 		"nuove_tecnologie":
 			tutorial_attivi = o == "si"
-			tutorial(["fabbro", "aratro", "risemina"], "Il metallo")
+			# Le tecnologie di una tappa dell'abitato (01/12/2026) o quelle del metallo.
+			var chiavi: Array = d.get("chiavi", ["fabbro", "aratro", "risemina", "identita"])
+			if o == "si" or not d.has("chiavi"):
+				tutorial(chiavi, String(d.get("tappa", "Il metallo")))
+			else:
+				# "Scopro da solo": l'avviso ha già detto cosa si apre; niente seconda scheda.
+				for c in chiavi:
+					_tutorial_visti[c] = true
 		"soglia":
 			_transizione(o)
 		"sorgenti":
@@ -4633,6 +4659,11 @@ func passo() -> void:
 	_dissoda_zona()
 	if misura_tempi:
 		_segna_tempo("dissoda_zona", _t_dissoda_zona)
+	# La Comunità fa le opere comuni prima (voce J.2): un anno di lavoro in più ogni tre.
+	if cantiere_granaio > 1 and opere_rapide("comune"):
+		cantiere_granaio -= 1
+	if cantiere_luogo_sacro > 1 and opere_rapide("comune"):
+		cantiere_luogo_sacro -= 1
 	if cantiere_granaio > 0:
 		cantiere_granaio -= 1
 		if cantiere_granaio == 0:
@@ -4875,6 +4906,7 @@ func passo() -> void:
 	if passo_contado > _contado_annunciato and passo_contado > CONTADO_MIN:
 		_scrivi("Il villaggio cresce: ora si coltiva fino a %d m dal centro." % roundi(passo_contado), "buono")
 	_contado_annunciato = maxf(_contado_annunciato, passo_contado)
+	_deriva_governo()
 	var _t_aggiorna_tappa := Time.get_ticks_usec() if misura_tempi else 0
 	_aggiorna_tappa()
 	if misura_tempi:
@@ -5066,7 +5098,7 @@ func obiettivo_comuni() -> float:
 	var comune := politica("raccolto") == "comune"
 	return 50.0 + (8.0 if affollamento < 0.15 else -8.0) + (8.0 if comune else -4.0) \
 		+ (4.0 if comune and granaio_pronto() else 0.0) + (6.0 if abbondanza > 0.75 else 0.0) \
-		+ 6.0 * attrezzi + (4.0 if recinto_pronto() else 0.0)
+		+ 6.0 * attrezzi + (4.0 if recinto_pronto() else 0.0) + umore_comuni_governo()
 
 
 ## Gli assi dell'identità seguono piano le politiche (non toccano nessuna regola del villaggio).
@@ -5495,6 +5527,9 @@ func _aggiorna_prestigio() -> void:
 		# Una casa dentro il recinto vale di più.
 		if recinto_pronto() and dentro_recinto(w):
 			d += 0.5
+		# Con la Casa dominante il prestigio va a chi ne ha già (voce J.2).
+		if primo_governo == "Casa dominante" and eminenti.has(l):
+			d *= PRESTIGIO_CASA_DOMINANTE
 		nuovo[l] = p + 0.02 * d
 	prestigio_case = nuovo
 	_aggiorna_eminenti()
@@ -5924,6 +5959,86 @@ const DISUGUAGLIANZA_COMUNITA := 0.3
 const DISUGUAGLIANZA_CASA := 0.12  # mandrie delle famiglie di una quarantina di capi
 const ANZIANI_COMUNITA := 45.0
 
+## Il governo conta (voce J.2, decisione di Fede del 01/12/2026: "resto perfetto"; numeri di Claude).
+## Ogni forma fa bene qualcosa e costa qualcos'altro:
+## - Comunità: le opere comuni (recinto, granaio, luogo sacro) vanno avanti un anno in più ogni tre;
+##   le comuni sono più contente; la difesa è più debole (le armi del fabbro rendono l'80%).
+## - Consiglio dei clan: cambiare una politica costa meno (60%) quando le eminenti sono contente;
+##   le alleanze fra le famiglie faranno entrare prima i casali (voce J.3).
+## - Casa dominante: l'officina si fa prima e il metallo arriva un quinto in più; le comuni sono più
+##   scontente e il prestigio delle eminenti cresce una volta e mezza.
+## Il governo cambia da solo (deriva): ogni ANNI_CONTROLLO_GOVERNO anni si guarda verso quale forma
+## spingono le politiche (`governo_da_identita`); se la spinta dura ANNI_CAMBIO_GOVERNO anni, il
+## governo cambia, con cronaca e notifica, senza fermare il gioco.
+const UMORE_COMUNITA := 4.0
+const UMORE_CASA_DOMINANTE := -5.0
+const ARMI_COMUNITA := 0.8
+const COSTO_POLITICHE_CLAN := 0.6
+const METALLO_CASA_DOMINANTE := 1.2
+const PRESTIGIO_CASA_DOMINANTE := 1.5
+const ANNI_CONTROLLO_GOVERNO := 50
+const ANNI_CAMBIO_GOVERNO := 100
+var governo_verso := ""  # la forma verso cui si scivola ("" se nessuna)
+var anni_spinta_governo := 0
+var cambi_governo := 0
+
+
+## L'umore delle comuni secondo il governo.
+func umore_comuni_governo() -> float:
+	match primo_governo:
+		"Comunità":
+			return UMORE_COMUNITA
+		"Casa dominante":
+			return UMORE_CASA_DOMINANTE
+	return 0.0
+
+
+## Quanto rendono le armi del fabbro con il governo di oggi.
+func fattore_armi_governo() -> float:
+	return ARMI_COMUNITA if primo_governo == "Comunità" else 1.0
+
+
+## Le opere vanno avanti di un anno in più ogni tre: "comune" con la Comunità, "capi" con la Casa
+## dominante.
+func opere_rapide(chi: String) -> bool:
+	if epoca < 2 or (anno - ANNO_INIZIO) % 3 != 0:
+		return false
+	return primo_governo == ("Comunità" if chi == "comune" else "Casa dominante")
+
+
+## La deriva del governo (voce J.2): verso quale forma spingono le politiche, e se dura un secolo il
+## governo cambia.
+func _deriva_governo() -> void:
+	if epoca < 2 or primo_governo == "" or (anno - ANNO_INIZIO) % ANNI_CONTROLLO_GOVERNO != 0:
+		return
+	var verso := governo_da_identita()
+	if verso == primo_governo:
+		governo_verso = ""
+		anni_spinta_governo = 0
+		return
+	if verso != governo_verso:
+		governo_verso = verso
+		anni_spinta_governo = 0
+		return
+	anni_spinta_governo += ANNI_CONTROLLO_GOVERNO
+	if anni_spinta_governo < ANNI_CAMBIO_GOVERNO:
+		return
+	var prima := primo_governo
+	primo_governo = verso
+	governo_verso = ""
+	anni_spinta_governo = 0
+	cambi_governo += 1
+	_scrivi("Il governo cambia: da %s a %s. %s" % [prima.to_lower(), primo_governo.to_lower(), DESCRIZIONE_GOVERNI[primo_governo]], "buono")
+	_notifica("Il governo cambia: ora %s." % primo_governo.to_lower(), false, mondo_di_px(centro))
+
+
+## Fra quanti anni cambia il governo, se la spinta continua (-1 se non si sta scivolando).
+func anni_al_cambio_governo() -> int:
+	if governo_verso == "":
+		return -1
+	return maxi(0, ANNI_CAMBIO_GOVERNO - anni_spinta_governo)
+
+
 func governo_da_identita() -> String:
 	var terra := float(identita["terra"])
 	if terra < SOGLIA_TERRA_COMUNE and disuguaglianza < DISUGUAGLIANZA_COMUNITA and consenso["anziani"] >= ANZIANI_COMUNITA:
@@ -5935,7 +6050,7 @@ func governo_da_identita() -> String:
 
 const DESCRIZIONE_GOVERNI := {
 	"Comunità": "Le famiglie riunite decidono insieme: lavori comuni rapidi e consenso largo, ma scelte lente e poca difesa.",
-	"Consiglio dei clan": "I capi dei clan decidono insieme: concessioni di terra e alleanze, ma i clan si contendono il potere.",
+	"Consiglio dei clan": "I capi dei clan decidono insieme: alleanze fra le famiglie e regole che cambiano senza strappi, ma i clan si contendono il potere.",
 	"Casa dominante": "Un clan sta sopra gli altri: prestigio, scambi e opere in fretta, ma i comuni sono scontenti.",
 }
 

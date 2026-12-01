@@ -196,6 +196,14 @@ const SCHEDE := {
 		"tipo": "azione",
 		"passo": "Traccia il recinto attorno all'abitato: Edifici › Recinto (J), un clic per ogni angolo, doppio clic per chiudere l'anello.",
 	},
+	"identita": {
+		"titolo": "Il governo e l'identità",
+		"testo": "Con il metallo il villaggio si è dato un governo. Ogni governo fa bene qualcosa e costa qualcos'altro, e cambia piano piano con le tue regole.",
+		"domanda": "Come cambia il governo?",
+		"dettaglio": "La Comunità fa prima le opere comuni e tiene contente le comuni, ma si difende peggio. Il Consiglio dei clan cambia le regole senza strappi quando le eminenti sono contente. La Casa dominante fa prima l'officina e porta più metallo, ma le comuni si scontentano e il prestigio va a chi ne ha già. Le regole che scegli spingono la città da una parte: il raccolto alle famiglie e la disuguaglianza verso la Casa dominante, il raccolto in comune e il granaio verso la Comunità. Se la spinta dura un secolo, il governo cambia. Premi R due volte per vedere l'identità della città: il governo, dove spingono le regole e verso cosa si sta scivolando.",
+		"avviso": "Il governo e l'identità della città: R due volte.",
+		"tipo": "info",
+	},
 	"eminenti": {
 		"titolo": "Famiglie eminenti e comuni",
 		"testo": "Alcune famiglie si sono alzate sopra le altre. Le eminenti guardano al prestigio; le comuni chiedono terra, cibo e protezione.",

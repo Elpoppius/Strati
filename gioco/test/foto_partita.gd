@@ -100,7 +100,7 @@ func _process(_d: float) -> bool:
 				_s.terreno.materiale.set_shader_parameter("stanchezza_campi", ImageTexture.create_from_image(nero))
 		# Epoca 2 (27/11/2026): l'evento del metallo, l'officina del fabbro posata e al lavoro per
 		# qualche anno; la vista sull'officina, con il fumo e le vesti nuove.
-		if args.size() > 4 and args[4] == "fabbro":
+		if args.size() > 4 and args[4] in ["fabbro", "focus:Identità"]:
 			sim.decisioni.clear()
 			sim.prova_soglia()
 			while sim.in_attesa():

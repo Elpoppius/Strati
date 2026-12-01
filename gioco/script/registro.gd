@@ -60,6 +60,7 @@ const PROVE := [
 	"Epoca 2: sentieri oltre il contado (linea tratteggiata)",
 	"Abitato: case girate a caso di un quarto lungo la via",
 	"Tappe dell'abitato accanto all'anno (Prova: Tappa)",
+	"Identità (R due volte): governo, assi, deriva",
 ]
 
 var cartella := ""

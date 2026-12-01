@@ -1092,6 +1092,10 @@ func dati_focus(nome: String) -> Dictionary:
 			d["serie"] = serie_di.call("legna", 1.0)
 			d["mappa"] = 5
 			d["testo_mappa"] = "Mostra boschi, selvaggina e zone di taglio"
+		"Identità":
+			# Pannello dell'identità (voce J.2, Fede 01/12/2026): il governo, cosa fa bene e cosa
+			# costa, dove spingono le regole e verso quale governo si scivola.
+			d.merge(dati_identita(), true)
 		"Animali":
 			d["valore"] = str(roundi(sim.capi))
 			d["allarme"] = sim.pascolo_eccessivo > 0.3
@@ -1180,13 +1184,46 @@ func verso_identita() -> String:
 	return " · ".join(parole) if not parole.is_empty() else "nessuna direzione netta"
 
 
-## Apre o chiude lo specchietto dei rapporti di forza (tasto R).
+## Apre o chiude lo specchietto dei rapporti di forza (tasto R). Dall'evento del metallo un secondo R
+## apre l'identità della città (voce J.2, 01/12/2026), un terzo chiude.
 func apri_rapporti() -> void:
 	var hud: Hud = scena.hud
-	if hud.focus_aperto() == "Consenso":
+	if hud.focus_aperto() == "Consenso" and sim.primo_governo != "":
+		hud.mostra_focus(dati_focus("Identità"))
+	elif hud.focus_aperto() == "Consenso" or hud.focus_aperto() == "Identità":
 		hud.chiudi_focus()
 	elif sim.fondato:
 		hud.mostra_focus(dati_focus("Consenso"))
+
+
+## Cosa fa bene e cosa costa ogni governo, a parole (voce J.2).
+const PREGI_GOVERNI := {
+	"Comunità": ["opere comuni più rapide, comuni più contente", "difesa più debole: le armi rendono meno"],
+	"Consiglio dei clan": ["regole che cambiano senza strappi con le eminenti contente", "i clan si contendono il potere"],
+	"Casa dominante": ["officina più rapida e più metallo", "comuni scontente, prestigio a chi ne ha già"],
+}
+
+
+## Il pannello dell'identità: il governo, gli assi (dove sta la città e dove spingono le regole),
+## la deriva.
+func dati_identita() -> Dictionary:
+	var g := sim.primo_governo
+	if g == "":
+		return {"valore": "", "descrizione": "L'identità della città si apre con l'evento del metallo."}
+	var pregi: Array = PREGI_GOVERNI.get(g, ["", ""])
+	var t := "Governo: %s. Fa bene: %s. Costa: %s." % [g.to_lower(), pregi[0], pregi[1]]
+	if sim.governo_verso != "":
+		t += "\nSi scivola verso: %s (tra circa %d anni, se le regole non cambiano)." % [sim.governo_verso.to_lower(), sim.anni_al_cambio_governo()]
+	else:
+		t += "\nLe regole di oggi tengono questo governo."
+	var parti: Array = []
+	for k in ["terra", "apertura", "decide", "governo"]:
+		var v := float(sim.identita[k])
+		var verso := float(sim.identita_verso[k])
+		var parole: Array = PAROLE_IDENTITA[k]
+		var freccia := ("  ▲" if verso > v + 0.1 else ("  ▼" if verso < v - 0.1 else ""))
+		parti.append([parole[0] + " · " + parole[1], (v + 1.0) / 2.0, (parole[1] if v > 0.15 else (parole[0] if v < -0.15 else "in mezzo")) + freccia])
+	return {"valore": g, "allarme": false, "descrizione": t, "parti": parti, "titolo_parti": "DOVE STA LA CITTÀ (▲▼ DOVE LA SPINGONO LE REGOLE)"}
 
 
 ## Specchietto "Conseguenze" (decisione di Fede del 26/11/2026): per lo strumento scelto e il

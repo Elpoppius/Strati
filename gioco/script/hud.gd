@@ -2099,7 +2099,7 @@ func _riempi_focus(dati: Dictionary) -> void:
 		_riempi_scelte(dati["scelte"])
 	var parti: Array = dati.get("parti", []) if not dati.has("gruppi") and not dati.has("famiglia") and not dati.has("righe") else []
 	if not parti.is_empty():
-		_colonna_focus.add_child(_titoletto_focus("DI COSA È FATTO"))
+		_colonna_focus.add_child(_titoletto_focus(String(dati.get("titolo_parti", "DI COSA È FATTO"))))
 		for p in parti:
 			var box := VBoxContainer.new()
 			box.add_theme_constant_override("separation", 2)

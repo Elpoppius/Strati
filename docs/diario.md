@@ -2,6 +2,16 @@
 
 Voci più recenti in cima.
 
+## 01/12/2026 (fine mattina) — avviso delle tecnologie, il governo conta (voce J.2)
+**Decisioni di Fede** (11:21): sulle tappe che "raccontano e basta": "quando si sblocca lo strumento serve un avviso a schermo (con richiesta di tutorial)"; sul riepilogo della J.2: "resto perfetto". (11:36) chiede quali edifici si stanno integrando; (11:47) le politiche in un pannello di gestione a schermo, perché il menù ha troppe voci: riepilogo da confermare.
+**Fatto** (Claude; numeri di Claude):
+- **Avviso delle tecnologie di una tappa:** quando una tappa dell'abitato apre strumenti, il gioco si ferma con l'elenco di cosa si apre e "Vuoi seguire il tutorial?"; con "scopro da solo" niente seconda scheda (`annuncia_tecnologie`). Le tappe senza strumenti restano solo racconto.
+- **Il governo conta:** Comunità (opere comuni più rapide, comuni +4, armi all'80%), Consiglio dei clan (politiche che costano il 60% con le eminenti contente; i casali in J.3), Casa dominante (officina più rapida, metallo +20%, comuni −5, prestigio delle eminenti ×1,5).
+- **Deriva del governo:** ogni 50 anni si guarda verso quale forma spingono le regole; se la spinta dura un secolo il governo cambia, con cronaca e notifica.
+- **Pannello dell'identità** con R due volte (D muove la vista e le lettere sono tutte prese): governo, cosa fa bene e cosa costa, verso cosa si scivola e fra quanto, i quattro assi con le frecce. Scheda del tutorial con il metallo; casella in F3.
+**Prove:** 12 verifiche superate (nuove: avviso delle tecnologie, effetti e deriva del governo). 12 partite lunghe fino al 700 a.C.: come la voce sotto (abitanti 900–2700, nessun abbandono); **nessun governo cambia**: i giocatori automatici non cambiano le regole dopo il metallo, quindi la spinta resta quella del governo nato. Il cambio arriva quando il giocatore cambia rotta.
+**Prossimo passo:** l'ok di Fede sul pannello delle politiche; poi la J.3 (il villaggio che attira).
+
 ## 01/12/2026 (mattina, 4) — le tappe dell'epoca 2 (voce J.1)
 **Decisioni di Fede** (10:48): "ok procedi" sull'ordine della voce J e sul riepilogo della J.1; le sei domande dell'epoca 3 (`epoca3-proposte.md` § 8): "ok".
 **Fatto** (Claude; date, nomi e testi di Claude):

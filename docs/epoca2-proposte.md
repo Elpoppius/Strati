@@ -150,7 +150,7 @@ Indicazione di Fede (01/12/2026): la concessione dei lotti è troppo contemporan
 | Quando | Novità o decisione | Voce |
 |---|---|---|
 | evento soglia (dal 3000) | officina, risemina, recinto, zone dell'abitato, aratro | **fatte** |
-| +20 anni | il governo conta: pannello dell'identità (Comunità, Consiglio dei clan, Casa dominante) | § 1.5 |
+| +20 anni | il governo conta: pannello dell'identità (Comunità, Consiglio dei clan, Casa dominante) | § 1.5, **fatto il 01/12** (dall'evento, con la deriva) |
 | +60 | santuario sul luogo sacro | § 2 |
 | +150 | il centro attira: il primo casale chiede di entrare | nuovo |
 | +160 | pozzo (le case fitte danno febbri) e granaio comune (o granai dei clan) | § 2 |
