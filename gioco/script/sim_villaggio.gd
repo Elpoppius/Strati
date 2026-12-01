@@ -1176,6 +1176,9 @@ func fonda(p: Vector2i) -> void:
 	abbondanza_lenta = abbondanza
 	casali = []
 	case_casale = {}
+	casali_entrati = {}
+	posti_attratti = 0.0
+	casale_in_attesa = -1
 	anni_deficit = 0
 	traffico = {}
 	strade = {}
@@ -2274,6 +2277,115 @@ const ANNI_SBLOCCO_RECINTO := 100
 const SCORTE_DENTRO := 0.3       # le scorte rubate con il granaio dentro il recinto
 
 
+## Il villaggio che attira (voce J.3; Fede, 01/12/2026: al posto della concessione dei lotti, "il
+## villaggio che attira, l'unione fa la forza"; numeri di Claude). L'abitato attira (`attrattiva`,
+## 0–100): la alzano il recinto finito, una scorreria recente, il luogo sacro, il granaio, il Consiglio
+## dei clan; la abbassano le febbri (salute bassa) e le comuni scontente. Ogni casale sente l'attrattiva
+## meno la sua distanza (`spinta_casale`). Ogni ANNI_ATTRAZIONE anni i casali sopra SOGLIA_ATTRAZIONE
+## chiedono di entrare: se nelle zone dell'abitato c'è posto, le famiglie entrano (i posti si aprono in
+## pochi anni, le case del casale restano come macerie); se non c'è, il casale aspetta e le comuni si
+## spazientiscono. Finché l'abitato attira, anche le famiglie nuove restano dentro invece di fondare
+## casali. Quando quasi tutti sono entrati (`quota_sinecismo`) si apre la strada all'evento soglia 2
+## (voce J.10).
+const ANNI_ATTRAZIONE := 10
+const SOGLIA_ATTRAZIONE := 60.0
+const UMORE_CASALE_IN_ATTESA := -3.0
+var casali_entrati := {}       # indice del casale -> posti aperti per lui (le sue case restano finché la zona non li apre)
+var posti_attratti := 0.0      # abitanti dei casali entrati: i posti che la zona apre
+var casale_in_attesa := -1     # il casale che chiede di entrare e non trova posto
+var richieste_casali := 0
+
+
+## Quanto attira l'abitato (0–100), senza contare la distanza dei casali.
+func attrattiva() -> float:
+	var v := 20.0
+	if recinto_pronto():
+		v += 20.0
+	if not ultima_scorreria.is_empty() and anno - int(ultima_scorreria["anno"]) < 50:
+		v += 25.0
+	if luogo_sacro_pronto():
+		v += 10.0
+	if granaio_pronto():
+		v += 10.0
+	if primo_governo == "Consiglio dei clan":
+		v += 10.0
+	if salute < 60.0:
+		v -= 10.0
+	if comuni_svogliate():
+		v -= 10.0
+	return clampf(v, 0.0, 100.0)
+
+
+## Quanto un casale vuole entrare nell'abitato (0–100): l'attrattiva, meno la distanza.
+func spinta_casale(k: int) -> float:
+	var d := centro_lotto(casali[k]).distance_to(mondo_di_px(centro))
+	return clampf(attrattiva() - 10.0 * clampf((d - 600.0) / 600.0, 0.0, 1.0), 0.0, 100.0)
+
+
+## Le case di un casale.
+func case_del_casale(k: int) -> int:
+	var t := 0
+	for l in case_casale:
+		if int(case_casale[l]) == k:
+			t += 1
+	return t
+
+
+## Quanti casali vivi (con case e non ancora entrati).
+func casali_vivi() -> Array:
+	var out := []
+	for k in casali.size():
+		if not casali_entrati.has(k) and case_del_casale(k) > 0:
+			out.append(k)
+	return out
+
+
+## Parte delle famiglie che vivono nell'abitato e non nei casali (0–1), contando solo quelle oltre il
+## villaggio di una volta (NUCLEO_MASSIMO).
+func quota_sinecismo() -> float:
+	var dentro := maxf(0.0, abitanti_nucleo() - NUCLEO_MASSIMO)
+	return dentro / maxf(1.0, dentro + abitanti_casali())
+
+
+func _attira_casali() -> void:
+	if epoca < 2 or zona_abitato.is_empty():
+		return
+	var capienza := zona_abitato.size() * ABITANTI_PER_CASA
+	var forte := attrattiva() >= SOGLIA_ATTRAZIONE
+	# Quando l'abitato attira, le famiglie nuove restano dentro invece di fondare altri casali.
+	if forte:
+		var nei_casali := 0.0
+		for k in casali_vivi():
+			nei_casali += case_del_casale(k) * ABITANTI_PER_CASA
+		posti_attratti = clampf(maxf(posti_attratti, pop - NUCLEO_MASSIMO - nei_casali), 0.0, capienza)
+	if (anno - ANNO_INIZIO) % ANNI_ATTRAZIONE != 0:
+		return
+	# I casali che vogliono entrare, dal più convinto.
+	var chiedono := casali_vivi().filter(func(k: int) -> bool: return spinta_casale(k) >= SOGLIA_ATTRAZIONE)
+	chiedono.sort_custom(func(a: int, b: int) -> bool: return spinta_casale(a) > spinta_casale(b))
+	var entrati: Array[String] = []
+	var aspetta := -1
+	for k in chiedono:
+		var abitanti := case_del_casale(k) * ABITANTI_PER_CASA
+		if capienza - posti_attratti < abitanti:
+			aspetta = k
+			break
+		posti_attratti += abitanti
+		casali_entrati[k] = posti_attratti
+		var dove := direzione(centro_lotto(casali[k]) - mondo_di_px(centro))
+		if not entrati.has(dove):
+			entrati.append(dove)
+	richieste_casali += chiedono.size()
+	if not entrati.is_empty():
+		var perche := "l'unione fa la forza" if not ultima_scorreria.is_empty() and anno - int(ultima_scorreria["anno"]) < 50 else "dentro si sta più sicuri"
+		var chi := ("Le famiglie del casale a %s entrano" % entrati[0]) if entrati.size() == 1 else ("Le famiglie dei casali a %s entrano" % (", ".join(entrati.slice(0, -1)) + " e " + entrati[-1]))
+		_scrivi("%s nell'abitato: %s. Le loro case restano vuote nel contado." % [chi, perche], "buono")
+		_notifica("%s nell'abitato." % chi, false, centro_lotto(casali[int(casali_entrati.keys()[-1])]))
+	if aspetta >= 0 and aspetta != casale_in_attesa:
+		_notifica("Il casale a %s chiede di entrare nell'abitato, ma nelle zone non c'è posto: allarga le zone dell'abitato." % direzione(centro_lotto(casali[aspetta]) - mondo_di_px(centro)), false, centro_lotto(casali[aspetta]))
+	casale_in_attesa = aspetta
+
+
 func recinto_tracciato() -> bool:
 	return recinto_punti.size() >= 3
 
@@ -2439,11 +2551,16 @@ func _lavora_recinto() -> void:
 		gia_recinto = true
 		_scrivi("Le famiglie chiedono un recinto: un terrapieno con il fossato e la palizzata, che tenga fuori le razzie.", "buono")
 		tutorial(["recinto"], "Il recinto")
-	# I casali entrano nell'abitato: i posti della zona si aprono un po' ogni anno.
+	# I casali entrano nell'abitato quando il centro li attira (voce J.3, Fede 01/12/2026): i posti
+	# della zona si aprono per le famiglie dei casali entrati (`posti_attratti`), un po' ogni anno.
+	_attira_casali()
 	var capienza := zona_abitato.size() * ABITANTI_PER_CASA
-	# Solo se le case nuove tengono il passo (senza legna per le case i casali restano dove sono).
-	if affollamento < 0.05 or capienza < posti_zona:
-		posti_zona = move_toward(posti_zona, capienza, POSTI_ANNO)
+	var meta := minf(capienza, posti_attratti)
+	# Solo se le case nuove tengono il passo: senza legna per le case i casali restano dove sono (dal
+	# 01/12/2026 conta la legna per quattro case, non l'affollamento: con i casali al limite le case
+	# mancano proprio perché le famiglie non entrano).
+	if affollamento < 0.05 or legna >= COSTO_CASA * POSTI_ANNO / ABITANTI_PER_CASA or meta < posti_zona:
+		posti_zona = move_toward(posti_zona, meta, POSTI_ANNO)
 	if not recinto_tracciato() or recinto_pronto():
 		return
 	# Comuni scontente (sotto 40): ai lavori comuni vanno un anno sì e uno no (Fede, 27/11/2026).
@@ -5105,7 +5222,7 @@ func obiettivo_comuni() -> float:
 	var comune := politica("raccolto") == "comune"
 	return 50.0 + (8.0 if affollamento < 0.15 else -8.0) + (8.0 if comune else -4.0) \
 		+ (4.0 if comune and granaio_pronto() else 0.0) + (6.0 if abbondanza > 0.75 else 0.0) \
-		+ 6.0 * attrezzi + (4.0 if recinto_pronto() else 0.0) + umore_comuni_governo()
+		+ 6.0 * attrezzi + (4.0 if recinto_pronto() else 0.0) + umore_comuni_governo() + (UMORE_CASALE_IN_ATTESA if casale_in_attesa >= 0 else 0.0)
 
 
 ## Gli assi dell'identità seguono piano le politiche (non toccano nessuna regola del villaggio).
@@ -5322,6 +5439,14 @@ func disponi_case(paga := false) -> void:
 	# Troppe case: si tolgono prima quelle dei casali, poi quelle del nucleo (le più recenti). Una
 	# casa vuota resta in piedi qualche anno (28/11/2026): si tolgono solo oltre un margine, così
 	# un anno con qualche abitante in meno non butta giù case che senza legna non si rifanno.
+	# Le case dei casali entrati nell'abitato (voce J.3) restano vuote, macerie nel contado, quando
+	# le zone hanno aperto i posti per le loro famiglie.
+	for l in case_casale.keys():
+		var kc := int(case_casale[l])
+		if casali_entrati.has(kc) and posti_zona >= float(casali_entrati[kc]) - 1.0:
+			case.erase(l)
+			case_casale.erase(l)
+			macerie[l] = ANNI_MACERIE
 	var nel_casale := case.filter(func(c: Vector2i) -> bool: return case_casale.has(c))
 	while nel_casale.size() > servono_c + _margine_case(servono_c):
 		var via: Vector2i = nel_casale.pop_back()
@@ -5709,7 +5834,7 @@ func _disponi_casali(servono: int, paga: bool) -> void:
 		for l in case_casale:
 			conta[case_casale[l]] = int(conta.get(case_casale[l], 0)) + 1
 		for j in casali.size():
-			if int(conta.get(j, 0)) < CASE_PER_CASALE:
+			if not casali_entrati.has(j) and int(conta.get(j, 0)) < CASE_PER_CASALE:
 				k = j
 				break
 		if k < 0:
@@ -5834,6 +5959,9 @@ func _abbandona() -> void:
 	case = []
 	casali = []
 	case_casale = {}
+	casali_entrati = {}
+	posti_attratti = 0.0
+	casale_in_attesa = -1
 	nascita_case = {}
 	case_straniere = {}
 	prestigio_case = {}

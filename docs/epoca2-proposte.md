@@ -145,6 +145,8 @@ Indicazione di Fede (01/12/2026): la concessione dei lotti è troppo contemporan
 - **Dove porta:** quando quasi tutti i casali sono entrati, è la strada verso l'**evento soglia 2** (la città si dà leggi): i villaggi vicini si uniscono, come a Bologna nell'VIII secolo.
 - Casa del capo e tumulo restano, ma **senza concessione**: la famiglia eminente più alta si costruisce la casa del capo da sola, e il tumulo nasce alla morte di un capo (racconto e prestigio).
 
+**Fatto il 01/12/2026 (voce J.3)**, come sopra salvo: per ora la spinta la alzano recinto, paura delle scorrerie, luogo sacro, granaio e Consiglio dei clan (torre, armi, santuario, granaio comune e scambio arriveranno con le loro voci); il rango delle famiglie che entrano e i campi del casale che passano al centro restano da fare. Regole e numeri in `prototipo0-godot.md`.
+
 ### La scaletta proposta (anni a.C.; le date sono tappe storiche, il resto in anni dall'evento soglia)
 **Fatto il 01/12/2026 (voce J.1):** il telaio delle tappe nel gioco, con Abitato, Età del bronzo (2300), Terramare (1650, con il recinto finito o comunque dal 1350) ed Età del ferro (950); per ora raccontano soltanto, e apriranno le voci sotto a mano a mano che si costruiscono. Le proiezioni con le sole tappe: stallo dell'abitato dal 70–83% al 53–67%.
 | Quando | Novità o decisione | Voce |

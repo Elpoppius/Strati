@@ -535,6 +535,7 @@ func _verifica_soglia(d: MappaDati) -> void:
 	_verifica_eminenti(d, c)
 	_verifica_tappe_epoca2(d, c)
 	_verifica_governo(d, c)
+	_verifica_attrazione(d, c)
 	s.identita["terra"] = -0.6
 	s.disuguaglianza = 0.1
 	s.consenso["anziani"] = 70.0
@@ -652,6 +653,53 @@ func _verifica_fabbro(s: SimVillaggio, d: MappaDati) -> void:
 ## Epoca 2, il recinto e le zone dell'abitato (decisioni di Fede del 27/11/2026).
 ## Epoca 2, famiglie eminenti e comuni (decisioni di Fede del 27/11/2026, era-origini.md § 6).
 ## Il governo conta e cambia (voce J.2, Fede 01/12/2026).
+## Il villaggio che attira (voce J.3): i casali chiedono di entrare e, se c'è posto, entrano.
+func _verifica_attrazione(d: MappaDati, sito: Vector2i) -> void:
+	var g := SimVillaggio.new(d, 47)
+	g.fonda(sito)
+	g.epoca = 2
+	g.tappa = SimVillaggio.TAPPE.size() - 1
+	g.anno = SimVillaggio.ANNO_INIZIO + 1000
+	g.pop = 420.0
+	g.legna = 100000.0
+	g.disponi_case(true)
+	controlla(g.sbloccato("casali") and g.casali_vivi().size() >= 2, "ci sono casali nel contado (%d)" % g.casali_vivi().size())
+	var k0: int = g.casali_vivi()[0]
+	var bassa := g.spinta_casale(k0)
+	g.ultima_scorreria = {"anno": g.anno}
+	g.primo_governo = "Consiglio dei clan"
+	g.granaio = g.mondo_di_px(g.centro) + Vector2(60, 0)
+	g.cantiere_granaio = 0
+	var alta := g.spinta_casale(k0)
+	controlla(bassa < SimVillaggio.SOGLIA_ATTRAZIONE and alta >= SimVillaggio.SOGLIA_ATTRAZIONE, "la paura delle scorrerie, il granaio e il consiglio alzano la spinta a entrare (%d → %d)" % [roundi(bassa), roundi(alta)])
+	# Senza zone dell'abitato nessuno entra.
+	g._attira_casali()
+	controlla(g.casali_entrati.is_empty(), "senza zone dell'abitato i casali restano fuori")
+	# Una zona piccola: il casale chiede e aspetta, le comuni si spazientiscono.
+	var l0 := g.lotto_da_mondo(g.mondo_di_px(g.centro).x, g.mondo_di_px(g.centro).y)
+	g.zona_abitato[l0 + Vector2i(3, 3)] = true
+	var umore := g.obiettivo_comuni()
+	g._attira_casali()
+	controlla(g.casali_entrati.is_empty() and g.casale_in_attesa >= 0 and g.obiettivo_comuni() < umore, "se non c'è posto il casale aspetta e le comuni si spazientiscono")
+	controlla(not g.avvisi.is_empty() and String(g.avvisi[-1]["testo"]).contains("chiede di entrare"), "arriva l'avviso della richiesta")
+	controlla(g.decisioni.filter(func(x: Dictionary) -> bool: return x["tipo"] != "tutorial").is_empty(), "la richiesta non ferma il gioco")
+	# Una zona grande: il casale entra, le sue case restano vuote quando i posti si aprono.
+	for y in range(-10, 11):
+		for x in range(-10, 11):
+			g.zona_abitato[l0 + Vector2i(x, y)] = true
+	var fuori_prima := g.abitanti_casali()
+	g._attira_casali()
+	controlla(g.casali_entrati.size() >= 1 and g.posti_attratti > 0.0 and g.casale_in_attesa < 0, "con posto nelle zone il casale entra (%d posti)" % roundi(g.posti_attratti))
+	var entrato: int = g.casali_entrati.keys()[0]
+	for t in 10:
+		g.anno += 1
+		g._lavora_recinto()
+		g.disponi_case(true)
+	controlla(g.case_del_casale(entrato) == 0 and g.abitanti_casali() < fuori_prima, "le famiglie entrano: il casale si svuota (%d abitanti fuori, prima %d)" % [roundi(g.abitanti_casali()), roundi(fuori_prima)])
+	controlla(not g.casali_vivi().has(entrato), "il casale entrato non si riempie di nuovo")
+	controlla(g.quota_sinecismo() > 0.0, "la quota delle famiglie entrate cresce (%d%%)" % roundi(g.quota_sinecismo() * 100.0))
+
+
 func _verifica_governo(d: MappaDati, sito: Vector2i) -> void:
 	var g := SimVillaggio.new(d, 46)
 	g.fonda(sito)

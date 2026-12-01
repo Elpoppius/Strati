@@ -1066,6 +1066,10 @@ func dati_focus(nome: String) -> Dictionary:
 			if sim.epoca >= 2 and sim.tappa_epoca2 >= 0:
 				dopo = ("La prossima tappa, " + sim.prossima_tappa_epoca2()) if sim.prossima_tappa_epoca2() != "" else "Tutte le tappe dell'abitato sono raggiunte."
 			d["descrizione"] = "%d case, %d campi. Tappa: %s. %s" % [sim.case.size(), sim.campi.size(), sim.nome_tappa(), dopo]
+			# Il villaggio che attira (voce J.3): i casali che chiedono di entrare nell'abitato.
+			if sim.epoca >= 2 and sim.sbloccato("casali"):
+				d["descrizione"] += " " + riga_casali()
+				d["parti"] = [["Famiglie dei casali entrate nell'abitato", sim.quota_sinecismo(), "%d%%" % roundi(sim.quota_sinecismo() * 100.0)]]
 			d["serie"] = serie_di.call("pop", 1.0)
 			d["mappa"] = 6
 			d["testo_mappa"] = "Mostra abitato e contado"
@@ -1146,6 +1150,23 @@ func riempi_scheda_gestione(nome: String) -> void:
 		"Proiezioni":
 			pannelli = [dati_proiezioni()]
 	hud.riempi_scheda_gestione(pannelli)
+
+
+## Il villaggio che attira (voce J.3): quanti casali ci sono e quanti chiedono di entrare.
+func riga_casali() -> String:
+	var vivi := sim.casali_vivi()
+	var chiedono := 0
+	for k in vivi:
+		if sim.spinta_casale(k) >= SimVillaggio.SOGLIA_ATTRAZIONE:
+			chiedono += 1
+	var t := "Casali: %d, di cui %d chiedono di entrare." % [vivi.size(), chiedono]
+	if sim.zona_abitato.is_empty():
+		t += " Senza zone dell'abitato nessuno può entrare."
+	elif sim.casale_in_attesa >= 0:
+		t += " Uno aspetta: nelle zone non c'è posto."
+	elif chiedono == 0 and not vivi.is_empty():
+		t += " Li attirano il recinto, il luogo sacro, il granaio e la paura delle scorrerie."
+	return t
 
 
 ## Proiezioni (finestra di gestione, 01/12/2026): per i numeri principali, come sono andati negli

@@ -62,6 +62,7 @@ const PROVE := [
 	"Tappe dell'abitato accanto all'anno (Prova: Tappa)",
 	"Identità (R due volte): governo, assi, deriva",
 	"Gestione (P): politiche per tema, schede, tempo fermo",
+	"Casali che entrano nell'abitato: avviso, macerie, Persone",
 ]
 
 var cartella := ""

@@ -2,6 +2,16 @@
 
 Voci più recenti in cima.
 
+## 01/12/2026 (pomeriggio) — edifici due per due, il villaggio che attira (voce J.3)
+**Decisioni di Fede** (12:08 e 13:53): "Sistema gli edifici" e "ti dò l'ok anche sul resto" (il riepilogo della J.3 com'era proposto).
+**Fatto** (Claude):
+- **Voce 2c**: luogo sacro e torre su due lotti per due, all'incrocio di quattro lotti con il cortile; santuario, granaio comune, pozzo e recinto del bestiame rifatti con il cortile, pronti per la J.4 (foto `docs/immagini/edifici-2x2-sacro-torre-epoca2-01-12.jpg`).
+- **Voce J.3, il villaggio che attira** (numeri **P**, regole in `prototipo0-godot.md`): l'abitato ha un'attrattiva (recinto finito, paura dopo una scorreria, luogo sacro, granaio, Consiglio dei clan; meno con le febbri e le comuni svogliate), ogni casale la sente meno la distanza. Ogni 10 anni i casali sopra 60 chiedono di entrare: se nelle zone c'è posto entrano (cronaca "l'unione fa la forza", notifica, nessuna pausa), le loro case restano macerie quando la zona ha aperto i posti; se non c'è posto il casale aspetta e le comuni si spazientiscono. Finché il centro attira, le famiglie nuove restano dentro. Gestione › Persone: "Casali: N, di cui M chiedono di entrare" e la barra delle famiglie entrate (`quota_sinecismo`, per l'evento soglia 2).
+- Corretto un blocco che c'era già: i posti delle zone crescevano solo con l'affollamento sotto il 5%, ma l'affollamento restava alto proprio perché le famiglie non entravano; ora conta la legna per quattro case.
+**Prove:** 12 verifiche superate (nuove: spinta, attesa senza posto, avviso senza pause, ingresso, casale vuoto che non si riempie). Partite lunghe fino al 700 a.C. (legge e fede, 9 partite): le zone si riempiono in 100–200 anni dopo il recinto, poi quasi tutti nell'abitato (quota 99–100%); abitanti come prima o un po' di più (fede: 2862, 2311, 2410, 1194, 1078, 2602). Proiezioni (`divertimento.py`): invariate, lo stallo dell'epoca 2 resta fuori fascia finché non arrivano le voci J.4–J.9.
+**Da guardare con Fede:** l'ingresso è rapido (quasi tutti i casali entrano in uno o due secoli dopo il recinto); se si vuole più lento basta alzare la soglia o togliere la regola delle famiglie nuove che restano dentro.
+**Prossimo passo:** voce J.4 (pozzo, granaio comune, santuario), con il riepilogo a Fede.
+
 ## 01/12/2026 (mezzogiorno) — la finestra di gestione, i modelli pronti, edifici più grandi delle case
 **Decisioni di Fede** (11:51–12:02): pannello delle politiche "mi piace", **il tempo si ferma**; nella finestra "la possibilità di visionare anche il resto: così l'anteprima è in HUD, ma il resto è visionabile (gruppi di potere, cibo, proiezioni)"; "nelle proiezioni puoi mettere dei grafici?"; "per gli edifici che non siano case rimani sempre con dimensioni più grandi"; chiede di vedere i modelli già preparati.
 **Fatto** (Claude):
