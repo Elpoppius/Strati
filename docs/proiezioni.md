@@ -50,15 +50,17 @@ Per il punto 3 di Fede ("bisogna calibrare il bilanciamento": oggi il villaggio 
 
 Da qui cinque misure su tutta la partita, dal 4000 al 700 a.C.:
 
-| Misura | Cosa conta | Fascia proposta (da confermare con Fede) |
+| Misura | Cosa conta | Fascia (decisa da Fede il 01/12/2026) |
 |---|---|---|
-| **Sfida** (tensione) | parte del tempo con almeno un bisogno scoperto: scorte sotto tre mesi, legna sotto 20, più del 10% delle famiglie senza casa | 3–25%: un po' di sfida, mai ansia |
-| **Coinvolgimento** | cose da fare o da scoprire ogni mille anni | 6–30 (una ogni 33–170 anni) |
+| **Sfida** (tensione) | parte del tempo con almeno un bisogno scoperto: scorte sotto tre mesi, legna sotto 20, più del 10% delle famiglie senza casa | 5–20% ("via di mezzo" fra le due proposte; prima 3–25%): un po' di sfida, mai ansia |
+| **Coinvolgimento** | cose da fare o da scoprire ogni mille anni | 8–25, una ogni 40–125 anni (scelta da Claude: "vedi tu"; prima 6–30) |
 | | l'attesa più lunga senza niente da fare | al più 200 anni (3 minuti e 20 a un anno al secondo) |
 | | lo **stallo**: la parte della partita dentro attese più lunghe di 150 anni | al più 10% |
 | **Meditativo** | scelte che fermano il gioco ogni mille anni | 1–5 |
 | **Frustrazione** | perdite improvvise (piene grandi, carestie vere) ogni mille anni | al più 1 |
 | | la spirale più lunga: anni di fila con la legna sotto 20 | al più 50 |
+
+**Decisione di Fede** (01/12/2026, 10:36): "fai via di mezzo, vedi tu, ok, ok, ok, ok, ok". Con le fasce nuove chi gioca bene sta appena sotto la sfida minima (4,6–4,7% del tempo con un bisogno scoperto, quasi tutto dalle scorte con il granaio): il villaggio di chi sa giocare è un po' troppo tranquillo. Da guardare quando si tarano le scorte, non urgente.
 
 Il **premio all'abilità** resta in `obiettivi.py` (non punire, premiare; soglie confermate da Fede il 01/12/2026).
 

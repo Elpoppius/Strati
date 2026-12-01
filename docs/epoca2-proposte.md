@@ -133,7 +133,8 @@ Struttura separata dalla funzione (`epoche-future.md`): un edificio del villaggi
 2. Fede conferma le evoluzioni del § 1 e le funzioni del § 2.
 3. Simulazione dell'epoca 2, voce per voce come per il villaggio, **cominciando dal fabbro** (Fede, 27/11: è il primo edificio che si sblocca), poi recinto e zone, gruppi e famiglie, concessione, scambio, crollo.
 
-## 5. Cosa manca all'epoca 2, rivisto il 01/12/2026 (proposta di Claude, da discutere con Fede)
+## 5. Cosa manca all'epoca 2, rivisto il 01/12/2026
+**Decisioni di Fede** (01/12/2026, 10:36): il villaggio che attira **sì**; il ritmo dell'epoca **dalle tappe** storiche; l'ordine di lavoro lo propone Claude (in `todo.md`); l'evento soglia 2 **può arrivare prima del 700 a.C.** quando i casali sono entrati. Il resto della sezione era la proposta di Claude; i numeri restano da tarare con le proiezioni.
 **Perché:** il modello del bilanciamento (`proiezioni.md`, `divertimento.py`) dice che oggi l'epoca 2 ha contenuti per i primi 300 anni (officina, risemina, recinto, zone, aratro) e poi **1600–1950 anni senza niente da fare** fino al 700 a.C. (stallo 70–83%). Per stare dentro la fascia (attese al più di 150–200 anni) servono 12–15 cose da fare o da scoprire, distribuite nel tempo. Le voci sotto sono quelle già previste (§ 1, `era-origini.md` § 6) più il villaggio che attira, messe in fila sulle **tappe storiche dell'epoca** (Bronzo antico, terramare, crollo, Ferro), come le tappe di abitanti nel villaggio. Con questa scaletta il modello dà stallo 9–10% (`divertimento.py proposta`).
 
 ### Il villaggio che attira ("l'unione fa la forza"), al posto della concessione
@@ -165,4 +166,4 @@ Indicazione di Fede (01/12/2026): la concessione dei lotti è troppo contemporan
 | 850–750 | presagi della città: i villaggi vicini si uniscono; i casali confluiscono | § 1.11 |
 | dal 700 | evento soglia 2 | `era-origini.md` § 7 |
 
-**Da decidere con Fede:** (1) il villaggio che attira così descritto; (2) le tappe storiche dell'epoca come ritmo (o tappe di abitanti come nel villaggio, o entrambe); (3) quali voci prima, perché si costruiscono una alla volta (proposta di Claude: governo e pannello, il villaggio che attira, pozzo e granaio comune, poi le tappe in ordine di data); (4) se l'evento soglia 2 debba arrivare prima del 700 a.C. quando i casali sono entrati tutti (come il metallo arriva col territorio pieno).
+**Deciso** (Fede, 01/12/2026): (1) il villaggio che attira così descritto; (2) il ritmo dalle tappe storiche dell'epoca; (3) l'ordine di lavoro lo propone Claude (`todo.md`, voce J); (4) l'evento soglia 2 arriva prima del 700 a.C. quando i casali sono entrati tutti (come il metallo arriva col territorio pieno), non prima di una data storica da fissare con le proiezioni.

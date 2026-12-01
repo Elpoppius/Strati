@@ -22,8 +22,7 @@ Da qui cinque misure, per ogni profilo di giocatore e ogni sito, su tutta la par
    lunga (anni di fila con la legna sotto 20).
 5. PREMIO all'abilità: lo controlla già obiettivi.py (non punire, premiare).
 
-Le FASCE (cosa è "giusto") sono proposte di Claude da confermare con Fede: stanno in FASCE e si
-provano con altri valori da riga di comando, come obiettivi.py.
+Le FASCE (cosa è "giusto") sono decise da Fede il 01/12/2026 (su proposta di Claude): stanno in FASCE.
 
 Uso:
     python3 strumenti/proiezioni/divertimento.py                    # i numeri di oggi
@@ -37,10 +36,11 @@ import modello as m
 
 C = m.C
 
-# ---- fasce (proposta di Claude, 01/12/2026, da confermare con Fede) ----
+# ---- fasce (proposte di Claude, decise da Fede il 01/12/2026: "fai via di mezzo, vedi tu, ok, ok,
+# ok, ok, ok"; tensione presa a metà fra le due proposte, cose da fare scelte da Claude) ----
 FASCE = {
-    "tensione": (0.03, 0.25),        # parte del tempo con un bisogno scoperto: un po' di sfida, mai ansia
-    "cose_1000": (6.0, 30.0),        # cose da fare o scoprire ogni mille anni: una ogni 33–170 anni
+    "tensione": (0.05, 0.20),        # parte del tempo con un bisogno scoperto: un po' di sfida, mai ansia (prima 3–25%)
+    "cose_1000": (8.0, 25.0),        # cose da fare o scoprire ogni mille anni: una ogni 40–125 anni (prima 6–30)
     "attesa_max": (0, 200),          # anni di fila senza niente da fare (200 anni = 3 minuti e 20 a un anno al secondo)
     "stallo": (0.0, 0.10),           # parte della partita dentro attese più lunghe di ATTESA_LUNGA
     "pause_1000": (1.0, 5.0),        # scelte che fermano il gioco ogni mille anni
@@ -265,7 +265,7 @@ def valuta(stampa: bool = True) -> dict:
             print(f"  {nome:8} villaggio: attesa max {max(x['attesa_e1'] for x in xs):4d} anni, stallo {100 * sum(x['stallo_e1'] for x in xs) / len(xs):3.0f}%"
                   f"   abitato: attesa max {max(x['attesa_e2'] for x in xs):4d} anni, stallo {100 * sum(x['stallo_e2'] for x in xs) / len(xs):3.0f}%")
         print()
-        print("Fasce (proposta di Claude, da confermare): " + "; ".join(f"{k} {lo}–{hi}" for k, (lo, hi) in FASCE.items()))
+        print("Fasce (decise da Fede il 01/12/2026): " + "; ".join(f"{k} {lo}–{hi}" for k, (lo, hi) in FASCE.items()))
         for k in FASCE:
             n = sum(1 for x in righe.values() if not FASCE[k][0] <= x[k] <= FASCE[k][1])
             print(f"  {k:13} fuori in {n:2d} partite su {len(righe)}")

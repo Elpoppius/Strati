@@ -209,6 +209,7 @@ Mappe tematiche da aggiungere [ok di Fede, 25/11/2026]: boschi e selvaggina, abi
 ## 7. Evento soglia 2 — La città si dà leggi (maggiore)
 - **Finestra:** ~900–600 a.C. Chiude l'Era delle Origini e apre l'Antichità (città-stato), con sistemi nuovi: leggi, tasse, spazio pubblico, templi.
 - **Dilemma [dai pilastri]:** a chi dare la cittadinanza?
+- **[Deciso, 01/12/2026, Fede]** Può arrivare prima del 700 a.C., quando i casali sono entrati nel centro (il villaggio che attira, `epoca2-proposte.md` § 5), come il metallo arriva col territorio pieno.
 - Il seguito, con le forme di governo della città-stato: `era-antichita.md`.
 
 ## 8. Cosa passa da un'epoca all'altra (strati)

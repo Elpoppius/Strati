@@ -2,6 +2,15 @@
 
 Voci più recenti in cima.
 
+## 01/12/2026 (mattina, 3) — decisioni sul bilanciamento e sull'epoca 2, epoca 3 sulla carta
+**Decisioni di Fede** (10:36), sulle domande della voce sotto: fasce del bilanciamento "fai via di mezzo, vedi tu, ok, ok, ok, ok, ok"; epoca 2 "villaggio che attira ok, ritmo dalle tappe, proponi, sì va bene"; numeri di Claude di stamattina "ok"; "puoi procedere".
+**Fatto** (Claude):
+- **Fasce del bilanciamento** decise (`divertimento.py`, `proiezioni.md`): sfida 5–20% (via di mezzo fra 3–25% e una fascia più stretta), 8–25 cose da fare ogni mille anni (scelta di Claude), il resto come proposto. Con le fasce nuove chi gioca bene sta appena sotto la sfida minima (4,6–4,7%): il suo villaggio è un po' troppo tranquillo; da guardare quando si tarano le scorte.
+- **Epoca 2:** il villaggio che attira, il ritmo dalle tappe storiche e l'evento soglia 2 anche prima del 700 a.C. con i casali entrati scritti come decisioni (`epoca2-proposte.md` § 5, `era-origini.md` § 7); **ordine di lavoro proposto** in `todo.md`, voce J (prima il telaio delle tappe dell'epoca, poi governo e pannello, il villaggio che attira, pozzo, granaio comune e santuario, poi le tappe in ordine di data fino all'evento soglia 2).
+- **Epoca 3 sulla carta** (`epoca3-proposte.md`, tutto proposta): cosa diventa ogni cosa dell'abitato; meccaniche (cittadinanza come leva con il Signore della città come crisi, reticolo con isolati di 2 × 3 lotti accanto o sopra la città vecchia, confine sacro, due densità e campi del lotto, bilancio con tributi in natura e poi moneta, mura dalla linea del recinto, tempio sul luogo sacro, colonie, città vicine); sinergie; **otto politiche** da discutere (e sei per l'epoca 4); **tappe** storiche dell'epoca 3 (dall'evento soglia 2 al 300 a.C., attese di 50–100 anni); **edifici delle epoche 3 e 4** con chi li fa e quanti lotti occupano (tre nuovi: fornace dei mattoni crudi, magazzini pubblici, confine sacro).
+**Da decidere con Fede:** `epoca3-proposte.md` § 8; l'ordine della voce J (la prima voce comincia con il riepilogo e il suo ok).
+**Prossimo passo:** l'ok di Fede sull'ordine della voce J, poi il riepilogo della voce J.1 (le tappe dell'epoca 2).
+
 ## 01/12/2026 (mattina, 2) — bilanciamento, edifici su due lotti per due, anno più leggero
 **Decisioni di Fede** (08:58–09:03, sul riepilogo di Claude):
 - scorrerie **semplici all'inizio**, doppie più avanti (dal 3500 a.C., "accordato");
