@@ -2,6 +2,13 @@
 
 Voci più recenti in cima.
 
+## 01/12/2026 (mattina) — i todo dell'Era dell'Antichità (epoche 3 e 4)
+**Richiesta di Fede** (08:04): "Butta giù i todo per l'era 2, quindi epoca 3,4".
+**Fatto** (Claude): nuova sezione in fondo a `todo.md`, "Era dell'Antichità: epoche 3 e 4", dai documenti di design (`era-antichita.md`, `epoche-future.md`, `edifici-per-epoca.md`): prerequisiti dall'epoca 2, lavoro sulla carta, sistemi nuovi comuni (campi del lotto, bilancio, zone con densità, gruppi sulla mappa, pannello dell'identità, vita delle costruzioni, sottosuolo, sette menù), i tre eventi soglia, le due epoche voce per voce, i modelli. Solo documenti, niente codice.
+**Proposte di Claude** (da confermare): l'ordine di lavoro (prima la carta e i prerequisiti, poi il minimo dei sistemi, l'evento soglia 2 e l'epoca 3 fino alla prova di Fede, solo dopo la 4); innesco e presagi dell'evento soglia 2.
+**Da decidere con Fede** (segnate **(?)** nel todo): tempo dell'Antichità a decenni o un anno per passo; scala del reticolo rispetto ai lotti da 20 m; traguardi dell'Antichità; le **[Proposta]** e le domande aperte di `era-antichita.md`; da quando i sette menù; il fumo nelle epoche 3 e 4.
+**Prossimo passo:** resta quello della voce precedente (la prova di Fede al PC); l'Antichità comincia quando l'epoca 2 è finita.
+
 ## 30/11/2026 (notte, 3) — la partita comincia al 4000 a.C.
 **Decisione di Fede** (22:24–22:26): "e se invece riducessimo il tempo dal 6000 a un tempo più ravvicinato?"; fra le proposte di Claude (4500 a.C. con il contado che si allarga col tempo, oppure 4000 a.C. da solo): **"4000 da solo"**. Il contado resta com'è (cresce con gli abitanti); la crescita che rallenta resta solo una prova delle proiezioni.
 **Fatto** (Claude): `ANNO_INIZIO` −6000 → −4000; le date dei primi secoli si contano dall'inizio (`ANNO_PROVE` +500, `ANNO_DECENNI` +400, `ANNO_DECENNI_COMUNQUE` +800); restano fisse le date storiche (presagi del metallo dal 3300, evento soglia dal 3000, scorrerie doppie dal 4300). Proiezioni: la durata della partita ora segue `ANNO_INIZIO`. Documenti: `era-origini.md`, `specchietto.md`, `prototipo0-godot.md`.

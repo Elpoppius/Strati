@@ -334,3 +334,90 @@ Solo documenti, senza toccare codice o modelli (richiesta di Fede).
 - Recinto o palizzata, con terrapieno e fossato: la regolazione dello spazio della seconda epoca (decisioni di Fede del 24 e 25/11/2026).
 - Gruppi eminenti, comuni, sacerdote (27/11); famiglie eminenti e comuni che nascono dalla disuguaglianza creata dal giocatore, con attenzione agli equilibri di potere (`era-origini.md` § 6).
 - Decisi e scartati: prologo nomade **bocciato** (25/11/2026); inizio al 6000 a.C. (i primi quattro secoli per mettere le pedine).
+
+## Era dell'Antichità: epoche 3 e 4 (scritto il 01/12/2026)
+*Richiesta di Fede (01/12/2026, 08:04): "Butta giù i todo per l'era 2, quindi epoca 3,4". Contenuti da `era-antichita.md` (dove c'è **[Deciso]** o **[Proposta]**), schema e sistemi da `epoche-future.md`, edifici da `edifici-per-epoca.md`, regolazione da `regolazione-dello-spazio.md`. L'ordine delle voci e le voci segnate **P** sono proposte di Claude; **(?)** = serve una decisione di Fede prima di cominciare. Vale "Come si lavora" in testa al file.*
+
+**Principio** (prima la profondità): si comincia quando l'epoca 2 è finita; dentro l'Antichità, prima l'epoca 3 giocabile bene e provata da Fede, poi la 4.
+
+**Ordine proposto (P):** 1 (carta) → 0 (prerequisiti) → 2 (sistemi, solo il minimo per l'epoca 3) → 3 (evento soglia 2) → 4 (epoca 3) → prova di Fede → 2 (il resto) → 5 → 6 → 7. I modelli (8) in parallelo, come per l'epoca 2.
+
+### 0. [ ] Prerequisiti dall'epoca 2
+1. [ ] Epoca 2, il resto (voce in "Per l'abitato protourbano"): concessione dei lotti, governo e pannello dell'identità, capo di guerra, scambio al guado, campi a strisce, crollo, suolo che sale, ponte e approdo. In particolare **i casali che confluiscono nel recinto** (strada verso l'evento soglia 2) e il **recinto come linea delle future mura**.
+2. [ ] Costo dell'anno (voce I.9): oggi 72 ms l'anno nei villaggi grandi. L'Antichità va dal 700 a.C. al 550 d.C. (circa 1250 anni) con città più grandi: va risolto prima. **(?)** Il tempo dell'Antichità: a decenni (pilastri) o un anno per passo (decisione del 28/11 per il villaggio)?
+3. [ ] **(?)** Divisione eminenti/comuni all'inizio dell'epoca 2 (domanda aperta): da essa nascono le grandi famiglie dell'epoca 3.
+4. [ ] Prestazioni con migliaia di abitanti e centinaia di edifici: case, traffico, figure (tetto e scala delle figure da rivedere).
+
+### 1. [ ] Sulla carta, prima del codice
+1. [ ] `epoca3-proposte.md` sul modello di `epoca2-proposte.md`: evoluzioni dal protourbano, sinergie, funzioni degli edifici, modelli, ordine di lavoro. Poi `epoca4-proposte.md`.
+2. [ ] **(?)** Conferma delle **[Proposta]** di `era-antichita.md`: sensibilità emergenti, gruppi (grandi famiglie, sacerdoti), le sei meccaniche dell'epoca 3, nomi del potere esterno ("l'impero", "le genti d'oltralpe", "i signori della pianura"), esiti e transizione dell'evento soglia 3, meccaniche dell'epoca 4, vulnerabilità e transizione del crollo.
+3. [ ] **(?)** Domande aperte (§ 9): i non cittadini senza diritti (servitù compresa) come gruppo con lavoro e senza voce, nel tono dei pilastri; durata delle due epoche in passi e minuti.
+4. [ ] **(?)** Scala del reticolo (P): la griglia dei lotti è da 20 m; l'insula etrusca e romana misura decine di metri (l'actus è 35,5 m, la centuria 710 m). Isolato di più lotti o griglia nuova?
+5. [ ] **(?)** Traguardi dell'Antichità, come `era-origini.md` § 9: pause, notifiche, bilancio, tensione tra i gruppi, quanto grande la città per profilo.
+6. [ ] Evento soglia 2 sulla carta (`era-origini.md` § 7 ha solo finestra e dilemma): condizione d'innesco, presagi, esiti della cittadinanza, riepilogo.
+
+### 2. [ ] Sistemi nuovi comuni (servono a tutte le epoche dopo)
+1. [ ] **Campi del lotto** (`epoche-future.md` § 9): accesso, sicurezza, decoro, valore in epoca 3; salute già dal reticolo con le canalette; disturbo e memoria in epoca 4. Valori sulla griglia dei lotti, scritti dagli edifici (raggio) e letti da zone, gruppi e dinamica calda; una mappa tematica per campo.
+2. [ ] **Bilancio:** tributi sulla terra e sul mercato, prima moneta; spese delle opere. Indicatore e pannello nell'HUD. Niente debito in epoca 3 (Deciso); in epoca 4 manutenzione annua, tasse imperiali, debito e curatore inviato.
+3. [ ] **Zone con densità e tipologia** (pennello per lotto, `epoche-future.md` § 9): due densità in epoca 3, tre in epoca 4; la zona si riempie solo dove c'è domanda (letta dai campi del lotto).
+4. [ ] **Gruppi sociali sulla mappa:** chi abita dove (cittadini, non cittadini, grandi famiglie; poi notabili, plebe, coloni), consenso per gruppo. Il consenso per quartiere viene più avanti.
+5. [ ] **Pannello dell'identità** (A, "più avanti"): nome della città, regime, vocazione, deriva, peso latente tratteggiato nei Rapporti di forza.
+6. [ ] **Vita delle costruzioni** (`epoche-future.md` § 5): in uso, sfitto, abbandonato, degradato, rovina, secondo il materiale. Serve alla manutenzione dell'epoca 4 e al crollo.
+7. [ ] **Sottosuolo** (`epoche-future.md` § 7): registrare gli strati (necropoli, selciati, fondazioni, cloache) anche prima di mostrarli.
+8. [ ] **Menù** (`epoche-future.md` § 9): passare ai sette menù (Abitare, Territorio, Economia, Vie e trasporti, Servizi, Potere, Città pubblica). **(?)** Da quando: epoca 3 o già prima?
+9. [ ] Salvataggio: alzare `Salvataggio.VERSIONE` dove cambiano i significati.
+
+### 3. [ ] Evento soglia 2 — La città si dà leggi (maggiore, ~900–600 a.C.)
+1. [ ] Innesco (P): dentro la finestra, quando i casali sono confluiti nel recinto e l'abitato è pieno; al 600 a.C. arriva comunque. Oggi il prototipo finisce a `ANNO_FINE_EPOCA2` (700 a.C.): diventa la finestra.
+2. [ ] Presagi (P, da decidere): segni scritti portati dai mercanti, oggetti dal mare, città vicine che si danno un nome.
+3. [ ] Dilemma (Deciso): a chi dare la cittadinanza? Larga o stretta.
+4. [ ] Forma di governo dell'epoca 3 dalla forma dell'epoca 2 e dalla scelta (tabella in `era-antichita.md`): Assemblea dei cittadini, Consiglio delle grandi famiglie, Capo sacro della città.
+5. [ ] Riepilogo dell'abitato, "Hai accesso a nuove tecnologie! Vuoi seguire il tutorial?", schede brevi delle novità.
+
+### 4. [ ] Epoca 3 — La città-stato
+1. [ ] **Cittadinanza** (P): leva per tutta l'epoca; i cittadini decidono e hanno terra nei lotti assegnati, i non cittadini lavorano e pagano; allargarla sposta "chi decide" verso molti e scontenta le grandi famiglie; restringerla accumula peso latente.
+2. [ ] **Reticolo e fondazione pianificata** (Deciso): strumento per tracciare il reticolo (assi, orientamento, modulo), lotti assegnati, confine sacro, spazi pubblici riservati. **Città doppia o ridisegno** (P): reticolo accanto al tessuto protourbano, o sopra (espropri e memoria), prima forma mite della dinamica calda.
+3. [ ] **Abitare:** zone a due densità; casa a corte e domus signorile (spontanee), botteghe al piano terra.
+4. [ ] **Bilancio** (Deciso): tributi e prima moneta; spese per tempio, mura, piazza, porto.
+5. [ ] **Catene** (Deciso): argilla → fornace → mattoni crudi; cava → mura. Le mura dalla linea del recinto: sicurezza, ma limitano la crescita.
+6. [ ] **Complesso** piazza + tempio + porta (Deciso). **Tempio sul luogo sacro** (P): somma la memoria e piace ai sacerdoti; altrove costa meno, il luogo sacro vecchio resta come rovina col rimpianto.
+7. [ ] **Conflitto** cittadini contro non cittadini (Deciso); **Signore della città** come esito di una crisi.
+8. [ ] **Colonie** (P): al posto di "Emigrare"; alleggeriscono la pressione e portano legami di scambio, ma la città perde braccia.
+9. [ ] **Guerre con le città vicine** (P), astratte come le scorrerie: attirate dalla ricchezza e dai confini contesi; difendono mura e coesione.
+10. [ ] **Vie, acqua, sottosuolo** (Deciso): strada lastricata, porto fluviale; cisterna, canalette e cloaca; necropoli lungo le strade, primi selciati.
+11. [ ] **Scambio:** mercato con banchi, osteria e locanda.
+12. [ ] **Eventi e presagi** (Deciso): guerre, colpi di stato, carestie, partenza di coloni; presagi veri (sovrappopolazione, disuguaglianza crescente) e falsi (oracoli, prodigi).
+13. [ ] Per ogni strumento: Conseguenze, lettura sotto il puntatore, scheda del tutorial, gesti dei giocatori automatici (`aiuti_giocatori.gd`), verifiche, caselle in `Registro.PROVE`.
+14. [ ] Prove: proiezioni estese (bilancio e cittadinanza in `strumenti/proiezioni/`), poi giocatori "umani" fino alla fine dell'epoca 3; poi la prova di Fede al PC.
+
+### 5. [ ] Evento soglia 3 — L'impero arriva (minore, ~300 a.C. – 50 d.C.)
+1. [ ] Presagi (P): eserciti che passano, strade che avanzano, città vicine prese o alleate, mercanti dell'impero.
+2. [ ] Dilemma (Deciso): resistere o allearsi. Esiti (P): città alleata, municipio, colonia; "resistere e reggere" solo con mura, coesione e un sito forte, e rimanda l'epoca 4.
+3. [ ] Transizione (P): riepilogo della città-stato; arrivano via consolare, centuriazione, acquedotto; le strade più usate diventano assi del reticolo.
+
+### 6. [ ] Epoca 4 — La città imperiale
+1. [ ] **Potere esterno** (P): tributi; l'impero dà le opere (via consolare, acquedotto, ponte in pietra) e il giocatore ne accetta il tracciato.
+2. [ ] **Manutenzione annua** (Deciso): ogni opera costa ogni anno; quando le entrate calano le opere degradano (vita delle costruzioni). Prepara il crollo.
+3. [ ] **Notabili che pagano le opere** (Deciso; meccanica P): offerta di terme, teatro, fontana in cambio del nome e di un posto tra i magistrati; poco al bilancio, potere ai pochi.
+4. [ ] **Centuriazione e coloni** (Deciso il regime; P la meccanica): griglia di lotti nel contado, assegnazione, i vecchi abitanti perdono terra (peso latente); casa colonica, villa rustica.
+5. [ ] **Reticolo sulla città vecchia** (Deciso): la prima vera scelta della dinamica calda (demolire, integrare, isolare il tempio), con poca memoria e quindi poco costo.
+6. [ ] **Abitare:** tre densità con le insulae (incendi, crolli, febbri); il suburbio fuori dalle mura (la pressione trova sempre spazio).
+7. [ ] **Campi nuovi** (Deciso): il disturbo; la memoria su una mappa.
+8. [ ] **Catene e complessi** (Deciso): acquedotto → terme e fontane; fornace → laterizi; foro (basilica + tempio + mercato). Conflitto città contro impero (tributi).
+9. [ ] **Svago e consenso** (P): anfiteatro e terme comprano il consenso della plebe, chiedono acqua e manutenzione; arco onorario.
+10. [ ] **Governo** (Deciso): città alleata, municipio, colonia; **curatore inviato** quando il bilancio crolla o il debito sale.
+11. [ ] **Vie e trasporti** (Deciso): via consolare con la massima forza del tracciato (borghi lungo la via), chiatte; mulino da grano; cloache e fondazioni nel sottosuolo.
+12. [ ] **Eventi e presagi** (Deciso): guerre civili, grandi incendi, terremoti, epidemie; presagi veri (tasse in aumento, truppe ai confini, moneta svalutata) e falsi.
+13. [ ] Come in 4.13 e 4.14: conseguenze, tutorial, giocatori automatici, verifiche, proiezioni, prove "umane", prova di Fede.
+
+### 7. [ ] Evento soglia 4 — Il crollo (maggiore, ~250–550 d.C.)
+1. [ ] Impatto (Deciso): pericolosità × esposizione × vulnerabilità, ridotto dalla preparazione; vulnerabilità (P) da opere senza manutenzione, debito, peso latente, dipendenza dall'impero.
+2. [ ] Dilemma (Deciso): arroccarsi in città o disperdersi nelle campagne.
+3. [ ] Transizione (P): la manutenzione si ferma, le opere vanno in rovina secondo il materiale, la città si ritira dentro mura più strette, i gruppi diventano vescovo, signori locali e famiglie. Fine del prototipo dell'Antichità con "Continua a guardare la città".
+4. [ ] Strati che passano (`era-antichita.md` § 8): reticolo e centuriazione nel tracciato, via consolare, tempio, anfiteatro, foro, necropoli, acquedotto e cloache.
+
+### 8. [ ] Modelli e aspetto (Blender; a ogni modello la foto a Fede)
+1. [ ] Epoca 3: casa a corte (due densità), domus signorile, botteghe, tempio, mura e porta (dalla linea del recinto), fornace, cava, mercato, piazza, strada lastricata, necropoli, cisterna, canalette, porto fluviale; cantieri; vesti dell'epoca 3.
+2. [ ] Epoca 4: insula, villa rustica, casa colonica, foro con basilica, terme, anfiteatro, arco onorario, acquedotto, fontana, ponte in pietra, via consolare, mulino, fornace di laterizi; cantieri e stati di degrado e rovina; vesti dell'epoca 4.
+3. [ ] Struttura separata dalla funzione (`epoche-future.md` § 10): gli stessi gusci devono poter cambiare uso e andare in rovina.
+4. [ ] **(?)** Fumo dei camini: quali edifici fumano nelle epoche 3 e 4 (oggi solo officine ed edifici comunitari).
