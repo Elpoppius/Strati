@@ -211,3 +211,14 @@ Tre SVG da 32 × 32 px in `gioco/asset/cursori/`, fatti da noi: `freccia.svg` (p
 ## Grandezza degli edifici delle risorse (26/11/2026 sera)
 Fede: capanno, legnaia e gli altri vanno ingranditi alla misura delle case. I modelli restano quelli di `villaggio.py`; nel gioco si disegnano 1,8 volte più grandi legnaia, capanno da pesca e posta di caccia (e i loro cantieri), 1,4 il granaio (`VistaVillaggio.SCALA_EDIFICI`). Dal 28/11/2026 (richiesta di Fede) la legnaia occupa due lotti per due: il modello è un cortile di 20 unità per lato (36 m nel gioco), con la tettoia lunga in fondo, le cataste, i tronchi interi, i ceppi e la slitta; il cortile si gira solo di quarti di giro. Cantiere uguale con la tettoia senza falda e i materiali a terra.
 
+## Edifici su due lotti per due (01/12/2026)
+Richiesta di Fede: "aggiungiamo anche modelli 2x2 per gli edifici (granaio, posta, capanno, fabbro), come legnaia". Ogni modello tiene l'edificio di prima al centro (stesso nome del file, così il gioco non cambia caricamento) e gli aggiunge il cortile, fino ai paletti agli angoli. Proposte di Claude, da guardare con Fede (foto `docs/immagini/edificio-2x2-*-01-12.jpg`).
+
+| Modello | Misure (modello) | Scala nel gioco | Cortile |
+|---|---|---|---|
+| granaio_su_pali (`granaio_cortile`) | circa 21 × 21 | 1,4 (circa 30 m) | un secondo granaio più piccolo, tre fosse-silo, l'aia di terra battuta con i covoni attorno, altri covoni, una catasta, vasi d'argilla |
+| capanno_pesca (`capanno_cortile`) | 21 × 26 | 1,8 | il capanno sulla riva (y positivo è l'acqua); dietro l'affumicatoio (capanna tonda piccola) con il fuoco, tre rastrelliere del pesce, una piroga scavata sui cavalletti, le nasse, la catasta, l'orto della famiglia |
+| posta_caccia (`posta_cortile`) | 21 × 24 | 1,8 | la posta al margine (y positivo è il bosco); dietro quattro telai per le pelli, la tettoia per affumicare la carne con il fuoco, il recinto dei cani, un palo con le corna, due cataste |
+| officina_fabbro (`officina_cortile`, `protourbano.py`) | 30 × 30 | 1 | l'officina al centro con lo spiazzo davanti; la carbonaia coperta di terra, due mucchi di minerale, la tettoia del carbone con i cesti, tre cataste dietro. Il camino resta quello dell'officina (`CAMINI`) |
+
+Materiali nuovi: `aia`, `vimini`, `osso`, `terra_carbonaia`, `minerale`. I cantieri restano quelli di prima (solo l'edificio, senza cortile). `verifica_asset.gd` accetta ora fino a 34 m di lato (`LATO_MAX`).

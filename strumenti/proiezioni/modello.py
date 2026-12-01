@@ -103,6 +103,13 @@ def proietta(sito: str, p: Profilo, anni: int = None, stima_resa: float = 1.0, f
     tagliati = 0.0
     legna_scarsa_da = None
     serie = []
+    # Traccia per il modello del bilanciamento (01/12/2026, divertimento.py): un valore l'anno e gli
+    # eventi che chiedono al giocatore di fare qualcosa (decisioni) o gli portano qualcosa di nuovo.
+    traccia = {"pop": [], "scarse": [], "legna": [], "senza_casa": [], "epoca": []}
+    eventi = []                    # (anno di gioco, tipo, cosa)
+    tappe_viste = 0
+    granaio_fatto = False
+    aratro_avviato = False
     tot = {"scarse": 0.0, "flessioni": 0.0, "carestie": 0.0, "legna_scarsa": 0, "senza_casa": 0.0}
     k = 0.7
     for t in range(anni + 1):
@@ -119,8 +126,14 @@ def proietta(sito: str, p: Profilo, anni: int = None, stima_resa: float = 1.0, f
         # Tecnica e resa per campo.
         if epoca == 2 and t - anno_epoca >= p.aratro:
             arati = min(1.0, arati + C["QUOTA_AMMODERNAMENTO"])
+            if not aratro_avviato:
+                aratro_avviato = True
+                eventi.append((t, "decisione", "ammoderna i campi"))
         resa = s["y"] * (1 + p.vie * C["BONUS_SENTIERO"]) * (1 + p.letame * C["CONCIME_MASSIMO"]) * ((1 - arati) * C["RESA_TECNICA"][0] + arati * C["RESA_TECNICA"][1])
         k = 0.9 if t >= p.granaio else 0.7
+        if k > 0.8 and not granaio_fatto:
+            granaio_fatto = True
+            eventi.append((t, "decisione", "granaio"))
         # Campi: le famiglie dissodano fino a M volte il bisogno.
         altro = max(s["altro"] * pop, ALTRO_MINIMO)   # caccia e pesca: all'inizio contano molto
         voluti = max(0.0, C["MARGINE_RACCOLTO"] * pop - altro) / max(resa, 1e-6)
@@ -133,6 +146,7 @@ def proietta(sito: str, p: Profilo, anni: int = None, stima_resa: float = 1.0, f
                 copertura = min(1.0, copertura + p.passo_zona)
                 ridipingi = True
                 piena_da = None
+                eventi.append((t, "decisione", "allarga i campi"))
         else:
             piena_da = None
         # Chi ammoderna non raccoglie quell'anno (braccia).
@@ -151,6 +165,7 @@ def proietta(sito: str, p: Profilo, anni: int = None, stima_resa: float = 1.0, f
         legna_presa = 0.0
         if p.legnaia_presto and not legnaie and t >= 3:
             legnaie.append(0.0)
+            eventi.append((t, "decisione", "legnaia"))
         if legna < C["COSTO_CASA"] * 2:
             legna_scarsa_da = t if legna_scarsa_da is None else legna_scarsa_da
             if (not legnaie or t - legna_scarsa_da >= p.reazione_legna) and len(legnaie) < p.legnaie_max + 8:
@@ -159,6 +174,7 @@ def proietta(sito: str, p: Profilo, anni: int = None, stima_resa: float = 1.0, f
                 if vive < p.legnaie_max:
                     legnaie.append(0.0)
                     legna_scarsa_da = None
+                    eventi.append((t, "decisione", "legnaia"))
         else:
             legna_scarsa_da = None
         catasta = C["RISERVA_LEGNAME"] + 2 * C["COSTO_CASA"] + consumo_legna + C["MAGAZZINO_LEGNAIA"] * len(legnaie)
@@ -203,11 +219,21 @@ def proietta(sito: str, p: Profilo, anni: int = None, stima_resa: float = 1.0, f
         # Epoca 2: dal 3000° anno se il villaggio è grande, comunque al 4200°.
         if epoca == 1 and ((t >= C["ANNO_SOGLIA"] - C["ANNO_INIZIO"] + 50 and pop >= C["ABITANTI_TERRITORIO_PIENO"]) or t >= C["ANNO_SOGLIA_COMUNQUE"] - C["ANNO_INIZIO"]):
             epoca, anno_epoca = 2, t
+            eventi.append((t, "novita", "evento soglia: il metallo"))
+        # Tappe: aprono strumenti nuovi (novità) che il giocatore poi costruisce (decisione).
+        while tappe_viste + 1 < len(C["TAPPE"]) and pop >= C["TAPPE"][tappe_viste + 1]["abitanti"]:
+            tappe_viste += 1
+            eventi.append((t, "novita", "tappa: " + C["TAPPE"][tappe_viste]["nome"]))
+        traccia["pop"].append(pop)
+        traccia["scarse"].append(phi((0.25 - cibo_anni) / sd))
+        traccia["legna"].append(legna)
+        traccia["senza_casa"].append(affollamento)
+        traccia["epoca"].append(epoca)
         if t % 10 == 0:
             serie.append({"eta": t, "pop": pop, "campi": campi, "zona": zona, "mesi": cibo_anni * 12, "case": case, "legna": legna,
                           "legnaie": len(legnaie), "epoca": epoca})
     n = anni + 1
-    return {"serie": serie, "pop": pop, "scarse": tot["scarse"] / n, "flessioni": tot["flessioni"] / n * 1000,
+    return {"serie": serie, "traccia": traccia, "eventi": eventi, "pop": pop, "scarse": tot["scarse"] / n, "flessioni": tot["flessioni"] / n * 1000,
             "carestie": tot["carestie"] / n * 1000, "legna_scarsa": tot["legna_scarsa"] / n, "senza_casa": tot["senza_casa"] / n,
             "legnaie": len(legnaie)}
 

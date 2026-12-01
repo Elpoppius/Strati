@@ -36,6 +36,7 @@ var _righe: Array[String] = []
 var _anno_limite := SimVillaggio.ANNO_PROVE
 var _senza_scorrerie := false
 var _serie := false
+var _tempi := false
 var _righe_serie: Array[String] = []
 
 
@@ -54,6 +55,7 @@ func _initialize() -> void:
 	# "serie" come quinto argomento (27/11/2026 sera, calibrazione dei ritmi): accanto al file dei
 	# risultati, <file>.serie.csv con lo stato ogni 10 anni di ogni partita.
 	_serie = args.size() > 4 and args[4] == "serie"
+	_tempi = args.size() > 4 and args[4] == "tempi"
 	var d: MappaDati = load("res://mappe/pedecollinare/mappa.res")
 	_righe.append("profilo,sito,seme,pop_finale,pop_minima,carestie,carestie_gravi,abbandoni,scissioni,pause,tutorial,piene_grandi,granaio_anno,cosa_ha_imparato,legnaie,casali,nucleo,poste,capanni,luogo_sacro,bosco_sacro_ha,sacerdote,capi,pascolo_ha,segni,scorrerie,case_bruciate,torre,pericolo,sentieri_km,strade,anno_fine,soglia,governo,id_terra,id_decide,anziani,disuguaglianza,officina,lavoro_fabbro,attrezzi,armi,recinto,case_dentro,zona_abitato,case_impalcato,divisione,eminenti,case,comuni,quota_prestigio,legittimita")
 	for profilo in profili:
@@ -319,7 +321,14 @@ func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dicti
 					sim.imposta_politica("raccolto", "famiglie")
 		var prima: int = sim.stat["carestie"] + int(sim.stat.get("flessioni", 0))
 		var pop_prima := sim.pop
+		# "tempi" (01/12/2026, voce I.9): il costo di ogni parte dell'anno negli ultimi 100 anni.
+		if _tempi and sim.anno == _anno_limite - 100:
+			sim.misura_tempi = true
+			sim.tempi = {}
+		var t0 := Time.get_ticks_usec()
 		sim.passo()
+		if sim.misura_tempi:
+			sim.tempi["passo intero"] = int(sim.tempi.get("passo intero", 0)) + Time.get_ticks_usec() - t0
 		if _serie and sim.fondato and (sim.anno - SimVillaggio.ANNO_INIZIO) % 10 == 0:
 			_righe_serie.append("%s,%s,%d,%d,%d,%d,%.2f,%d,%d,%d,%d,%d,%.2f,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d" % [profilo, String(sito["nome"]).replace(",", " "), seme,
 				sim.anno - SimVillaggio.ANNO_INIZIO, roundi(sim.pop), sim.case.size(), sim.affollamento, roundi(sim.cibo), roundi(sim.ultimo_raccolto), roundi(sim.ultima_caccia), roundi(sim.ultima_pesca),
@@ -340,6 +349,11 @@ func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dicti
 			gravi += 1
 		if sim.fondato:
 			minima = minf(minima, sim.pop)
+	if _tempi:
+		var chiavi: Array = sim.tempi.keys()
+		chiavi.sort_custom(func(x: String, y: String) -> bool: return int(sim.tempi[x]) > int(sim.tempi[y]))
+		var anni_m := maxi(1, sim.anno - (_anno_limite - 100))
+		print("TEMPI %s %s (%d abitanti, %d case, %d campi, %d sentieri): " % [profilo, sito["nome"], roundi(sim.pop), sim.case.size(), sim.campi.size(), sim.sentieri.size()] + ", ".join(chiavi.map(func(k: String) -> String: return "%s %.1f" % [k, float(sim.tempi[k]) / 1000.0 / anni_m])) + " ms l'anno")
 	return {"pop": roundi(sim.pop), "minima": roundi(minima), "carestie": sim.stat["carestie"] + int(sim.stat.get("flessioni", 0)), "gravi": gravi,
 		"abbandoni": sim.stat["abbandoni"], "scissioni": scissioni, "pause": pause, "tutorial": tutorial, "piene": sim.stat["piene"],
 		"granaio": granaio_anno, "imparato": " ".join(imparato.keys()), "legnaie": sim.legnaie.size(), "casali": sim.casali.size(), "nucleo": roundi(sim.abitanti_nucleo()),

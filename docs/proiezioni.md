@@ -10,6 +10,7 @@
 | `modello.py` | Una partita media anno per anno (abitanti, campi, zona agricola, scorte, case, legna, legnaie, epoca) con le regole del gioco; le abilità sono i `PROFILI`, i siti i `SITI` | 10 ms a partita |
 | `obiettivi.py` | Il "delta": controlla tutti i profili su tutti i siti contro le soglie del non punire e del premiare; con `NOME=valore` prova un numero diverso senza toccare il gioco | 1,5 s |
 | `calibra.py` | Confronta il modello con le partite simulate (serie di `giocatore_umano.gd`): da rifare quando cambia una regola, non quando cambia un numero | 1 s |
+| `divertimento.py` | Il modello del bilanciamento (01/12/2026): sfida, coinvolgimento, meditativo, frustrazione per profilo e sito, con il calendario di ciò che il giocatore vive; `dettaglio profilo sito` lo stampa anno per anno, `proposta` prova le novità dell'epoca 2 proposte | 1 s |
 
 Esempi:
 ```
@@ -38,3 +39,32 @@ Rifatte le partite di prima con i numeri di prima, il modello sbaglia gli abitan
 
 ## Prova: crescita che rallenta con la grandezza (30/11/2026 notte)
 Per il punto 3 di Fede ("bisogna calibrare il bilanciamento": oggi il villaggio è pieno 2000–2500 anni prima del metallo) `modello.py` conosce una crescita che rallenta oltre una grandezza: la spinta si moltiplica per (P0 / abitanti)^e sopra P0. Nel gioco non c'è: si prova con `cambia(ABITANTI_CRESCITA_PIENA=400, ESPONENTE_CRESCITA=3.0)`. Numeri nel diario del 30/11 notte (2).
+
+## Il modello del bilanciamento: sfida e divertimento (01/12/2026)
+*Richiesta di Fede: "tramite il modello matematico fare proiezioni sull'effettivo bilanciamento sfida/divertimento, dove divertimento vuol dire bilanciamento tra meditativo/coinvolgente e non frustrante"; "la cosa più importante: raffinare in maniera matematica il modello del bilanciamento delle dinamiche".*
+
+`divertimento.py` parte dalla partita media di `modello.py` e ci mette sopra il **calendario** di ciò che il giocatore vive:
+- **novità:** qualcosa di nuovo da scoprire (le tappe che aprono strumenti, le voci del metallo, l'evento soglia, le tecnologie dell'epoca 2);
+- **decisioni:** qualcosa di utile da fare (allargare i campi, una legnaia nuova, il granaio, costruire ciò che una tappa ha aperto, l'officina, il recinto, l'aratro). Ogni profilo le fa con il suo ritardo (`RITARDO`: il casual 60 anni, chi conosce il genere 5);
+- **imprevisti:** presagi, scorrerie, piene grandi, con le frequenze misurate nelle 72 partite dei giocatori "umani" (`IMPREVISTI`, da rifare con `leggi_imprevisti()` quando cambiano le regole).
+
+Da qui cinque misure su tutta la partita, dal 4000 al 700 a.C.:
+
+| Misura | Cosa conta | Fascia proposta (da confermare con Fede) |
+|---|---|---|
+| **Sfida** (tensione) | parte del tempo con almeno un bisogno scoperto: scorte sotto tre mesi, legna sotto 20, più del 10% delle famiglie senza casa | 3–25%: un po' di sfida, mai ansia |
+| **Coinvolgimento** | cose da fare o da scoprire ogni mille anni | 6–30 (una ogni 33–170 anni) |
+| | l'attesa più lunga senza niente da fare | al più 200 anni (3 minuti e 20 a un anno al secondo) |
+| | lo **stallo**: la parte della partita dentro attese più lunghe di 150 anni | al più 10% |
+| **Meditativo** | scelte che fermano il gioco ogni mille anni | 1–5 |
+| **Frustrazione** | perdite improvvise (piene grandi, carestie vere) ogni mille anni | al più 1 |
+| | la spirale più lunga: anni di fila con la legna sotto 20 | al più 50 |
+
+Il **premio all'abilità** resta in `obiettivi.py` (non punire, premiare; soglie confermate da Fede il 01/12/2026).
+
+**Cosa dicono oggi** (numeri del 01/12/2026, scorrerie semplici fino al 3500 a.C.):
+- **Sfida, meditativo, frustrazione: dentro le fasce** quasi ovunque. Tensione 5–16% (il casual in Pianura aperta il più alto), 3 pause ogni mille anni, perdite improvvise sotto una ogni mille anni (fuori solo il Dosso nelle paludi, che ha le piene: 1,2). La spirale della legna esce per il casual e chi impara sbagliando (60–180 anni; il modello della legna è il più grezzo, da guardare con le partite).
+- **Il problema è lo stallo, ed è tutto nell'epoca 2.** Nel villaggio l'attesa più lunga è 160–350 anni (prima delle voci del metallo, dal 3300 a.C.) e lo stallo 0–10%: al limite, ma dentro. **Nell'abitato** dopo l'officina, il recinto, le zone e l'aratro (i primi 300 anni) non succede più niente fino al 700 a.C.: **1600–1950 anni senza niente da fare, stallo 70–83%** per tutti i profili. È lo stesso difetto che il 30/11 aveva fatto spostare l'inizio al 4000 a.C., ma più grande: l'epoca 2 dura 2300 anni e oggi ha contenuti per 300.
+- **Quanto serve per rientrare:** con un'attesa al più di 150–200 anni, all'epoca 2 servono 12–15 cose da fare o da scoprire distribuite nel tempo, contro le 5–6 di oggi. Con la proposta di Claude (`EPOCA2_PROPOSTA`, `divertimento.py proposta`: le voci che mancano all'epoca 2 messe sulle tappe storiche, `epoca2-proposte.md` § 5) lo stallo dell'abitato scende al 9–10% e l'attesa più lunga a 300 anni.
+
+**Limiti:** il modello non gioca le annate una per una e ha l'errore di `modello.py` sugli abitanti (11–32%); gli imprevisti sono a intervalli medi; i ritardi dei profili sono stime. Basta per decidere *dove* manca qualcosa e *quanto*; i numeri fini si confermano con i giocatori "umani".

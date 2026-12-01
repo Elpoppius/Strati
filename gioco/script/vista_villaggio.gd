@@ -554,6 +554,11 @@ func mostra_zona_abitato(si: bool) -> void:
 	recinto.mostra_zona(si)
 
 
+## Quarto di giro fisso per un edificio di due lotti per due (stesso punto, stessa rotazione).
+static func _quarto(p: Vector2) -> float:
+	return float((int(p.x * 7.0 + p.y * 13.0) / 20) % 4) * 90.0
+
+
 ## Modelli dell'epoca 2 (strumenti/blender/protourbano.py), caricati dalla loro cartella.
 const CARTELLA_EPOCA2 := "res://asset/protourbano/"
 const MODELLI_EPOCA2 := ["officina_fabbro", "cantiere_officina_fabbro", "casa_impalcato_piccola", "casa_impalcato_piccola_b",
@@ -1027,7 +1032,10 @@ func _sincronizza_case() -> void:
 		var gradi := roundf(_caso(l, 2) * 24.0) * 15.0
 		if impalcato:
 			nome = "casa_impalcato_piccola" if _caso(l, 1) < 0.6 else "casa_impalcato_media"
-			gradi = rad_to_deg(_verso_la_via(l))
+			# Reticolo fisso ma non omogeneo (Fede, 01/12/2026: "ruotano di un quarto", attivo da
+			# subito): le case restano in squadra con la via, ma ognuna è girata a caso di un quarto
+			# di giro (stesso lotto, stessa rotazione).
+			gradi = rad_to_deg(_verso_la_via(l)) + float(int(_caso(l, 4) * 4.0) % 4) * 90.0
 			_case_impalcato[l] = true
 		else:
 			_case_impalcato.erase(l)
@@ -1080,7 +1088,8 @@ func _sincronizza_edifici() -> void:
 	# punto -> [modello, gradi, raggio senza alberi, costruzione per l'uso del suolo, anni che mancano, anni totali]
 	var ora := {}
 	if sim.granaio.x >= 0:
-		ora[sim.granaio] = ["granaio_su_pali", 0.0, 6.0, "granaio", sim.cantiere_granaio, SimVillaggio.ANNI_CANTIERE_GRANAIO]
+		# Due lotti per due dal 01/12/2026 (Fede): il cortile si gira solo di quarti di giro.
+		ora[sim.granaio] = ["granaio_su_pali", _quarto(sim.granaio), 16.0, "granaio", sim.cantiere_granaio, SimVillaggio.ANNI_CANTIERE_GRANAIO]
 	if sim.luogo_sacro.x >= 0:
 		ora[sim.luogo_sacro] = ["luogo_sacro", 0.0, 7.0, "luogo_sacro", sim.cantiere_luogo_sacro, SimVillaggio.ANNI_CANTIERE_LUOGO_SACRO]
 	if sim.torre.x >= 0:
@@ -1093,23 +1102,28 @@ func _sincronizza_edifici() -> void:
 		ora[p] = ["legnaia", float((int(p.x * 7.0 + p.y * 13.0) / 20) % 4) * 90.0, 18.0, "legnaia", int(l["cantiere"]), SimVillaggio.ANNI_CANTIERE_LEGNAIA]
 	# Officina del fabbro (epoca 2): il davanti, con l'incudine e la bocca della fornace, guarda il
 	# centro del villaggio (nell'abitato guarderà la via).
+	# Dal 01/12/2026 due lotti per due: si gira di quarti di giro, il quarto più vicino al centro.
 	for e in sim.officine:
 		var p_o: Vector2 = e["punto"]
 		var v_o := sim.mondo_di_px(sim.centro) - p_o
-		ora[p_o] = ["officina_fabbro", rad_to_deg(atan2(v_o.x, v_o.y)), 7.0, "officina", int(e["cantiere"]), SimVillaggio.ANNI_CANTIERE_OFFICINA]
+		var a_o := roundf(rad_to_deg(atan2(v_o.x, v_o.y)) / 90.0) * 90.0
+		ora[p_o] = ["officina_fabbro", a_o, 20.0, "officina", int(e["cantiere"]), SimVillaggio.ANNI_CANTIERE_OFFICINA]
+	# Capanno e posta (01/12/2026): il modello ha il cortile di due lotti per due dietro di sé; gli
+	# alberi si tolgono attorno al cortile (ottavo valore: il centro dell'area).
 	for e in sim.capanni:
 		var v: Vector2 = e["verso"]
-		ora[e["punto"]] = ["capanno_pesca", rad_to_deg(atan2(-v.x, -v.y)), 14.0, "capanno_pesca", int(e["cantiere"]), SimVillaggio.ANNI_CANTIERE_RISORSE]
+		ora[e["punto"]] = ["capanno_pesca", rad_to_deg(atan2(-v.x, -v.y)), 13.0, "capanno_pesca", int(e["cantiere"]), SimVillaggio.ANNI_CANTIERE_RISORSE, sim.centro_cortile(e)]
 	for e in sim.poste:
 		var v: Vector2 = e["verso"]
-		ora[e["punto"]] = ["posta_caccia", rad_to_deg(atan2(-v.x, -v.y)), 8.0, "posta_caccia", int(e["cantiere"]), SimVillaggio.ANNI_CANTIERE_RISORSE]
+		ora[e["punto"]] = ["posta_caccia", rad_to_deg(atan2(-v.x, -v.y)), 13.0, "posta_caccia", int(e["cantiere"]), SimVillaggio.ANNI_CANTIERE_RISORSE, sim.centro_cortile(e)]
 	for p in _edifici.keys():
 		if not ora.has(p):
 			var e: Dictionary = _edifici[p]
 			(e["nodo"] as Node3D).queue_free()
 			if e["barra"] != null:
 				(e["barra"] as Node3D).queue_free()
-			uso.libera(uso.celle_nel_cerchio(p.x, p.y, float(e["raggio"])))
+			var pa: Vector2 = e.get("area", p)
+			uso.libera(uso.celle_nel_cerchio(pa.x, pa.y, float(e["raggio"])))
 			_edifici.erase(p)
 			fumo.togli(p)
 	_cantieri = {}
@@ -1119,8 +1133,9 @@ func _sincronizza_edifici() -> void:
 		var modello: String = CANTIERI[v[0]] if in_cantiere else v[0]
 		if not _edifici.has(p):
 			var r_e := float(v[2]) * float(SCALA_EDIFICI.get(v[0], 1.0))
-			_edifici[p] = {"nodo": null, "modello": "", "raggio": r_e, "barra": null}
-			uso.costruisci(uso.celle_nel_cerchio(p.x, p.y, r_e), v[3])
+			var area: Vector2 = v[6] if v.size() > 6 else p
+			_edifici[p] = {"nodo": null, "modello": "", "raggio": r_e, "barra": null, "area": area}
+			uso.costruisci(uso.celle_nel_cerchio(area.x, area.y, r_e), v[3])
 		var e: Dictionary = _edifici[p]
 		if e["modello"] != modello:
 			if e["nodo"] != null:

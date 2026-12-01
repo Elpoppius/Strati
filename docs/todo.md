@@ -81,6 +81,15 @@ In tutto **7–10 ore di lavoro di Claude**, cioè 2–3 giornate, più le confe
 
 ## Per chi riprende: il lavoro in ordine
 
+### Oggi, 01/12/2026 (deciso con Fede alle 09:03)
+**Fatto** (diario del 01/12): scorrerie semplici fino al 3500 a.C.; prestigio dall'epoca 2 (con soglia minima **P**); sentieri dell'epoca 2 (12,8 km, fino a 1200 m oltre il contado **P**); case dell'abitato ruotate di un quarto; granaio, officina, capanno e posta su due lotti per due (modelli **P**, da guardare: `docs/immagini/edificio-2x2-*-01-12.jpg`); costo dell'anno da 26 a 18–19 ms con gli stessi risultati (I.9); **modello del bilanciamento** `divertimento.py` (H.5). Prove: 12 verifiche, 72 partite brevi.
+**Da decidere con Fede:**
+1. Le fasce del bilanciamento (`proiezioni.md`, tabella): tensione 3–25%, 6–30 cose ogni mille anni, attesa al più 200 anni, stallo al più 10%, 1–5 pause ogni mille anni, al più una perdita improvvisa ogni mille anni, spirale della legna al più 50 anni.
+2. L'epoca 2 rivista (`epoca2-proposte.md` § 5): il villaggio che attira, la scaletta sulle tappe storiche, l'ordine di lavoro, l'evento soglia 2 anticipato quando i casali sono entrati.
+3. I numeri di Claude di oggi: `PRESTIGIO_DIVISIONE` 2 (circa un secolo), sentieri dell'epoca 2, modelli su due lotti per due.
+4. **(?)** H.4: l'abilità che conta di più alla fine della partita (oggi 1,16 volte).
+**Dopo:** sulla carta, edifici e meccaniche dell'epoca 3, la lista degli edifici dell'era successiva e le politiche da discutere (richiesta di Fede del 01/12).
+
 ### Punti aperti al 30/11/2026 (riepilogo di Claude)
 **Confermate da Fede il 30/11 alle 10:36 ("ok tutto approvato, puoi procedere"; la prova al PC resta per stasera):** numeri del bosco (quercia media 72 m³, 4 alberi l'anno, 8 con la catasta vuota, soglie 25% / 60% del rinforzo); testo della schermata iniziale e frasi dei passi del tutorial; margine di un decimo per le case vuote; cibo dagli animali (1,5 a capo) e letame fino a +20%; +25% di legna e animali in epoca 2.
 **Domande ancora senza risposta:** la divisione eminenti/comuni scatta subito all'inizio dell'epoca 2 (prestigio accumulato dai fondatori); le famiglie usano i sentieri solo entro 60 m; la cometa come politica; case dell'epoca 2 viste in epoca 1 (serve un F9 se ricapita).
@@ -96,14 +105,15 @@ In tutto **7–10 ore di lavoro di Claude**, cioè 2–3 giornate, più le confe
 5. [x] Limiti dei sentieri; limite del villaggio leggibile (linea del contado con il Sentiero, inizio rosso fuori dal territorio).
 6. [x] Risemina: testo della scheda corretto; risemina delle radure vecchie (Fede, 30/11 notte).
 7. [x] Piene grandi: peso del disboscamento da 3 a 1 (Fede: "abbassa il moltiplicatore").
-8. [x] Attesa fra territorio pieno e metallo: la partita comincia al 4000 a.C. (Fede, "4000 da solo"); attesa 110–600 anni nelle partite lunghe. **(?)** Scorrerie doppie da subito (1,6 a partita nei primi 500 anni, prima 0,96).
-9. [ ] Costo dell'anno nei villaggi grandi: 72 ms (case 20, traffico 15, dissodamento 14, zone di taglio 7,5): 9 fps a 15 anni al secondo.
+8. [x] Attesa fra territorio pieno e metallo: la partita comincia al 4000 a.C. (Fede, "4000 da solo"); attesa 110–600 anni nelle partite lunghe. Scorrerie: semplici fino al 3500 a.C. (Fede, 01/12).
+9. [~] Costo dell'anno nei villaggi grandi (01/12): il passo della simulazione da 26 a 18–19 ms con gli stessi risultati (rete in secchi, rese e terra libera senza chiamate). Restano dissodamento (5 ms), case (3), raccolto (2,5); da rimisurare nel gioco vero con `test/misura_anno.gd` e il registro di Fede.
 
 ### H. [~] Equilibrio del cibo e proiezioni (30/11/2026 sera, diario)
 1. [x] Proiezioni a formule in `strumenti/proiezioni/` (`docs/proiezioni.md`): prima i numeri con le proiezioni, poi una prova dei giocatori "umani".
 2. [x] Equilibrio: stima della terra vera, riserva secondo il granaio, margine 1,35.
-3. [ ] Fede conferma il delta (soglie del non punire e del premiare in `obiettivi.py`).
+3. [x] Fede conferma il delta (soglie del non punire e del premiare in `obiettivi.py`): confermato il 01/12.
 4. [ ] Fede decide se l'abilità deve contare di più alla fine della partita (oggi 1,16 volte).
+5. [x] Modello del bilanciamento sfida/divertimento (01/12, richiesta di Fede: "la cosa più importante"): `divertimento.py`, `proiezioni.md`. **(?)** Fede conferma le fasce.
 
 ### G. [~] Direttive di Fede del 30/11/2026 (fatte; da provare al PC) (diario del 30/11)
 1. [x] **Bosco un albero alla volta:** il fronte di taglio avanza albero per albero dal più vicino alla legnaia; alberi di valore molto alto, pochi l'anno. Senza risemina il bosco resta tagliato (niente ricrescita spontanea).
@@ -343,16 +353,16 @@ Solo documenti, senza toccare codice o modelli (richiesta di Fede).
 **Ordine proposto (P):** 1 (carta) → 0 (prerequisiti) → 2 (sistemi, solo il minimo per l'epoca 3) → 3 (evento soglia 2) → 4 (epoca 3) → prova di Fede → 2 (il resto) → 5 → 6 → 7. I modelli (8) in parallelo, come per l'epoca 2.
 
 ### 0. [ ] Prerequisiti dall'epoca 2
-1. [ ] Epoca 2, il resto (voce in "Per l'abitato protourbano"): concessione dei lotti, governo e pannello dell'identità, capo di guerra, scambio al guado, campi a strisce, crollo, suolo che sale, ponte e approdo. In particolare **i casali che confluiscono nel recinto** (strada verso l'evento soglia 2) e il **recinto come linea delle future mura**.
-2. [ ] Costo dell'anno (voce I.9): oggi 72 ms l'anno nei villaggi grandi. L'Antichità va dal 700 a.C. al 550 d.C. (circa 1250 anni) con città più grandi: va risolto prima. **(?)** Il tempo dell'Antichità: a decenni (pilastri) o un anno per passo (decisione del 28/11 per il villaggio)?
-3. [ ] **(?)** Divisione eminenti/comuni all'inizio dell'epoca 2 (domanda aperta): da essa nascono le grandi famiglie dell'epoca 3.
+1. [ ] Epoca 2, il resto (voce in "Per l'abitato protourbano"; rivista il 01/12 in `epoca2-proposte.md` § 5, con il villaggio che attira al posto della concessione): concessione dei lotti, governo e pannello dell'identità, capo di guerra, scambio al guado, campi a strisce, crollo, suolo che sale, ponte e approdo. In particolare **i casali che confluiscono nel recinto** (strada verso l'evento soglia 2) e il **recinto come linea delle future mura**.
+2. [~] Costo dell'anno (voce I.9): da 26 a 18–19 ms nel villaggio grande (01/12). L'Antichità va dal 700 a.C. al 550 d.C. (circa 1250 anni) con città più grandi. Il tempo dell'Antichità: **un anno per passo** (Fede, 01/12).
+3. [x] Divisione eminenti/comuni all'inizio dell'epoca 2: il prestigio conta dall'epoca 2 (Fede, 01/12), con una soglia minima.
 4. [ ] Prestazioni con migliaia di abitanti e centinaia di edifici: case, traffico, figure (tetto e scala delle figure da rivedere).
 
 ### 1. [ ] Sulla carta, prima del codice
 1. [ ] `epoca3-proposte.md` sul modello di `epoca2-proposte.md`: evoluzioni dal protourbano, sinergie, funzioni degli edifici, modelli, ordine di lavoro. Poi `epoca4-proposte.md`.
 2. [ ] **(?)** Conferma delle **[Proposta]** di `era-antichita.md`: sensibilità emergenti, gruppi (grandi famiglie, sacerdoti), le sei meccaniche dell'epoca 3, nomi del potere esterno ("l'impero", "le genti d'oltralpe", "i signori della pianura"), esiti e transizione dell'evento soglia 3, meccaniche dell'epoca 4, vulnerabilità e transizione del crollo.
 3. [ ] **(?)** Domande aperte (§ 9): i non cittadini senza diritti (servitù compresa) come gruppo con lavoro e senza voce, nel tono dei pilastri; durata delle due epoche in passi e minuti.
-4. [ ] **(?)** Scala del reticolo (P): la griglia dei lotti è da 20 m; l'insula etrusca e romana misura decine di metri (l'actus è 35,5 m, la centuria 710 m). Isolato di più lotti o griglia nuova?
+4. [x] Scala del reticolo: **reticolo fisso** sulla griglia dei lotti da 20 m, meno omogeneo con le case girate a caso di un quarto (Fede, 01/12; le case ruotate sono già nell'abitato). Resta da disegnare l'isolato (quanti lotti) nell'epoca 3.
 5. [ ] **(?)** Traguardi dell'Antichità, come `era-origini.md` § 9: pause, notifiche, bilancio, tensione tra i gruppi, quanto grande la città per profilo.
 6. [ ] Evento soglia 2 sulla carta (`era-origini.md` § 7 ha solo finestra e dilemma): condizione d'innesco, presagi, esiti della cittadinanza, riepilogo.
 

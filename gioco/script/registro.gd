@@ -55,6 +55,10 @@ const PROVE := [
 	"Recinto (J): tracciare, chiudere, cantiere, porte",
 	"Zona dell'abitato: case dentro, sulla via, su impalcato",
 	"Eminenti e comuni: tutorial, scheda (rango, clan), R",
+	# 01/12/2026: edifici su due lotti per due, sentieri dell'epoca 2, case ruotate.
+	"Granaio, officina, capanno, posta su 2×2: posa e aspetto",
+	"Epoca 2: sentieri oltre il contado (linea tratteggiata)",
+	"Abitato: case girate a caso di un quarto lungo la via",
 ]
 
 var cartella := ""

@@ -2,6 +2,31 @@
 
 Voci più recenti in cima.
 
+## 01/12/2026 (mattina, 2) — bilanciamento, edifici su due lotti per due, anno più leggero
+**Decisioni di Fede** (08:58–09:03, sul riepilogo di Claude):
+- scorrerie **semplici all'inizio**, doppie più avanti (dal 3500 a.C., "accordato");
+- il **prestigio conta dall'epoca 2**; soglie del delta delle proiezioni **confermate**; famiglie sui sentieri dai 60 m: va bene; cometa come politica: **no**; case dell'epoca 2 viste nell'epoca 1: preso nota;
+- motivo dell'inizio al 4000 a.C.: "il villaggio rendeva bene e quindi c'è stato un momento di stasi in attesa delle nuove tecnologie";
+- **il tempo passerà sempre di anno in anno**;
+- **sentieri più lunghi**, "dall'epoca successiva aumentiamo il limite" (verso le strade consolari);
+- **reticolo** "più fisso e meno omogeneo (ruotando le case)": attivo da subito, **un quarto di giro**;
+- **modelli 2x2** per granaio, posta, capanno e fabbro, come la legnaia (capanno e posta con il cortile dietro la riva o il margine: "accordato");
+- epoca 2: le **concessioni ai casali** sono "fin troppo contemporanee": pensarle come **il villaggio che attira**, "l'unione fa la forza";
+- **la cosa più importante:** raffinare matematicamente il modello del bilanciamento; "Bilanciamento - Procedi".
+**Fatto** (Claude):
+- **Scorrerie** doppie dal 3500 a.C. (`ANNO_SCORRERIE_FREQUENTI`): nei primi 500 anni 0,96 a partita (ieri 1,6).
+- **Prestigio dall'epoca 2:** nel villaggio resta a zero. Con il solo azzeramento la divisione scattava lo stesso al primo anno (la quota del sesto più alto viene dalla distanza dal focolare, non dagli anni): serve anche che la casa più alta abbia almeno `PRESTIGIO_DIVISIONE` = 2, circa un secolo (numero di Claude, da confermare).
+- **Sentieri dell'epoca 2:** 12,8 km in tutto (il doppio) e tratti fino a 1200 m oltre il contado; la linea tratteggiata del Sentiero segue il limite nuovo (numeri di Claude).
+- **Case dell'abitato** girate a caso di un quarto, sempre in squadra con la via.
+- **Granaio, officina, capanno e posta su due lotti per due:** granaio e officina all'incrocio di quattro lotti come la legnaia (quattro lotti asciutti e liberi, case lontane, quarti di giro, cornice di due lotti); capanno e posta restano sulla riva e al margine con il cortile 20 m dietro. Modelli nuovi con il cortile (aia e covoni, fosse-silo e un granaio piccolo; affumicatoio, rastrelliere del pesce, piroga sui cavalletti, nasse, orto; telai delle pelli, tettoia del fumo, recinto dei cani; carbonaia, minerale, tettoia del carbone, cataste). Foto: `docs/immagini/edificio-2x2-*-01-12.jpg`. I cantieri restano solo l'edificio.
+- **Costo dell'anno** (I.9): nel villaggio grande (1700–1900 abitanti, 900 campi) il passo da 26 a 18–19 ms, partite identiche numero per numero: il punto della rete più vicino si cerca nei secchi da 250 m (era il pezzo più lento, 7,6 ms → 1 ms), rese dei campi e terra libera senza chiamate per ogni campo. Le 72 partite brevi ora durano 7 minuti e mezzo (prima 26). Misura nuova: `giocatore_umano.gd -- uscita 1 brevi genere tempi`.
+- **Modello del bilanciamento** (`strumenti/proiezioni/divertimento.py`, `proiezioni.md`): il calendario di ciò che il giocatore vive (novità, decisioni, imprevisti) sopra la partita media del modello, cinque misure per profilo e sito (sfida, coinvolgimento con attese e stallo, meditativo, frustrazione; il premio all'abilità resta in `obiettivi.py`), fasce proposte. **Risultato:** sfida 5–16%, 3 pause ogni mille anni, perdite improvvise sotto una ogni mille anni: dentro. Villaggio: attesa più lunga 160–350 anni, stallo 0–10%, al limite. **Abitato: 1600–1950 anni senza niente da fare, stallo 70–83%** per tutti i profili: oggi l'epoca 2 ha contenuti per 300 anni su 2300.
+- **Epoca 2 rivista sulla carta** (`epoca2-proposte.md` § 5, proposta di Claude): il villaggio che attira al posto della concessione (i casali chiedono di entrare quando il centro è sicuro e c'è posto; la paura delle scorrerie spinge; il giocatore rende il centro attraente, non concede); le voci che mancano messe in fila sulle tappe storiche (Bronzo antico, terramare, crollo, Ferro). Con questa scaletta il modello dà stallo 9–10% (`divertimento.py proposta`).
+- Documenti: `prototipo0-godot.md`, `asset.md`, `proiezioni.md`, `epoca2-proposte.md`, `era-origini.md`, `era-antichita.md` (tempo annuale, reticolo fisso), `specchietto.md`, `todo.md`, `CLAUDE.md`; tre prove nuove nella finestra F3.
+**Prove:** 12 verifiche superate (nuove: prestigio a zero nel villaggio e soglia della divisione, sentieri dell'epoca 2). 72 partite brevi: abitanti a 500 anni 1031 / 1083 / 1471 / 478 (chi impara sbagliando, chi legge, chi conosce il genere, casual), carestie 0–0,5, nessun abbandono, 3,2–3,5 pause; chi conosce il genere fa meno capanni (1,3 invece di 2,0: dietro la riva serve terra asciutta per il cortile).
+**Da decidere con Fede:** le fasce del bilanciamento; l'epoca 2 rivista (il villaggio che attira, le tappe storiche, l'ordine di lavoro, l'evento soglia 2 anticipato quando i casali sono entrati); i numeri di oggi (prestigio, sentieri, modelli 2x2); l'abilità alla fine della partita (H.4).
+**Prossimo passo:** le risposte di Fede sull'epoca 2; poi, sulla carta, edifici e meccaniche dell'epoca 3, la lista degli edifici dell'era successiva e le politiche (richiesta di Fede). La prova al PC resta aperta (Pull).
+
 ## 01/12/2026 (mattina) — i todo dell'Era dell'Antichità (epoche 3 e 4)
 **Richiesta di Fede** (08:04): "Butta giù i todo per l'era 2, quindi epoca 3,4".
 **Fatto** (Claude): nuova sezione in fondo a `todo.md`, "Era dell'Antichità: epoche 3 e 4", dai documenti di design (`era-antichita.md`, `epoche-future.md`, `edifici-per-epoca.md`): prerequisiti dall'epoca 2, lavoro sulla carta, sistemi nuovi comuni (campi del lotto, bilancio, zone con densità, gruppi sulla mappa, pannello dell'identità, vita delle costruzioni, sottosuolo, sette menù), i tre eventi soglia, le due epoche voce per voce, i modelli. Solo documenti, niente codice.

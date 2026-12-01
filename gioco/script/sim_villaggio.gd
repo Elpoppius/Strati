@@ -59,6 +59,11 @@ const LOTTO := 20.0
 ## Ettari di un pixel della mappa (40 × 40 m).
 const AREA_PIXEL_HA := 0.16
 const MAX_SENTIERO := 160  # pixel (6,4 km, come i 40 tratti da 160 m del prototipo)
+## Sentieri dell'epoca 2 (Fede, 01/12/2026: "dall'epoca successiva aumentiamo il limite"; ci si
+## avvicina all'epoca delle strade consolari): il doppio dei chilometri, e i tratti possono uscire dal
+## contado fino a OLTRE_CONTADO_SENTIERI metri, verso la valle e i luoghi lontani (numeri di Claude).
+const MAX_SENTIERO_EPOCA2 := 320  # pixel (12,8 km)
+const OLTRE_CONTADO_SENTIERI := 1200.0
 
 var dati: MappaDati
 var n := 0
@@ -205,6 +210,13 @@ var gia_strada := false
 var _rete := {}  # pixel -> pixel vicini della rete
 var _firma_rete := -1
 var _padri := {}  # albero dei cammini dal centro: pixel -> pixel prima
+## Punti della rete collegati al centro, nell'ordine dei cammini, con la posizione e in secchi da
+## SECCHIO_RETE metri, per trovare in fretta il più vicino (01/12/2026, voce I.9: era il pezzo più
+## lento dell'anno nei villaggi grandi; stessi risultati di prima).
+const SECCHIO_RETE := 250.0
+var _ordine_rete := PackedInt32Array()
+var _pos_rete := PackedVector2Array()
+var _secchi_rete := {}  # Vector2i -> PackedInt32Array di indici in _ordine_rete
 var case: Array[Vector2i] = []  # lotti da 20 m
 var rovine: Array[Vector2] = []  # punti nel mondo
 ## Lotti delle case demolite: per qualche anno non vi rinasce una casa (lotto -> anni rimasti).
@@ -529,10 +541,11 @@ var cantiere_luogo_sacro := 0
 ## i casali, i pascoli lontani e i margini del contado poco usati; le frenano un sito alto e un abitato
 ## raccolto. Prima arrivano i segni (1–2 anni prima, 2–3 con la torre di avvistamento). Si aprono con
 ## la tappa dei 100 abitanti (quella del pascolo): furti di bestiame e bande di passaggio, più rari prima
-## del 4300 a.C. (Neolitico recente) e il doppio dopo. Le perdite dipendono dalla politica "pericolo" e
+## del 3500 a.C. e il doppio dopo (Fede, 01/12/2026: con l'inizio al 4000 a.C. le scorrerie partono
+## semplici e raddoppiano più avanti; prima il raddoppio era al 4300 a.C., Neolitico recente). Le perdite dipendono dalla politica "pericolo" e
 ## dalla torre; dopo una scorreria le case nuove nascono più strette (memoria della paura).
 const PROB_SCORRERIA := 0.016  # all'anno con ricchezza ed esposizione piene, senza difesa
-const ANNO_SCORRERIE_FREQUENTI := -4300
+const ANNO_SCORRERIE_FREQUENTI := -3500
 ## Scorrerie a decenni (Fede, 27/11/2026: "diradale a decenni", come i presagi; numeri proposti da
 ## Claude): almeno 250 anni dall'ultima scorreria e probabilità al 40%. Prima erano 2–20 in 3000 anni
 ## (una ogni 20 secondi a velocità 1 nei villaggi ricchi).
@@ -681,6 +694,11 @@ const SOGLIA_DIVISIONE := 0.35
 const PESO_EMINENTI := {"Comunità": 2.0, "Consiglio dei clan": 3.0, "Casa dominante": 4.0}
 const ANNI_NUOVA_EMINENTE := 10  # al più una famiglia nuova tra le eminenti ogni tanti anni
 const CASE_DIVISIONE := 12  # sotto queste case la divisione non si apre
+## Prestigio dall'epoca 2 (Fede, 01/12/2026): la divisione chiede anche che la casa più alta abbia
+## accumulato almeno questo prestigio (circa un secolo accanto al focolare; meno anni con il fabbro,
+## il recinto e il raccolto alle famiglie). Senza, scattava al primo anno dell'epoca 2 per la sola
+## distanza dal focolare. Numero di Claude, da confermare.
+const PRESTIGIO_DIVISIONE := 2.0
 var famiglie_divise := false
 var anno_divisione := 0
 var eminenti := {}  # lotto -> anno in cui la famiglia è diventata eminente
@@ -1320,11 +1338,21 @@ func _dissoda_zona() -> int:
 	# scorte e fa crescere l'abbondanza (25/11/2026; prima +15%).
 	var fabbisogno := pop * MARGINE_RACCOLTO - ultima_caccia - ultima_pesca - cibo_animali
 	var attesa := 0.0
+	var _t_attese := Time.get_ticks_usec() if misura_tempi else 0
 	_aggiorna_campi_serviti()
-	_serviti_fermi = true
+	# Come _resa_attesa(i) campo per campo, con i fattori dell'anno calcolati una volta sola
+	# (01/12/2026, voce I.9: stesse moltiplicazioni nello stesso ordine, stessi risultati).
+	var fe := dati.fertilita
+	var aq := dati.acqua_stagionale
+	var tec_a: float = RESA_TECNICA[tecnica_corrente]
+	var danno_bosco := 1.0 - 0.25 * selvaggina
+	var conc := 1.0 + concime
 	for i in campi:
-		attesa += _resa_attesa(i)
-	_serviti_fermi = false
+		var danni := danno_bosco if _campi_al_bosco.has(i) else 1.0
+		attesa += RESA_CAMPO * (fe[i] / 255.0 * 1.2) * 0.95 * (0.85 + 0.15 * (aq[i] / 255.0)) * tec_a * danni * conc / AREA_CELLA
+	if misura_tempi:
+		_segna_tempo("dissoda: rese attese", _t_attese)
+	var _t_cand := Time.get_ticks_usec() if misura_tempi else 0
 	var mancante := fabbisogno - attesa
 	_attesa_campi = attesa
 	# Quanta terra resta da dissodare (per il freno della crescita): si conta ogni anno se servono
@@ -1344,14 +1372,25 @@ func _dissoda_zona() -> int:
 	for i in campi:
 		gia[i] = true
 	_segna_px_case()
+	# Come motivo_campo(p) != "", senza chiamate per ogni punto (01/12/2026, voce I.9).
+	var tipi := dati.tipo
+	var mpp := dati.metri_per_px
+	var portata := raggio_contado() + 0.5
+	var px_granaio := px_da_mondo(granaio.x, granaio.y) if granaio.x >= 0 else Vector2i(-99999, -99999)
 	for i in zona:
 		if gia.has(i):
 			continue
-		var p := px_di(i)
-		if mondo_di_px(p).distance_to(c) < libero or motivo_campo(p) != "":
+		var p := Vector2i(i % n, i / n)
+		var dc := (Vector2(p) * mpp).distance_to(c)
+		if dc < libero:
+			continue
+		var t := tipi[i]
+		if not (t == MappaDati.TERRA or t == MappaDati.GESSI) or _px_case.has(p) or p == px_granaio or dc > portata or bosco_sacro.has(i):
 			continue
 		candidati.append(i)
 	_px_case_fermi = false
+	if misura_tempi:
+		_segna_tempo("dissoda: terra libera", _t_cand)
 	_zona_libera = candidati.size()
 	if mancante <= 0.0:
 		zona_piena = false
@@ -1437,9 +1476,11 @@ func motivo_sentiero(a: Vector2i, b: Vector2i) -> String:
 	if not puo_cominciare_sentiero(a):
 		return FUORI_TERRITORIO_INIZIO
 	if not nel_territorio(b):
+		if epoca >= 2:
+			return "Fuori dal territorio: un sentiero arriva fino alla linea tratteggiata (oggi %d m dal villaggio, oltre il contado verso la valle) o a un edificio del villaggio." % roundi(raggio_sentieri())
 		return "Fuori dal territorio: un sentiero arriva nel contado (la linea tratteggiata, oggi %d m dal villaggio) o a un edificio del villaggio, come una legnaia lontana." % roundi(raggio_contado())
-	if sentieri.size() + nuovi > MAX_SENTIERO:
-		return "Sentieri lunghi al massimo %d km in tutto." % roundi(MAX_SENTIERO * dati.metri_per_px / 1000.0)
+	if sentieri.size() + nuovi > max_sentiero():
+		return "Sentieri lunghi al massimo %d km in tutto." % roundi(max_sentiero() * dati.metri_per_px / 1000.0)
 	return ""
 
 
@@ -1454,6 +1495,16 @@ const VICINO_EDIFICIO_SENTIERO := 150.0
 const FUORI_TERRITORIO_INIZIO := "Fuori dal territorio: un sentiero comincia nel contado (la linea tratteggiata), sulla rete o a un edificio del villaggio."
 
 
+## Quanti pixel di sentiero si possono tracciare in tutto: il doppio dall'epoca 2.
+func max_sentiero() -> int:
+	return MAX_SENTIERO_EPOCA2 if epoca >= 2 else MAX_SENTIERO
+
+
+## Fin dove arrivano i sentieri dal centro: il contado, e dall'epoca 2 anche oltre, verso la valle.
+func raggio_sentieri() -> float:
+	return raggio_contado() + (OLTRE_CONTADO_SENTIERI if epoca >= 2 else 0.0)
+
+
 func puo_cominciare_sentiero(p: Vector2i) -> bool:
 	return p == centro or nel_territorio(p) or sentieri.has(px(p))
 
@@ -1462,7 +1513,7 @@ func nel_territorio(p: Vector2i) -> bool:
 	if not fondato:
 		return false
 	var w := mondo_di_px(p)
-	if w.distance_to(mondo_di_px(centro)) <= raggio_contado() + dati.metri_per_px * 0.5:
+	if w.distance_to(mondo_di_px(centro)) <= raggio_sentieri() + dati.metri_per_px * 0.5:
 		return true
 	var punti: Array = []
 	for e in legnaie + capanni + poste + officine:
@@ -1516,10 +1567,13 @@ func motivo_granaio(punto: Vector2) -> String:
 		return "Il granaio si apre con la tappa \"%s\" (%d abitanti)." % [TAPPE[tappa_di("granaio")]["nome"], TAPPE[tappa_di("granaio")]["abitanti"]]
 	if legna < COSTO_GRANAIO:
 		return "Servono %d di legna per costruire il granaio (ora %d)." % [roundi(COSTO_GRANAIO), floori(legna)]
+	punto = angolo_legnaia(punto)
 	var p := px_da_mondo(punto.x, punto.y)
 	var i := px(p)
 	if not edificabile(i) or campi.has(i) or sentieri.has(i) or cheb(p, centro) > 2 * PX_CELLA or p == centro:
 		return "Il granaio va costruito su terra libera, vicino al centro del villaggio (entro 320 m)."
+	if not _quattro_lotti_liberi(punto):
+		return "Il granaio occupa quattro lotti, tutti su terra asciutta e libera."
 	return ""
 
 
@@ -1527,9 +1581,9 @@ func costruisci_granaio(punto: Vector2) -> String:
 	var m := motivo_granaio(punto)
 	if m != "":
 		return m
-	var l := lotto_da_mondo(punto.x, punto.y)
-	case = case.filter(func(c: Vector2i) -> bool: return cheb(c, l) > 1)
-	granaio = centro_lotto(l)
+	var angolo := angolo_legnaia(punto)
+	case = case.filter(func(c: Vector2i) -> bool: return not _lotto_presso_legnaia(angolo, c))
+	granaio = angolo
 	legna -= COSTO_GRANAIO
 	cantiere_granaio = ANNI_CANTIERE_GRANAIO
 	_scrivi("Si comincia a costruire il granaio: servono %d anni di lavoro." % ANNI_CANTIERE_GRANAIO)
@@ -2034,7 +2088,7 @@ func case_vicine_al_forno(punto: Vector2) -> Array:
 	return case.filter(func(l: Vector2i) -> bool: return centro_lotto(l).distance_to(punto) < DISTANZA_FUOCO)
 
 
-func officina_vicina(punto: Vector2, raggio := 12.0) -> int:
+func officina_vicina(punto: Vector2, raggio := 24.0) -> int:
 	for k in officine.size():
 		if (officine[k]["punto"] as Vector2).distance_to(punto) <= raggio:
 			return k
@@ -2052,10 +2106,13 @@ func motivo_officina(punto: Vector2) -> String:
 	# l'officina si paga anche con la legna tagliata quest'anno (27/11/2026, proposta di Claude).
 	if legna + ultima_legna < COSTO_OFFICINA:
 		return "Servono %d di legna per l'officina (ora %d, più %d tagliata quest'anno)." % [roundi(COSTO_OFFICINA), floori(legna), floori(ultima_legna)]
+	punto = angolo_legnaia(punto)
 	var p := px_da_mondo(punto.x, punto.y)
 	var i := px(p)
 	if not edificabile(i) or campi.has(i) or sentieri.has(i) or p == centro:
 		return "L'officina va su terra asciutta e libera, non su campi o sentieri."
+	if not _quattro_lotti_liberi(punto):
+		return "L'officina occupa quattro lotti, tutti su terra asciutta e libera."
 	if punto.distance_to(mondo_di_px(centro)) > DISTANZA_OFFICINA:
 		return "L'officina va entro %d m dal centro del villaggio." % roundi(DISTANZA_OFFICINA)
 	return ""
@@ -2065,9 +2122,9 @@ func costruisci_officina(punto: Vector2) -> String:
 	var m := motivo_officina(punto)
 	if m != "":
 		return m
-	var l := lotto_da_mondo(punto.x, punto.y)
-	case = case.filter(func(c: Vector2i) -> bool: return cheb(c, l) > 1)
-	officine.append({"punto": centro_lotto(l), "cantiere": ANNI_CANTIERE_OFFICINA, "lavoro": "attrezzi"})
+	var angolo := angolo_legnaia(punto)
+	case = case.filter(func(c: Vector2i) -> bool: return not _lotto_presso_legnaia(angolo, c))
+	officine.append({"punto": angolo, "cantiere": ANNI_CANTIERE_OFFICINA, "lavoro": "attrezzi"})
 	var dalla_scorta := minf(legna, COSTO_OFFICINA)
 	legna -= dalla_scorta
 	legna_da_scontare += COSTO_OFFICINA - dalla_scorta
@@ -2436,7 +2493,7 @@ func _disponi_nelle_zone(servono: int, ci_sono: int, occupati: Dictionary, paga:
 	for l in zona_abitato:
 		if occupati.has(l) or macerie.has(l) or cheb(l, granaio_l) <= 1 or cheb(l, sacro_l) <= 1 or _vicino_a_legnaia(l):
 			continue
-		if officina_vicina(centro_lotto(l), 15.0) >= 0:
+		if officina_vicina(centro_lotto(l), 30.0) >= 0:
 			continue
 		var w := centro_lotto(l)
 		var i := px(px_da_mondo(w.x, w.y))
@@ -2510,7 +2567,8 @@ static func chiave_tratto(t: Array) -> Vector4i:
 ## La rete dei sentieri come grafo: pixel -> vicini (anche in diagonale), con il centro.
 func rete() -> Dictionary:
 	var firma := hash([sentieri.hash(), centro])
-	if firma == _firma_rete:
+	# (I secchi mancano nei salvataggi di prima del 01/12/2026: allora si rifà tutto.)
+	if firma == _firma_rete and _ordine_rete.size() == _padri.size():
 		return _rete
 	_firma_rete = firma
 	_rete = {}
@@ -2543,19 +2601,43 @@ func rete() -> Dictionary:
 				if not _padri.has(j):
 					_padri[j] = i
 					coda.append(j)
+	_ordine_rete = PackedInt32Array()
+	_pos_rete = PackedVector2Array()
+	_secchi_rete = {}
+	for i in _padri:
+		var w := mondo_di_px(px_di(i))
+		var k := Vector2i(floori(w.x / SECCHIO_RETE), floori(w.y / SECCHIO_RETE))
+		if not _secchi_rete.has(k):
+			_secchi_rete[k] = PackedInt32Array()
+		var lista: PackedInt32Array = _secchi_rete[k]
+		lista.append(_ordine_rete.size())
+		_secchi_rete[k] = lista
+		_ordine_rete.append(i)
+		_pos_rete.append(w)
 	return _rete
 
 
 ## Il punto della rete collegato al centro più vicino a `w` (metri), entro `entro`; -1 se nessuno.
 func nodo_vicino(w: Vector2, entro: float) -> int:
 	rete()
+	# Solo i secchi entro `entro`; a pari distanza vince il primo nell'ordine dei cammini, come
+	# quando si guardavano tutti i punti uno dopo l'altro.
 	var migliore := -1
+	var indice := 1 << 30
 	var dm := entro
-	for i in _padri:
-		var d := mondo_di_px(px_di(i)).distance_to(w)
-		if d < dm:
-			dm = d
-			migliore = i
+	var r := ceili(entro / SECCHIO_RETE)
+	var k0 := Vector2i(floori(w.x / SECCHIO_RETE), floori(w.y / SECCHIO_RETE))
+	for dy in range(-r, r + 1):
+		for dx in range(-r, r + 1):
+			var lista = _secchi_rete.get(k0 + Vector2i(dx, dy))
+			if lista == null:
+				continue
+			for j in (lista as PackedInt32Array):
+				var d := _pos_rete[j].distance_to(w)
+				if d < dm or (d == dm and j < indice and migliore >= 0):
+					dm = d
+					indice = j
+					migliore = _ordine_rete[j]
 	return migliore
 
 
@@ -2629,7 +2711,11 @@ func _aggiorna_traffico() -> void:
 	if not fondato or sentieri.is_empty():
 		_aggiorna_strade()
 		return
+	var _t_rete := Time.get_ticks_usec() if misura_tempi else 0
 	rete()
+	if misura_tempi:
+		_segna_tempo("traffico: rete", _t_rete)
+	var _t_mete := Time.get_ticks_usec() if misura_tempi else 0
 	var c := mondo_di_px(centro)
 	# Mete raggruppate in riquadri di 160 m: posizione media e persone.
 	var gruppi := {}
@@ -2658,6 +2744,9 @@ func _aggiorna_traffico() -> void:
 	for k in casali.size():
 		var nel := case_casale.values().count(k)
 		aggiungi.call(centro_lotto(casali[k]), nel * ABITANTI_PER_CASA * 0.5)
+	if misura_tempi:
+		_segna_tempo("traffico: mete", _t_mete)
+	var _t_cammini := Time.get_ticks_usec() if misura_tempi else 0
 	for k in gruppi:
 		var g: Array = gruppi[k]
 		var w: Vector2 = g[0] / float(g[1])
@@ -2670,7 +2759,12 @@ func _aggiorna_traffico() -> void:
 		while i != -1 and i != px(centro):
 			traffico[i] = float(traffico.get(i, 0.0)) + float(g[1])
 			i = _padri.get(i, -1)
+	if misura_tempi:
+		_segna_tempo("traffico: cammini", _t_cammini)
+	var _t_strade := Time.get_ticks_usec() if misura_tempi else 0
 	_aggiorna_strade()
+	if misura_tempi:
+		_segna_tempo("traffico: strade", _t_strade)
 
 
 func _aggiorna_strade() -> void:
@@ -2853,7 +2947,9 @@ func legno_in_piedi(i: int) -> bool:
 
 
 ## La legnaia occupa due lotti per due (richiesta di Fede del 28/11/2026): sta sull'incrocio di
-## quattro lotti, il più vicino al punto scelto.
+## quattro lotti, il più vicino al punto scelto. Dal 01/12/2026 anche granaio e officina (Fede:
+## "modelli 2x2 per gli edifici, come legnaia"); capanno e posta hanno il cortile di due lotti per
+## due dietro la riva o il margine (`centro_cortile`).
 func angolo_legnaia(punto: Vector2) -> Vector2:
 	return Vector2(roundf(punto.x / LOTTO), roundf(punto.y / LOTTO)) * LOTTO
 
@@ -2867,6 +2963,26 @@ func lotto_legnaia(p: Vector2) -> Vector2i:
 func _lotto_presso_legnaia(p: Vector2, l: Vector2i) -> bool:
 	var a := lotto_legnaia(p)
 	return l.x >= a.x - 1 and l.x <= a.x + 2 and l.y >= a.y - 1 and l.y <= a.y + 2
+
+
+## I quattro lotti di un edificio due per due sono tutti su terra asciutta e libera?
+func _quattro_lotti_liberi(angolo: Vector2) -> bool:
+	var a := lotto_legnaia(angolo)
+	for d in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+		var w := centro_lotto(a + d)
+		if w.x < 0.0 or w.y < 0.0 or w.x > dati.lato_metri() or w.y > dati.lato_metri():
+			return false
+		var i := px(px_da_mondo(w.x, w.y))
+		if not edificabile(i) or campi.has(i):
+			return false
+	return true
+
+
+## Capanno e posta: il punto è sulla riva o al margine del bosco, il cortile di due lotti per due sta
+## dietro, verso la terra aperta (01/12/2026).
+const PROFONDITA_CORTILE := 20.0
+func centro_cortile(e: Dictionary) -> Vector2:
+	return (e["punto"] as Vector2) - (e["verso"] as Vector2) * PROFONDITA_CORTILE
 
 
 func motivo_legnaia(punto: Vector2) -> String:
@@ -3452,7 +3568,7 @@ func posa_capanno(puntatore: Vector2) -> Dictionary:
 		if acqua != "":
 			break
 	var esito := {"punto": migliore, "verso": verso, "acqua": acqua if acqua != "" else "torrente", "motivo": ""}
-	esito["motivo"] = _motivo_edificio(migliore, capanni, "C'è già un capanno qui.")
+	esito["motivo"] = _motivo_edificio(esito, capanni, "C'è già un capanno qui.")
 	return esito
 
 
@@ -3490,15 +3606,25 @@ func posa_posta(puntatore: Vector2) -> Dictionary:
 				verso_migliore = v
 	if migliore == Vector2.INF:
 		return {"motivo": "Serve il margine di un bosco, entro %d m." % roundi(AGGANCIO_MARGINE)}
-	return {"punto": migliore, "verso": verso_migliore, "motivo": _motivo_edificio(migliore, poste, "C'è già una posta qui.")}
+	var esito := {"punto": migliore, "verso": verso_migliore}
+	esito["motivo"] = _motivo_edificio(esito, poste, "C'è già una posta qui.")
+	return esito
 
 
-func _motivo_edificio(punto: Vector2, elenco: Array, gia: String) -> String:
+func _motivo_edificio(posa: Dictionary, elenco: Array, gia: String) -> String:
+	var punto: Vector2 = posa["punto"]
 	if punto.distance_to(mondo_di_px(centro)) > DISTANZA_MASSIMA_RISORSE:
 		return "Troppo lontano dal villaggio: va entro %d m dal centro." % roundi(DISTANZA_MASSIMA_RISORSE)
+	var cortile := centro_cortile(posa)
 	for e in elenco:
 		if (e["punto"] as Vector2).distance_to(punto) < 8.0:
 			return gia
+		# Il cortile di due lotti per due (01/12/2026): non uno sopra l'altro.
+		if centro_cortile(e).distance_to(cortile) < 2.0 * LOTTO:
+			return "Troppo vicino a un altro: il cortile occupa due lotti per due."
+	var i := px(px_da_mondo(cortile.x, cortile.y))
+	if cortile.x < 0.0 or cortile.y < 0.0 or cortile.x > dati.lato_metri() or cortile.y > dati.lato_metri() or not edificabile(i) or dati.distanza_riva(cortile.x, cortile.y) < 8.0:
+		return "Dietro serve terra asciutta per il cortile (due lotti per due)."
 	return ""
 
 
@@ -3511,7 +3637,7 @@ func costruisci_capanno(puntatore: Vector2) -> String:
 	legna -= COSTO_EDIFICIO_RISORSE
 	capanni.append({"punto": posa["punto"], "verso": posa["verso"], "acqua": posa["acqua"], "cantiere": ANNI_CANTIERE_RISORSE, "preso": 0.0, "offerta": 0.0})
 	_scrivi("Si comincia a costruire un capanno da pesca sulla riva del %s." % posa["acqua"])
-	_dopo_edificio_risorse(posa["punto"])
+	_dopo_edificio_risorse(centro_cortile(posa))
 	return ""
 
 
@@ -3524,14 +3650,14 @@ func costruisci_posta(puntatore: Vector2) -> String:
 	legna -= COSTO_EDIFICIO_RISORSE
 	poste.append({"punto": posa["punto"], "verso": posa["verso"], "cantiere": ANNI_CANTIERE_RISORSE, "preso": 0.0, "offerta": 0.0})
 	_scrivi("Si comincia a costruire una posta di caccia al margine del bosco.")
-	_dopo_edificio_risorse(posa["punto"])
+	_dopo_edificio_risorse(centro_cortile(posa))
 	return ""
 
 
 ## Un edificio nuovo: le case non gli nascono sopra e i riquadri attorno si contano subito.
 func _dopo_edificio_risorse(punto: Vector2) -> void:
 	var l := lotto_da_mondo(punto.x, punto.y)
-	case = case.filter(func(c: Vector2i) -> bool: return cheb(c, l) > 0)
+	case = case.filter(func(c: Vector2i) -> bool: return cheb(c, l) > 1)
 	_conta_riquadri()
 	disponi_case()
 
@@ -4325,6 +4451,16 @@ func _applica_scelta(tipo: String, o: String) -> void:
 
 # ---------- un anno ----------
 
+## Misura del costo dell'anno (01/12/2026, voce I.9 del todo): con misura_tempi acceso passo()
+## somma in `tempi` i microsecondi delle sue parti più pesanti (test/misura_passo.gd).
+var misura_tempi := false
+var tempi := {}
+
+
+func _segna_tempo(nome: String, da: int) -> void:
+	tempi[nome] = int(tempi.get(nome, 0)) + Time.get_ticks_usec() - da
+
+
 func passo() -> void:
 	if not fondato or finito or in_attesa():
 		return
@@ -4396,14 +4532,23 @@ func passo() -> void:
 	# era venuto prima della politica).
 	if anno > ANNO_INIZIO + 10 and sbloccato("stranieri") and not in_attesa() and rng_stranieri.randf() < PROB_STRANIERI * abbondanza:
 		_arrivo_stranieri()
+	var _t_scorrerie := Time.get_ticks_usec() if misura_tempi else 0
 	_scorrerie()
+	if misura_tempi:
+		_segna_tempo("scorrerie", _t_scorrerie)
+	var _t_soglia := Time.get_ticks_usec() if misura_tempi else 0
 	_soglia()
+	if misura_tempi:
+		_segna_tempo("soglia", _t_soglia)
 	if anni_sapere > 0:
 		anni_sapere -= 1
 	braccia_ammodernamento = 0.0
 	if ammodernamenti["agricolo"]:
 		_ammoderna()
+	var _t_dissoda_zona := Time.get_ticks_usec() if misura_tempi else 0
 	_dissoda_zona()
+	if misura_tempi:
+		_segna_tempo("dissoda_zona", _t_dissoda_zona)
 	if cantiere_granaio > 0:
 		cantiere_granaio -= 1
 		if cantiere_granaio == 0:
@@ -4421,8 +4566,14 @@ func passo() -> void:
 	var in_cantiere := func(e: Dictionary) -> bool: return int(e["cantiere"]) > 0
 	var cantieri := (1 if cantiere_granaio > 0 else 0) + (1 if cantiere_luogo_sacro > 0 else 0) + (1 if cantiere_torre > 0 else 0) + legnaie.filter(in_cantiere).size() + poste.filter(in_cantiere).size() + capanni.filter(in_cantiere).size() + officine.filter(in_cantiere).size()
 	# Officina del fabbro (epoca 2): cantiere, metallo, carbone, attrezzi e armi; il recinto.
+	var _t_lavora_officine := Time.get_ticks_usec() if misura_tempi else 0
 	_lavora_officine()
+	if misura_tempi:
+		_segna_tempo("lavora_officine", _t_lavora_officine)
+	var _t_lavora_recinto := Time.get_ticks_usec() if misura_tempi else 0
 	_lavora_recinto()
+	if misura_tempi:
+		_segna_tempo("lavora_recinto", _t_lavora_recinto)
 	if recinto_tracciato() and not recinto_pronto():
 		cantieri += 1
 	var lavoro: float = (0.9 + 0.2 * consenso["famiglie"] / 100.0) * (1.0 - 0.05 * mini(cantieri, 3))
@@ -4436,22 +4587,45 @@ func passo() -> void:
 	# Le braccia si contano in campi a zappa: un campo con una tecnica nuova ne chiede meno
 	# (BRACCIA_TECNICA); chi ammoderna non lavora i campi quell'anno.
 	var lavoro_campi := maxf(float(lavorabili) - braccia_ammodernamento, 0.0)
+	var _t_raccolto := Time.get_ticks_usec() if misura_tempi else 0
 	var ordinati := campi.duplicate()
 	# Si lavorano prima i campi che rendono di più.
 	# (Il valore di ogni campo si calcola una volta sola prima di ordinare: stesso ordine di prima.)
 	var valore := {}
+	var fe_r := dati.fertilita
 	for i in ordinati:
-		valore[i] = fert(i) * fattore_stanchezza(i)
+		valore[i] = (fe_r[i] / 255.0 * 1.2) * 1.0  # fert(i) * fattore_stanchezza(i), che vale 1
 	ordinati.sort_custom(func(a: int, b: int) -> bool: return valore[a] > valore[b])
 	var raccolto := 0.0
 	raccolto_potenziale = 0.0
 	var lavorati := {}
+	var _t_aggiorna_campi_serviti := Time.get_ticks_usec() if misura_tempi else 0
 	_aggiorna_campi_serviti()
+	if misura_tempi:
+		_segna_tempo("aggiorna_campi_serviti", _t_aggiorna_campi_serviti)
 	_serviti_fermi = true
 	var n_lavorati := 0
+	# Come _resa(i) campo per campo, con i fattori dell'anno calcolati una volta sola (01/12/2026,
+	# voce I.9: stesse moltiplicazioni nello stesso ordine, stessi risultati).
+	var aq_s := dati.acqua_stagionale
+	var aq_a := dati.acqua
+	var fam := 1.0 + 0.12 * efficacia_usanze() if politica("raccolto") == "famiglie" else 1.0
+	var conc_r := 1.0 + concime
+	var sapere := 1.08 if anni_sapere > 0 else 1.0
+	var danno_b := 1.0 - 0.25 * selvaggina
 	for k in ordinati.size():
 		var i: int = ordinati[k]
-		var r := _resa(i)
+		var r := 0.0
+		if not allagati.has(i):
+			var fattore := 0.0
+			if siccita > 0:
+				fattore = (0.25 + 0.5 * (aq_a[i] / 255.0)) if siccita_grave else (0.35 + 0.6 * (aq_a[i] / 255.0))
+			else:
+				fattore = clima * (0.85 + 0.15 * (aq_s[i] / 255.0))
+			var vie := 1.0 + (BONUS_STRADA if _campi_strada.has(i) else (BONUS_SENTIERO if _campi_serviti.has(i) else 0.0))
+			var danni := danno_b if _campi_al_bosco.has(i) else 1.0
+			r = RESA_CAMPO * (fe_r[i] / 255.0 * 1.2) * fattore * fam * (BONUS_LIMO if limo.has(i) else 1.0) * conc_r \
+				* sapere * RESA_TECNICA[_tecnica_campi.get(i, 0)] * vie * danni / AREA_CELLA
 		raccolto_potenziale += r
 		var fatica: float = BRACCIA_TECNICA[tecnica_campo(i)]
 		if lavoro_campi >= fatica:
@@ -4464,7 +4638,12 @@ func passo() -> void:
 	raccolto *= 1.0 + BONUS_CAMPI * attrezzi
 	ultimo_raccolto = raccolto
 	ultimi_lavorati = n_lavorati
+	if misura_tempi:
+		_segna_tempo("raccolto (con campi serviti)", _t_raccolto)
+	var _t_pascola := Time.get_ticks_usec() if misura_tempi else 0
 	_pascola(lavorati)
+	if misura_tempi:
+		_segna_tempo("pascola", _t_pascola)
 	var piu_braccia := 1.0 if fonti["agricoltura"] else 1.5
 	# Caccia, raccolta e pesca (economia mista): la selvaggina cala se si caccia troppo e ricresce
 	# lentamente; boschi e acque si ricontano ogni 5 anni (tagli e campi tolgono bosco).
@@ -4477,7 +4656,10 @@ func passo() -> void:
 	_anni_risorse -= 1
 	# Le scorte lasciate stare si riprendono; poi lavorano poste e capanni (pieni), e le famiglie
 	# cacciano e pescano attorno al villaggio con ciò che resta (un terzo).
+	var _t_avanza_cantieri_risorse := Time.get_ticks_usec() if misura_tempi else 0
 	_avanza_cantieri_risorse()
+	if misura_tempi:
+		_segna_tempo("avanza_cantieri_risorse", _t_avanza_cantieri_risorse)
 	_riprendi_scorte(scorta_selvaggina, RIPRESA_SELVAGGINA)
 	_riprendi_scorte(scorta_pesce, RIPRESA_PESCE)
 	var esito_caccia := _caccia_o_pesca(true, pop * QUOTA_CACCIA * piu_braccia if fonti["caccia"] else 0.0)
@@ -4507,9 +4689,15 @@ func passo() -> void:
 	consumo_focolari = 0.0
 	consumo_legna = case.size() * COSTO_CASA / float(ANNI_VITA_CASA) + legna_da_scontare
 	legna_da_scontare = 0.0
+	var _t_lavora_legnaie := Time.get_ticks_usec() if misura_tempi else 0
 	_lavora_legnaie()
+	if misura_tempi:
+		_segna_tempo("lavora_legnaie", _t_lavora_legnaie)
 	legna = clampf(legna + ultima_legna - consumo_legna, 0.0, massimo_legna())
+	var _t_aggiorna_traffico := Time.get_ticks_usec() if misura_tempi else 0
 	_aggiorna_traffico()
+	if misura_tempi:
+		_segna_tempo("aggiorna_traffico", _t_aggiorna_traffico)
 	# Cibo. Le annate magre fanno parte del ciclo normale: si vedono solo nelle scorte, senza avvisi
 	# (decisione di Fede del 25/11/2026). La carestia arriva quando le scorte finiscono.
 	var consumo := pop * (0.8 if razionamento > 0 else 1.0)
@@ -4572,10 +4760,16 @@ func passo() -> void:
 			_scrivi("Un'estate di febbri: molti si ammalano.")
 	salute = clampf(salute, 0.0, 100.0)
 	# Popolazione: le nascite seguono l'abbondanza (decisione di Fede del 25/11/2026).
+	var _t_aggiorna_abbondanza := Time.get_ticks_usec() if misura_tempi else 0
 	_aggiorna_abbondanza()
+	if misura_tempi:
+		_segna_tempo("aggiorna_abbondanza", _t_aggiorna_abbondanza)
 	abbondanza_lenta += (abbondanza - abbondanza_lenta) / ANNI_NASCITE
 	anni_deficit = anni_deficit + 1 if raccolto + ultima_caccia + ultima_pesca + cibo_animali < consumo else 0
+	var _t_aggiorna_freni_crescita := Time.get_ticks_usec() if misura_tempi else 0
 	_aggiorna_freni_crescita()
+	if misura_tempi:
+		_segna_tempo("aggiorna_freni_crescita", _t_aggiorna_freni_crescita)
 	if carestia == 0.0:
 		var spinta := (abbondanza_lenta - SOGLIA_CRESCITA) / (1.0 - SOGLIA_CRESCITA)
 		# Le famiglie nuove (un campo e un tetto) frenano solo la crescita, non il calo.
@@ -4584,7 +4778,10 @@ func passo() -> void:
 		pop *= 1.0 + CRESCITA_MASSIMA * spinta
 	if salute < 35.0:
 		pop *= 0.98
+	var _t_aggiorna_consenso := Time.get_ticks_usec() if misura_tempi else 0
 	_aggiorna_consenso()
+	if misura_tempi:
+		_segna_tempo("aggiorna_consenso", _t_aggiorna_consenso)
 	# Famiglie molto scontente: qualcuna se ne va da sola, poche alla volta.
 	if consenso["famiglie"] < 30.0 and pop > 20.0 and rng.randf() < 0.1:
 		pop -= ABITANTI_PER_CASA
@@ -4594,14 +4791,23 @@ func passo() -> void:
 	if passo_contado > _contado_annunciato and passo_contado > CONTADO_MIN:
 		_scrivi("Il villaggio cresce: ora si coltiva fino a %d m dal centro." % roundi(passo_contado), "buono")
 	_contado_annunciato = maxf(_contado_annunciato, passo_contado)
+	var _t_aggiorna_tappa := Time.get_ticks_usec() if misura_tempi else 0
 	_aggiorna_tappa()
+	if misura_tempi:
+		_segna_tempo("aggiorna_tappa", _t_aggiorna_tappa)
 	memoria = maxf(0.0, memoria - 1.5)
 	for l in macerie.keys():
 		macerie[l] -= 1
 		if macerie[l] <= 0:
 			macerie.erase(l)
+	var _t_disponi_case := Time.get_ticks_usec() if misura_tempi else 0
 	disponi_case(true)
+	if misura_tempi:
+		_segna_tempo("disponi_case", _t_disponi_case)
+	var _t_aggiorna_prestigio := Time.get_ticks_usec() if misura_tempi else 0
 	_aggiorna_prestigio()
+	if misura_tempi:
+		_segna_tempo("aggiorna_prestigio", _t_aggiorna_prestigio)
 	# Villaggio affollato (dal 25/11/2026 una politica, non una pausa): quando mancano case per più
 	# di un sesto delle famiglie, ogni dieci anni l'abitato si allarga oppure qualcuno emigra.
 	if sbloccato("affollati") and affollamento > 0.15 and (anno - ANNO_INIZIO) % 10 == 0:
@@ -4638,7 +4844,10 @@ func passo() -> void:
 		if arr_g.size() > 30:
 			arr_g.pop_front()
 	anno += 1
+	var _t_aggiorna_decenni := Time.get_ticks_usec() if misura_tempi else 0
 	_aggiorna_decenni()
+	if misura_tempi:
+		_segna_tempo("aggiorna_decenni", _t_aggiorna_decenni)
 	if epoca == 1 and anno >= ANNO_FINE and not finito:
 		_fine()
 	if epoca == 2 and anno >= ANNO_FINE_EPOCA2 and not finito:
@@ -5161,8 +5370,17 @@ func _segna_casa(l: Vector2i) -> void:
 
 ## Prestigio delle famiglie (nascosto, per l'epoca 2): ogni anno un po' di più a chi abita vicino al
 ## focolare e al luogo sacro; con il raccolto alle famiglie anche gli animali, che vanno di più a chi
-## ha già più prestigio. Cresce con gli anni, quindi le famiglie dei fondatori partono avanti.
+## ha già più prestigio. Conta solo dall'epoca 2 (Fede, 01/12/2026): nel villaggio ogni casa resta a
+## zero, così i fondatori non arrivano all'evento soglia con millenni di prestigio accumulato e la
+## divisione in eminenti e comuni nasce da come si gioca l'abitato.
 func _aggiorna_prestigio() -> void:
+	if epoca < 2:
+		var zero := {}
+		for l in case:
+			zero[l] = 0.0
+		prestigio_case = zero
+		_aggiorna_eminenti()
+		return
 	var c := mondo_di_px(centro)
 	var sacro := luogo_sacro_pronto()
 	var alle_famiglie := politica("raccolto") == "famiglie" and capi >= 1.0
@@ -5231,7 +5449,7 @@ func _aggiorna_eminenti() -> void:
 		alte += float(prestigio_case.get(ordine[k], 0.0))
 	quota_prestigio = alte / totale if totale > 0.0 else 0.0
 	if not famiglie_divise:
-		if quota_prestigio < SOGLIA_DIVISIONE:
+		if quota_prestigio < SOGLIA_DIVISIONE or float(prestigio_case.get(ordine[0], 0.0)) < PRESTIGIO_DIVISIONE:
 			return
 		famiglie_divise = true
 		anno_divisione = anno
@@ -5333,12 +5551,16 @@ func umore_famiglie() -> Dictionary:
 	return out
 
 
+## Lotti dove le case non nascono: attorno agli edifici di due lotti per due (legnaie, granaio,
+## officina) e ai cortili di capanni e poste.
 func _vicino_a_legnaia(l: Vector2i) -> bool:
-	for g in legnaie:
+	for g in legnaie + officine:
 		if _lotto_presso_legnaia(g["punto"], l):
 			return true
+	if granaio.x >= 0 and _lotto_presso_legnaia(granaio, l):
+		return true
 	for g in poste + capanni:
-		var p: Vector2 = g["punto"]
+		var p := centro_cortile(g)
 		if cheb(lotto_da_mondo(p.x, p.y), l) <= 1:
 			return true
 	return false

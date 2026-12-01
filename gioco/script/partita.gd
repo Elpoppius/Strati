@@ -1874,7 +1874,7 @@ func clic_sulla_mappa(pos_schermo: Vector2, lotto: Vector2i) -> void:
 		if kl >= 0:
 			apri_legnaia(kl)
 			return
-		var ko := sim.officina_vicina(Vector2(p.x, p.z), 14.0)
+		var ko := sim.officina_vicina(Vector2(p.x, p.z), 24.0)
 		if ko >= 0:
 			apri_officina(ko)
 			return
@@ -1901,10 +1901,10 @@ func selezionabile(pos_schermo: Vector2, punto: Vector2, lotto: Vector2i) -> Dic
 	if kl >= 0:
 		var pl: Vector2 = sim.legnaie[kl]["punto"]
 		return {"lotto": sim.lotto_legnaia(pl), "lati": 2}
-	var ko := sim.officina_vicina(punto, 14.0)
+	var ko := sim.officina_vicina(punto, 24.0)
 	if ko >= 0:
 		var po: Vector2 = sim.officine[ko]["punto"]
-		return {"lotto": sim.lotto_da_mondo(po.x, po.y)}
+		return {"lotto": sim.lotto_legnaia(po), "lati": 2}
 	var f: Dictionary = vista.persone.figura_sotto(scena.cam.camera, pos_schermo) if vista and vista.persone else {}
 	if not f.is_empty() and sim.case.has(f["lotto"]):
 		return {"lotto": f["lotto"]}

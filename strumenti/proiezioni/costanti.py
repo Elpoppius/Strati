@@ -35,6 +35,13 @@ def leggi(percorso: str = FILE) -> dict:
             v = _valuta(m.group(2), noti)
             if v is not None:
                 noti[m.group(1)] = v
+    # Le tappe stanno su più righe: si leggono a parte (nome, abitanti, cosa aprono).
+    with open(percorso, encoding="utf-8") as f:
+        testo = f.read()
+    blocco = re.search(r"^const TAPPE := \[(.*?)^\]", testo, re.S | re.M)
+    if blocco:
+        noti["TAPPE"] = [{"nome": n, "abitanti": int(a), "apre": re.findall(r'"([a-z_]+)"', apre)}
+                         for n, a, apre in re.findall(r'\{"nome": "([^"]+)", "abitanti": (\d+), "apre": \[([^\]]*)\]\}', blocco.group(1))]
     return noti
 
 

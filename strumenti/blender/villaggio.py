@@ -925,13 +925,128 @@ def roccia(nome, seme, dim):
     return base.unisci(nome, [sasso("roccia", dim, (0, 0, 0), m["pietra"], seme)])
 
 
+# ---------- edifici su due lotti per due (01/12/2026, Fede: "aggiungiamo anche modelli 2x2 per gli
+# edifici (granaio, posta, capanno, fabbro), come legnaia") ----------
+# L'edificio di prima resta al centro del modello (o sulla riva, per capanno e posta: lì il punto è
+# il bordo dell'acqua o del bosco e il cortile sta dietro, verso y negativo); attorno il cortile con
+# ciò che serve al suo lavoro, fino ai paletti agli angoli. Misure in unità del modello: il gioco le
+# scala (SCALA_EDIFICI in vista_villaggio.gd: 1,4 il granaio, 1,8 capanno e posta).
+
+def _sposta(ob, x, y, gradi=0.0, scala=1.0):
+    ob.location = (x, y, 0.0)
+    ob.rotation_euler = (0.0, 0.0, math.radians(gradi))
+    ob.scale = (scala, scala, scala)
+    return ob
+
+
+def _paletti_angoli(parti, m, rnd, x0, y0, x1, y1):
+    for x in (x0, x1):
+        for y in (y0, y1):
+            parti.append(base.cilindro_tra("paletto", (x, y, -0.1), (x + rnd.uniform(-0.05, 0.05), y, 0.9), 0.07, 0.06, m["corteccia"], lati=6))
+
+
+def _covone(parti, m, rnd, x, y, alto=1.4, r=0.6):
+    """Covone di paglia: un corpo cilindrico e la punta a cono."""
+    parti.append(base.cilindro_tra("covone", (x, y, 0.0), (x, y, alto * 0.6), r, r * 0.9, m["paglia"], lati=9))
+    parti.append(base.cilindro_tra("punta", (x, y, alto * 0.6), (x + rnd.uniform(-0.05, 0.05), y, alto), r * 0.95, 0.06, m["paglia"], lati=9))
+
+
+def granaio_cortile(nome, seme):
+    """Granaio su due lotti per due: il granaio su pali al centro, un secondo granaio più piccolo, le
+    fosse-silo, l'aia di terra battuta con i covoni, una catasta e i paletti agli angoli."""
+    m = materiali()
+    rnd = random.Random(seme)
+    parti = [base.granaio(nome + "_base", 3)]
+    parti.append(_sposta(base.granaio(nome + "_piccolo", 9), 6.2, -5.6, 90.0, 0.8))
+    for k, (x, y) in enumerate(((5.6, 4.6), (7.6, 2.4), (4.0, 7.2))):
+        parti.append(_sposta(fossa_silo(nome + "_silo%d" % k, seme + 10 + k), x, y))
+    aia = base.materiale("aia", "argilla", tinta=(0.5, 0.42, 0.32))
+    bm = bmesh.new()
+    bmesh.ops.create_circle(bm, cap_ends=True, segments=18, radius=3.4)
+    bmesh.ops.translate(bm, vec=Vector((-5.4, 4.6, 0.03)), verts=bm.verts)
+    parti.append(base.da_bmesh("aia", bm, aia, tile=1.0))
+    for k in range(7):
+        a = 2 * math.pi * k / 7 + rnd.uniform(-0.2, 0.2)
+        _covone(parti, m, rnd, -5.4 + 4.3 * math.cos(a), 4.6 + 4.3 * math.sin(a), rnd.uniform(1.2, 1.6), rnd.uniform(0.5, 0.65))
+    for k in range(3):
+        _covone(parti, m, rnd, -6.5 + k * 1.5, -6.8, 1.5, 0.6)
+    _catasta(parti, m, rnd, -1.2, -8.2, lungo=2.6)
+    for k in range(5):
+        parti.append(sasso("vaso", (0.45, 0.45, 0.55), (2.2 + k * 0.55, -2.6 + rnd.uniform(-0.15, 0.15), 0), m["argilla"], seme + 30 + k))
+    _paletti_angoli(parti, m, rnd, -10.5, -10.5, 10.5, 10.5)
+    return base.unisci(nome, parti)
+
+
+def _seccatoio_pesce(parti, m, rnd, x, y, pesce):
+    """Rastrelliera bassa per seccare il pesce: due cavalletti, due traverse, i pesci appesi."""
+    for dx in (-1.4, 1.4):
+        for dy in (-0.35, 0.35):
+            parti.append(base.cilindro_tra("gamba", (x + dx, y + dy, -0.1), (x + dx * 0.95, y, 1.5), 0.05, 0.045, m["corteccia"], lati=5))
+    for dz in (1.45, 1.05):
+        parti.append(base.cilindro_tra("traversa", (x - 1.6, y, dz), (x + 1.6, y, dz), 0.035, 0.035, m["legno"], lati=5))
+        for k in range(7):
+            xx = x - 1.2 + k * 0.4 + rnd.uniform(-0.05, 0.05)
+            parti.append(base.scatola("pesce", (0.07, 0.16, 0.34), (xx, y, dz - 0.2), pesce))
+
+
+def capanno_cortile(nome, seme):
+    """Capanno da pesca su due lotti per due: il capanno sulla riva (y positivo è l'acqua), dietro il
+    cortile con l'affumicatoio, le rastrelliere del pesce, una piroga in lavorazione sui cavalletti,
+    le nasse, la catasta, l'orto della famiglia e i paletti agli angoli."""
+    m = materiali()
+    rnd = random.Random(seme)
+    pesce = base.materiale("pesce", "pietra", tinta=(0.72, 0.74, 0.76))
+    vimini = base.materiale("vimini", "paglia", tinta=(0.62, 0.52, 0.36))
+    parti = [capanno_pesca(nome + "_base", 32)]
+    parti.append(_sposta(base.capanna_tonda(nome + "_affumicatoio", 1.7, 19), -5.8, -8.0))
+    parti.append(_sposta(focolare(nome + "_fuoco", seme + 3), -2.6, -10.2))
+    for k, (x, y) in enumerate(((3.6, -5.0), (3.6, -8.2), (7.4, -6.6))):
+        _seccatoio_pesce(parti, m, rnd, x, y, pesce)
+    # Piroga scavata in un tronco, sui cavalletti.
+    for dx in (-2.0, 2.0):
+        parti.append(base.cilindro_tra("cavalletto", (5.5 + dx, -13.0 - 0.5, -0.1), (5.5 + dx, -13.0, 0.75), 0.05, 0.05, m["corteccia"], lati=5))
+        parti.append(base.cilindro_tra("cavalletto", (5.5 + dx, -13.0 + 0.5, -0.1), (5.5 + dx, -13.0, 0.75), 0.05, 0.05, m["corteccia"], lati=5))
+    parti.append(base.cilindro_tra("piroga", (2.6, -13.0, 0.98), (8.4, -13.0, 0.98), 0.32, 0.26, m["corteccia"], lati=8, uv_tile=1.4))
+    parti.append(base.scatola("scavo", (5.2, 0.42, 0.1), (5.5, -13.0, 1.27), m["vano"]))
+    for k in range(5):
+        x, y = -7.0 + k * 0.9 + rnd.uniform(-0.1, 0.1), -14.2 + rnd.uniform(-0.3, 0.3)
+        parti.append(base.cilindro_tra("nassa", (x, y - 0.5, 0.3), (x, y + 0.6, 0.3), 0.3, 0.06, vimini, lati=8))
+    _catasta(parti, m, rnd, -1.0, -17.5, lungo=2.4)
+    _orto(parti, m, rnd, 3.0, -20.0, 8.2, -16.2)
+    _paletti_angoli(parti, m, rnd, -10.5, -21.5, 10.5, 0.8)
+    return base.unisci(nome, parti)
+
+
+def posta_cortile(nome, seme):
+    """Posta di caccia su due lotti per due: la posta al margine (y positivo è il bosco), dietro il
+    cortile con i telai delle pelli, la tettoia per affumicare la carne col fuoco, il recinto dei
+    cani, un palo con le corna, la catasta e i paletti agli angoli."""
+    m = materiali()
+    rnd = random.Random(seme)
+    parti = [posta_caccia(nome + "_base", 33)]
+    for k in range(4):
+        _rastrelliera(parti, m, rnd, -6.5 + k * 1.6, -6.0)
+    _tettoia(parti, m, rnd, -5.0, -14.5, 4.4, 2.2, 2.2)
+    parti.append(_sposta(focolare(nome + "_fuoco", seme + 3), -5.0, -11.4))
+    _recintino(parti, m, rnd, 6.0, -9.0, 2.4)
+    parti.append(base.cilindro_tra("palo_corna", (2.0, -4.5, -0.1), (2.0, -4.5, 2.6), 0.08, 0.07, m["corteccia"], lati=6))
+    osso = base.materiale("osso", "pietra", tinta=(0.82, 0.78, 0.68))
+    for lato in (-1, 1):
+        parti.append(base.cilindro_tra("corno", (2.0, -4.5, 2.5), (2.0 + 0.45 * lato, -4.4, 3.1), 0.05, 0.02, osso, lati=5))
+        parti.append(base.cilindro_tra("punta", (2.0 + 0.45 * lato, -4.4, 3.1), (2.0 + 0.7 * lato, -4.6, 3.5), 0.03, 0.012, osso, lati=4))
+    _catasta(parti, m, rnd, 6.0, -16.5, lungo=2.6)
+    _catasta(parti, m, rnd, 6.0, -18.2, lungo=2.2, file=(3, 2))
+    _paletti_angoli(parti, m, rnd, -10.5, -21.5, 10.5, 0.8)
+    return base.unisci(nome, parti)
+
+
 ASSET = [
     ("casa_lunga_piccola", lambda n: base.casa_lunga(n, 9.0, 5.0, 11)),
     ("casa_lunga_media", lambda n: base.casa_lunga(n, 12.0, 6.0, 1)),
     ("casa_lunga_grande", lambda n: base.casa_lunga(n, 18.0, 7.0, 13)),
     ("capanna_tonda", lambda n: base.capanna_tonda(n, 3.0, 2)),
     ("capanna_tonda_piccola", lambda n: base.capanna_tonda(n, 2.3, 14)),
-    ("granaio_su_pali", lambda n: base.granaio(n, 3)),
+    ("granaio_su_pali", lambda n: granaio_cortile(n, 3)),
     ("palizzata_tratto", lambda n: palizzata_tratto(n, 21)),
     ("palizzata_varco", lambda n: palizzata_varco(n, 22)),
     ("luogo_sacro", lambda n: luogo_sacro(n, 23)),
@@ -940,8 +1055,8 @@ ASSET = [
     ("recinto_animali", lambda n: recinto_animali(n, 26)),
     ("catasta_legna", lambda n: catasta_legna(n, 27)),
     ("legnaia", lambda n: legnaia(n, 31)),
-    ("capanno_pesca", lambda n: capanno_pesca(n, 32)),
-    ("posta_caccia", lambda n: posta_caccia(n, 33)),
+    ("capanno_pesca", lambda n: capanno_cortile(n, 32)),
+    ("posta_caccia", lambda n: posta_cortile(n, 33)),
     ("cantiere_granaio", lambda n: cantiere_granaio(n, 34)),
     ("cantiere_legnaia", lambda n: cantiere_legnaia(n, 35)),
     ("cantiere_capanno_pesca", lambda n: cantiere_capanno(n, 36)),

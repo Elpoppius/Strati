@@ -313,7 +313,7 @@ func _verifica_scorrerie(d: MappaDati) -> void:
 	s.anno = SimVillaggio.ANNO_SCORRERIE_FREQUENTI - 1
 	var rare := float(s.calcola_rischio_scorrerie()["p"])
 	s.anno = SimVillaggio.ANNO_SCORRERIE_FREQUENTI
-	controlla(is_equal_approx(float(s.calcola_rischio_scorrerie()["p"]), rare * 2.0), "dal 4300 a.C. le scorrerie sono il doppio")
+	controlla(is_equal_approx(float(s.calcola_rischio_scorrerie()["p"]), rare * 2.0), "dal 3500 a.C. le scorrerie sono il doppio")
 	s.anno = dopo
 	controlla(base > 0.0005 and base < SimVillaggio.PROB_SCORRERIA, "rischio di un villaggio medio, ricco: %.4f l'anno (una ogni %d anni)" % [base, roundi(1.0 / base)])
 	# Primi segni: ferma il gioco una volta (tutorial e scelta) e apre politica e torre.
@@ -665,11 +665,25 @@ func _verifica_eminenti(d: MappaDati, sito: Vector2i) -> void:
 	r.prestigio_case[r.case[0]] = 100.0
 	r._aggiorna_eminenti()
 	controlla(not r.famiglie_divise and r.eminenti.is_empty(), "nel villaggio le famiglie non si dividono")
+	r._aggiorna_prestigio()
+	controlla(r.prestigio_case.size() == r.case.size() and r.prestigio_case.values().max() == 0.0, "nel villaggio il prestigio resta a zero: conta dall'epoca 2")
 	r.epoca = 2
 	r.primo_governo = "Consiglio dei clan"
-	r.prestigio_case[r.case[0]] = 1.0
+	r._aggiorna_prestigio()
+	controlla(r.prestigio_case.values().max() > r.prestigio_case.values().min(), "dall'epoca 2 il prestigio cresce, più vicino al focolare")
+	for l in r.case:
+		r.prestigio_case[l] = 1.0
 	r._aggiorna_eminenti()
 	controlla(not r.famiglie_divise and absf(r.quota_prestigio - 4.0 / 24.0) < 0.01, "nell'epoca 2, con il prestigio diviso alla pari, nessuna divisione (quota %d%%)" % roundi(r.quota_prestigio * 100.0))
+	# Prestigio concentrato ma appena nato (i primi anni dell'epoca 2): ancora nessuna divisione.
+	for l in r.case:
+		r.prestigio_case[l] = 0.05
+	for k in 4:
+		r.prestigio_case[r.case[k]] = 0.5
+	r._aggiorna_eminenti()
+	controlla(not r.famiglie_divise and r.quota_prestigio > SimVillaggio.SOGLIA_DIVISIONE, "con il prestigio concentrato ma di pochi anni le famiglie non si dividono ancora (quota %d%%)" % roundi(r.quota_prestigio * 100.0))
+	for l in r.case:
+		r.prestigio_case[l] = 1.0
 	for k in 4:
 		r.prestigio_case[r.case[k]] = 6.0
 	r._aggiorna_eminenti()
@@ -899,6 +913,11 @@ func _initialize() -> void:
 	controlla(t.motivo_sentiero(c + Vector2i(0, -9), c + Vector2i(0, -30)) == "", "un sentiero dal contado a una legnaia lontana si traccia")
 	controlla(t.motivo_sentiero(c + Vector2i(20, -20), c + Vector2i(0, -30)) != "", "ma deve partire dal contado, dalla rete o da un edificio")
 	t.legnaie.pop_back()
+	# Epoca 2 (Fede, 01/12/2026): sentieri oltre il contado, fino a OLTRE_CONTADO_SENTIERI, e il doppio dei km.
+	t.epoca = 2
+	controlla(t.motivo_sentiero(c + Vector2i(0, -9), c + Vector2i(0, -30)) == "" and t.max_sentiero() == 2 * SimVillaggio.MAX_SENTIERO, "dall'epoca 2 un sentiero esce dal contado verso la valle (%.0f m), con il doppio dei km" % t.raggio_sentieri())
+	controlla(t.motivo_sentiero(c + Vector2i(0, -9), c + Vector2i(0, -50)) != "", "ma non oltre la linea tratteggiata")
+	t.epoca = 1
 	var sentiero := t.traccia_sentiero(c + Vector2i(0, -9))
 	controlla(sentiero == "" and t.sentieri.size() == 9, "un sentiero di 360 m verso nord (%s)" % sentiero)
 	# Contado (decisione di Fede): 400 m alla fondazione, cresce con gli abitanti fino a 800 m; i

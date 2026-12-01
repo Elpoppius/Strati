@@ -15,7 +15,7 @@ Ogni voce dice cosa c'era nel villaggio e cosa diventa.
    - Il recinto ha almeno una **porta**. Le strade che lo attraversano passano dalle porte, così nasce la gerarchia degli assi: la strada della porta principale diventa l'asse.
 2. **Dalla crescita spontanea alle zone.** Deciso il 26/11: si dipinge l'abitato **dentro** o **fuori** dal recinto, con una sola densità, e le case crescono dove c'è domanda. È la prima regolazione dello spazio. Il nucleo che si dispone da solo resta solo fuori dalle zone, come borgo spontaneo.
 3. **Dalle famiglie alle eminenti e comuni.** I gruppi di consenso diventano **eminenti, comuni e sacerdote** (Fede, 27/11: "capi" era fuorviante; i clan sono gruppi di famiglie, la casata futura, per ora senza effetto diretto: `era-origini.md` § 6). Le famiglie restano case con il loro umore: quando la disuguaglianza supera una soglia si dividono in **eminenti** e **comuni**, secondo il prestigio accumulato nel villaggio. Il consenso è la somma degli umori, e le eminenti pesano di più.
-4. **La concessione dei lotti.** Il giocatore concede un lotto a un clan. Lì il clan costruisce la **casa del capo** e, fuori, il **tumulo**. Ogni concessione sposta potere: più lotti e più grandi a un clan vogliono dire potere ai pochi (l'asse "chi decide"). È il modo concreto di governare gli equilibri.
+4. **La concessione dei lotti.** *(Rivista il 01/12/2026, Fede: "concessioni ai casali, mi sembra una dinamica fin troppo contemporanea, potremmo pensarla più come il villaggio che attira, 'unione fa la forza'": vedi § 5.)* Il giocatore concede un lotto a un clan. Lì il clan costruisce la **casa del capo** e, fuori, il **tumulo**. Ogni concessione sposta potere: più lotti e più grandi a un clan vogliono dire potere ai pochi (l'asse "chi decide"). È il modo concreto di governare gli equilibri.
 5. **Il governo conta.** Il primo governo, nato all'evento soglia, cambia cosa si fa bene:
    - **Comunità:** lavori comuni rapidi; il recinto costa meno braccia.
    - **Consiglio dei clan:** concessioni e alleanze più facili.
@@ -35,7 +35,7 @@ Ogni voce dice cosa c'era nel villaggio e cosa diventa.
 12. **Vie.** Il **ponte** sui torrenti larghi, dove la strada del villaggio si fermava al guado (Fede, 26/11), e l'**approdo** sul fiume.
     - **Le case sulla via (decisione di Fede, 27/11):** con l'abitato le strade contano di più e le case si sviluppano lungo la strada. *Come lo intende Claude (da confermare nella simulazione):* nel villaggio le case comparivano lungo la via solo a centro pieno; nell'abitato le strade attirano le case da subito; ogni casa dà sulla via la testata con la porta e la scaletta, e le case si mettono in fila lungo gli assi che entrano dalle porte del recinto. I modelli sono già pensati così (varianti `_b` con il banco o il telaio davanti, l'orto e le cataste dietro, i fianchi liberi; foto `docs/immagini/case-sulla-via-27-11.jpg`).
 13. **Eventi d'epoca:** razzie e guerre tra clan, morie del bestiame, il crollo. Presagi veri: mercanti stranieri, armi nuove; presagi falsi: le profezie del sacerdote.
-14. **Tempo.** Tutta l'epoca scorre a decenni, circa 1300 anni.
+14. **Tempo.** ~~Tutta l'epoca scorre a decenni, circa 1300 anni.~~ Il tempo passa sempre un anno alla volta (Fede, 28/11 e 01/12/2026); l'epoca va dal metallo (dal 3000 a.C.) al 700 a.C., circa 2300 anni.
 
 ## 1b. Sinergie: come si tengono insieme zoning, recinto e fabbro
 Ogni sistema nuovo deve spingere gli altri e avere un costo che si legge, senza una scelta giusta per tutto.
@@ -132,3 +132,37 @@ Struttura separata dalla funzione (`epoche-future.md`): un edificio del villaggi
 1. Modelli: la pelle delle case e la casa del capo, il recinto e la porta, il fabbro, le vesti (si cominciano subito, su richiesta di Fede). **Fatti, con il secondo lotto (27/11).**
 2. Fede conferma le evoluzioni del § 1 e le funzioni del § 2.
 3. Simulazione dell'epoca 2, voce per voce come per il villaggio, **cominciando dal fabbro** (Fede, 27/11: è il primo edificio che si sblocca), poi recinto e zone, gruppi e famiglie, concessione, scambio, crollo.
+
+## 5. Cosa manca all'epoca 2, rivisto il 01/12/2026 (proposta di Claude, da discutere con Fede)
+**Perché:** il modello del bilanciamento (`proiezioni.md`, `divertimento.py`) dice che oggi l'epoca 2 ha contenuti per i primi 300 anni (officina, risemina, recinto, zone, aratro) e poi **1600–1950 anni senza niente da fare** fino al 700 a.C. (stallo 70–83%). Per stare dentro la fascia (attese al più di 150–200 anni) servono 12–15 cose da fare o da scoprire, distribuite nel tempo. Le voci sotto sono quelle già previste (§ 1, `era-origini.md` § 6) più il villaggio che attira, messe in fila sulle **tappe storiche dell'epoca** (Bronzo antico, terramare, crollo, Ferro), come le tappe di abitanti nel villaggio. Con questa scaletta il modello dà stallo 9–10% (`divertimento.py proposta`).
+
+### Il villaggio che attira ("l'unione fa la forza"), al posto della concessione
+Indicazione di Fede (01/12/2026): la concessione dei lotti è troppo contemporanea; il centro deve **attirare**. Proposta:
+- Ogni casale del contado ha una **spinta a entrare** nel centro. La alzano la sicurezza (il recinto finito, la torre, le armi del fabbro, e soprattutto **la paura dopo una scorreria**: è l'"unione fa la forza"), il santuario, il granaio comune, lo scambio, il prestigio della casa dentro. La abbassano la terra lontana da raggiungere, le febbri delle case fitte, un consenso basso delle comuni.
+- Quando la spinta di un casale supera una soglia e nelle zone dell'abitato c'è posto, **il casale chiede di entrare** (una notifica, non una pausa). Se c'è posto, le sue famiglie si trasferiscono in pochi anni; il casale resta come rovina e i suoi campi passano al centro. Se il giocatore non ha zone libere, il casale aspetta e si spazientisce (umore delle comuni).
+- Il giocatore **non concede**: rende il centro attraente (recinto, porte, zone, granaio comune, santuario) o lo tiene piccolo e lascia i casali liberi. Le famiglie che entrano portano il loro rango: un casale grande di eminenti alza la quota delle eminenti dentro (si lega alla divisione eminenti/comuni).
+- **Dove porta:** quando quasi tutti i casali sono entrati, è la strada verso l'**evento soglia 2** (la città si dà leggi): i villaggi vicini si uniscono, come a Bologna nell'VIII secolo.
+- Casa del capo e tumulo restano, ma **senza concessione**: la famiglia eminente più alta si costruisce la casa del capo da sola, e il tumulo nasce alla morte di un capo (racconto e prestigio).
+
+### La scaletta proposta (anni a.C.; le date sono tappe storiche, il resto in anni dall'evento soglia)
+| Quando | Novità o decisione | Voce |
+|---|---|---|
+| evento soglia (dal 3000) | officina, risemina, recinto, zone dell'abitato, aratro | **fatte** |
+| +20 anni | il governo conta: pannello dell'identità (Comunità, Consiglio dei clan, Casa dominante) | § 1.5 |
+| +60 | santuario sul luogo sacro | § 2 |
+| +150 | il centro attira: il primo casale chiede di entrare | nuovo |
+| +160 | pozzo (le case fitte danno febbri) e granaio comune (o granai dei clan) | § 2 |
+| 2600 | un altro casale | nuovo |
+| 2300 (Bronzo antico) | ponte sul torrente largo e approdo | § 1.12 |
+| 2150 | scambio al guado (se ci si è aperti) o mercanti di passaggio | § 1.7 |
+| 2000 | un altro casale | nuovo |
+| 1850 | capo di guerra, con le razzie forti | § 1.6 |
+| 1650 (le terramare) | recinto del bestiame, campi a strisce dell'aratro | § 1.8, § 2 |
+| 1500 | il suolo sale: le case si rifanno sugli strati | § 1.10 |
+| 1350 | un altro casale | nuovo |
+| 1200 | il ciclo della terra al limite: rischio del crollo, leggibile; rimedi (maggese, bosco, pascoli) o il crollo | § 1.9 |
+| 950 (età del Ferro) | armi nuove, tumuli dei capi, la casa del capo villanoviana | § 1.13 |
+| 850–750 | presagi della città: i villaggi vicini si uniscono; i casali confluiscono | § 1.11 |
+| dal 700 | evento soglia 2 | `era-origini.md` § 7 |
+
+**Da decidere con Fede:** (1) il villaggio che attira così descritto; (2) le tappe storiche dell'epoca come ritmo (o tappe di abitanti come nel villaggio, o entrambe); (3) quali voci prima, perché si costruiscono una alla volta (proposta di Claude: governo e pannello, il villaggio che attira, pozzo e granaio comune, poi le tappe in ordine di data); (4) se l'evento soglia 2 debba arrivare prima del 700 a.C. quando i casali sono entrati tutti (come il metallo arriva col territorio pieno).

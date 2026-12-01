@@ -524,6 +524,35 @@ def officina_fabbro(nome, seme, cantiere=False):
     return base.unisci(nome, parti)
 
 
+def officina_cortile(nome, seme):
+    """Officina del fabbro su due lotti per due (01/12/2026, Fede: "modelli 2x2 per gli edifici, come
+    legnaia"): l'officina al centro con lo spiazzo davanti (y negativo, verso la via); dietro e ai lati
+    la carbonaia coperta di terra, i mucchi di minerale, la tettoia del carbone, la catasta grande e i
+    paletti agli angoli del cortile (circa 32 m di lato, il gioco non la scala)."""
+    m = villaggio.materiali()
+    rnd = random.Random(seme)
+    parti = [officina_fabbro(nome + "_base", 66)]
+    CAMINI[nome] = CAMINI.pop(nome + "_base")  # il camino resta quello dell'officina, al centro
+    terra = base.materiale("terra_carbonaia", "argilla", tinta=(0.3, 0.25, 0.2))
+    parti.append(_cupola("carbonaia", (-9.5, 9.0), 2.6, 0.0, terra, schiaccia=0.7))
+    for k in range(6):
+        a = 2 * math.pi * k / 6
+        x, y = -9.5 + 2.9 * math.cos(a), 9.0 + 2.9 * math.sin(a)
+        parti.append(base.cilindro_tra("palo", (x, y, -0.1), (x * 0.98 - 9.5 * 0.02, y, 1.1), 0.05, 0.045, m["corteccia"], lati=5))
+    minerale = base.materiale("minerale", "pietra", tinta=(0.48, 0.3, 0.22))
+    for k in range(14):
+        cx, cy = (9.0, 9.0) if k < 8 else (11.0, 5.5)
+        parti.append(villaggio.sasso("minerale", (rnd.uniform(0.4, 0.8), rnd.uniform(0.35, 0.7), rnd.uniform(0.3, 0.5)), (cx + rnd.uniform(-1.2, 1.2), cy + rnd.uniform(-1.0, 1.0), 0), minerale, seme + 40 + k))
+    villaggio._tettoia(parti, m, rnd, 10.0, -6.0, 4.6, 2.2, 2.3)
+    for k in range(4):
+        parti.append(base.cilindro_tra("cesto", (8.4 + k * 1.0, -4.6, 0.0), (8.4 + k * 1.0, -4.6, 0.55), 0.32, 0.36, base.materiale("vimini", "paglia", tinta=(0.6, 0.5, 0.34)), lati=8))
+    villaggio._catasta_legnaia(parti, m, rnd, 0.0, 11.5, (6, 5, 4, 3, 2), 0.16, 2.4)
+    villaggio._catasta_legnaia(parti, m, rnd, 3.0, 11.5, (5, 4, 3, 2), 0.16, 2.2)
+    villaggio._catasta_legnaia(parti, m, rnd, -3.0, 11.5, (5, 4, 3), 0.16, 2.2)
+    villaggio._paletti_angoli(parti, m, rnd, -15.0, -15.0, 15.0, 15.0)
+    return base.unisci(nome, parti)
+
+
 def cantiere_officina_fabbro(nome, seme):
     """Officina del fabbro in costruzione: pali sugli zoccoli, la trave davanti e metà dei correnti,
     niente paglia; il muretto a secco già su, la fornace col piede di pietre e il corpo a metà, senza
@@ -969,7 +998,7 @@ ASSET = [
     ("casa_del_capo", lambda n: casa(n, 15.0, 7.5, 63, capo=True)),
     ("recinto_tratto", lambda n: tratto_recinto(n, 64)),
     ("recinto_porta", lambda n: porta(n, 65)),
-    ("officina_fabbro", lambda n: officina_fabbro(n, 66)),
+    ("officina_fabbro", lambda n: officina_cortile(n, 66)),
     ("cantiere_officina_fabbro", lambda n: cantiere_officina_fabbro(n, 67)),
     # Secondo lotto (27/11/2026).
     ("casa_impalcato_piccola_b", lambda n: casa(n, 7.5, 4.6, 61, annessi=annessi_piccola)),

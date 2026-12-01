@@ -6,7 +6,8 @@
 
 ## 1. Che cos'è l'Antichità
 - **[Deciso, dai pilastri]** Si apre con l'evento soglia 2 "La città si dà leggi" (maggiore, ~900–600 a.C.); tra le due epoche c'è l'evento soglia 3 "L'impero arriva" (minore, ~300 a.C. – 50 d.C.); si chiude con l'evento soglia 4 "Il crollo" (maggiore, ~250–550 d.C.).
-- **[Deciso, dai pilastri]** Tempo a decenni; circa il 10% del tempo di gioco. Il tipo di sfida cambia: dalla sopravvivenza delle Origini all'**equilibrio tra i gruppi**.
+- **[Deciso, dai pilastri]** ~~Tempo a decenni~~; circa il 10% del tempo di gioco. **[Deciso, 01/12/2026, Fede]** Il tempo passa sempre un anno alla volta, anche nell'Antichità.
+- **[Deciso, 01/12/2026, Fede]** Il **reticolo** resta fisso sulla griglia dei lotti da 20 m (niente griglia nuova), ma meno omogeneo: le case si girano a caso di un quarto di giro (già nell'abitato dell'epoca 2). Il tipo di sfida cambia: dalla sopravvivenza delle Origini all'**equilibrio tra i gruppi**.
 - **[Deciso, 26/11/2026]** È la seconda parte del tutorial dello schema: alla fine dell'Antichità lo schema è quasi completo; mancano il disturbo pieno e la finanza.
 
 ## 2. Cronologia (area emiliana)

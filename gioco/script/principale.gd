@@ -514,7 +514,13 @@ func _aggiorna_pennello() -> void:
 		"abitato":
 			# Lotti da 20 m: la zona dell'abitato si dipinge a lotti.
 			griglia = Vector3(LATO_LOTTO, 0.0, r * 1.15)
-		"granaio", "luogo_sacro", "torre", "officina", "recinto":
+		"granaio", "officina":
+			# Due lotti per due (01/12/2026, come la legnaia): l'edificio si aggancia all'incrocio
+			# di quattro lotti.
+			if partita and partita.sim:
+				centro = partita.sim.angolo_legnaia(Vector2(p.x, p.z))
+			griglia = Vector3(LATO_LOTTO, 0.0, 70.0)
+		"luogo_sacro", "torre", "recinto":
 			# Lotti da 20 m: l'edificio si aggancia al centro del lotto sotto il puntatore.
 			centro = (Vector2(floorf(p.x / LATO_LOTTO), floorf(p.z / LATO_LOTTO)) + Vector2(0.5, 0.5)) * LATO_LOTTO
 			griglia = Vector3(LATO_LOTTO, 0.0, 70.0)
@@ -539,7 +545,9 @@ func _aggiorna_pennello() -> void:
 	var contado := Vector3(0, 0, -1)
 	if partita and partita.sim and partita.sim.fondato and hud.comando() in ["campi", "zona", "sentiero"]:
 		var cc := partita.sim.mondo_di_px(partita.sim.centro)
-		contado = Vector3(cc.x, cc.y, partita.sim.raggio_contado())
+		# Con il Sentiero dall'epoca 2 la linea è più larga: i sentieri escono dal contado (01/12/2026).
+		var r_linea: float = partita.sim.raggio_sentieri() if hud.comando() == "sentiero" else partita.sim.raggio_contado()
+		contado = Vector3(cc.x, cc.y, r_linea)
 	terreno.materiale.set_shader_parameter("contado", contado)
 	# Sentieri: anteprima come in Cities. Il recinto: il lato che si sta tracciando.
 	if partita:
@@ -587,7 +595,7 @@ func _aggiorna_puntatore(pos_schermo: Vector2, p: Vector3) -> void:
 	var scegli := false
 	# La legnaia occupa due lotti per due (28/11/2026): lo strumento mostra i quattro lotti.
 	var lati := 1.0
-	if cmd == "legnaia" and partita and partita.sim:
+	if cmd in ["legnaia", "granaio", "officina"] and partita and partita.sim:
 		var a := partita.sim.angolo_legnaia(Vector2(p.x, p.z))
 		terreno.materiale.set_shader_parameter("lotto_evidenziato", Vector2(partita.sim.lotto_legnaia(a)))
 		lati = 2.0

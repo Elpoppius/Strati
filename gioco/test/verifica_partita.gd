@@ -242,7 +242,8 @@ func _verifica_famiglia(p: Partita, sim: SimVillaggio) -> void:
 	# erano nate molte (circa una partita su tre, a seconda del seme).
 	var vecchie := sim.case.filter(func(l: Vector2i) -> bool: return int(sim.nascita_case.get(l, sim.anno)) < sim.anno - 1)
 	var senza := vecchie.filter(func(l: Vector2i) -> bool: return not sim.prestigio_case.has(l))
-	controlla(sim.prestigio_case.size() >= 2 and senza.is_empty() and sim.prestigio_case.values().max() > sim.prestigio_case.values().min(), "il prestigio delle famiglie si registra, nascosto, e non è uguale per tutte (%d case su %d, %d nate prima dell'ultimo anno e tutte col prestigio, da %.1f a %.1f)" % [sim.prestigio_case.size(), sim.case.size(), vecchie.size(), sim.prestigio_case.values().min(), sim.prestigio_case.values().max()])
+	var giusto: bool = sim.prestigio_case.values().max() > sim.prestigio_case.values().min() if sim.epoca >= 2 else sim.prestigio_case.values().max() == 0.0
+	controlla(sim.prestigio_case.size() >= 2 and senza.is_empty() and giusto, "il prestigio delle famiglie si registra, nascosto: a zero nel villaggio, diverso fra le famiglie dall'epoca 2 (%d case su %d, %d nate prima dell'ultimo anno e tutte col prestigio, da %.1f a %.1f)" % [sim.prestigio_case.size(), sim.case.size(), vecchie.size(), sim.prestigio_case.values().min(), sim.prestigio_case.values().max()])
 	# Clic su una persona: si apre la sua famiglia, e lei si illumina. La vista va sul villaggio.
 	var ci := sim.mondo_di_px(sim.centro)
 	_s.cam.vai_a(ci.x, ci.y)

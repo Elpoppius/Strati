@@ -171,8 +171,13 @@ func _process(_d: float) -> bool:
 		if args.size() > 4 and args[4] in ["capanno", "posta"]:
 			var elenco: Array = sim.capanni if args[4] == "capanno" else sim.poste
 			if not elenco.is_empty():
-				c = elenco[0]["punto"]
+				# Il cortile di due lotti per due sta dietro la riva o il margine (01/12/2026).
+				c = sim.centro_cortile(elenco[0])
 				su_edificio = true
+		# Il granaio su due lotti per due (01/12/2026).
+		if args.size() > 4 and args[4] == "granaio" and sim.granaio.x >= 0:
+			c = sim.granaio
+			su_edificio = true
 		# Strade: la vista su una passerella di tronchi se c'è (strade:passerella), altrimenti sul
 		# punto di strada più lontano dal centro entro 400 m.
 		if args.size() > 4 and args[4].begins_with("strade"):
