@@ -329,7 +329,9 @@ func _verifica_prova_del_26(p: Partita, sim: SimVillaggio, h: Hud) -> void:
 	# Le cose che una tappa non ha aperto non si vedono: compaiono.
 	for id in ["granaio", "luogo_sacro", "pascolo", "bosco_sacro", "torre"]:
 		controlla((h._righe_comandi[id] as Control).visible == sim.sbloccato(id), "%s si vede solo quando la sua tappa lo apre" % id)
-	controlla((h._politiche["pericolo"]["colonna"] as Control).visible == sim.sbloccato("pericolo"), "la politica sul pericolo compare con i primi segni")
+	# Nella finestra di gestione (01/12/2026) le politiche chiuse si vedono in grigio con la riga che dice quando si aprono.
+	var col_p := h._politiche["pericolo"]["colonna"] as Control
+	controlla(col_p.visible and (col_p.modulate.a < 1.0) == (not sim.sbloccato("pericolo")) and h.politica_attiva("pericolo") == sim.sbloccato("pericolo"), "la politica sul pericolo si vede in grigio e si apre con i primi segni")
 	# Scheda della legnaia: un clic la apre, con al lavoro e a riposo.
 	if not sim.legnaie.is_empty():
 		var l: Dictionary = sim.legnaie[0]

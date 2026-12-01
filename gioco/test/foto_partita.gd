@@ -250,8 +250,12 @@ func _process(_d: float) -> bool:
 			Salvataggio.salva(p, "automatico-prova", true)
 			_s.hud.apri_menu("partita_menu")
 			p.mostra_caricamento()
-		elif args.size() > 4 and args[4] == "politiche":
+		elif args.size() > 4 and args[4].begins_with("politiche"):
+			# Finestra di gestione (01/12/2026): politiche:Proiezioni apre quella scheda.
+			_s.partita.aggiorna_hud()
 			_s.hud.apri_politiche(true)
+			if args[4].contains(":"):
+				_s.hud.mostra_scheda_gestione(args[4].get_slice(":", 1))
 		elif args.size() > 4 and args[4].begins_with("focus"):
 			# Pannello di focus di un indicatore (per esempio focus:Abbondanza).
 			var nome := args[4].get_slice(":", 1) if args[4].contains(":") else "Abbondanza"

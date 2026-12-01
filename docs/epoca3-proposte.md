@@ -107,6 +107,8 @@ L'epoca va dall'evento soglia 2 (dal 750 al 600 a.C., prima se i casali sono ent
 Con questa scaletta l'attesa più lunga è di 50–100 anni: dentro le fasce, con margine per i ritardi del giocatore. Va confermata con le proiezioni quando il modello avrà il bilancio e la cittadinanza (`todo.md`, Antichità 4.14).
 
 ## 6. Edifici da introdurre nell'Era dell'Antichità (epoche 3 e 4)
+**Regola di Fede (01/12/2026):** gli edifici che non sono case occupano sempre almeno due lotti per due; le misure qui sotto la seguono.
+
 Dal catalogo (`edifici-per-epoca.md`), con chi li fa e quanto occupano. *(spontaneo)*: nasce nelle zone dove c'è domanda; *giocatore*: si posa; *tracciato*: si disegna come il sentiero o il recinto; *impero*: lo porta il potere esterno, il giocatore ne accetta il tracciato. Lotti da 20 m; misure **proposte**. **Nuovo** = non ancora nel catalogo.
 
 ### Epoca 3
@@ -118,9 +120,9 @@ Dal catalogo (`edifici-per-epoca.md`), con chi li fa e quanto occupano. *(sponta
 | **Fornace dei mattoni crudi** (nuovo) | Lavoro | giocatore | 2 × 2 | argilla → mattoni crudi per le case a corte (D: catena dell'epoca 3); fumo lontano dalle case | La città dei mercanti |
 | Cava di pietra o di gesso | Lavoro | giocatore | 2 × 2 o più, sui gessi | pietra per mura e tempio; ferita nel paesaggio, frane | Le mura |
 | Mercato con banchi | Scambio | giocatore, in piazza | zona | prezzi, ricchezza dei mercanti, vita della piazza; moneta | La città dei mercanti |
-| Osteria, locanda | Scambio | spontaneo, sulle vie | 1 | chi viaggia spende; arrivano gli stranieri | La città dei mercanti |
+| Osteria, locanda | Scambio | spontaneo, sulle vie | 2 × 2 | chi viaggia spende; arrivano gli stranieri | La città dei mercanti |
 | **Magazzini pubblici** (nuovo; dal granaio comune) | Terra e cibo | giocatore | 2 × 2 | tributi in natura e scorte della città; chi li tiene conta | La moneta |
-| Cisterna | Acqua | giocatore | 1 | acqua piovana: resiste agli assedi, ristagna | Il reticolo |
+| Cisterna | Acqua | giocatore | 2 × 2 | acqua piovana: resiste agli assedi, ristagna | Il reticolo |
 | Canalette e cloaca | Acqua | tracciato, lungo le vie del reticolo | — | salute della città pianificata | Il reticolo |
 | Reticolo | Vie | tracciato | isolati 2 × 3 | ordina i lotti (§ 2.2) | La città si dà leggi |
 | **Confine sacro** (nuovo, i cippi) | Sacro | tracciato | — | dentro niente sepolture e campi; sacerdoti | La città si dà leggi |
@@ -138,9 +140,9 @@ Dal catalogo (`edifici-per-epoca.md`), con chi li fa e quanto occupano. *(sponta
 | Insula | Abitare | spontaneo | 1 | terza densità in affitto: inquilini, incendi e crolli, febbri |
 | Villa rustica | Famiglie e prestigio | spontaneo, nel contado | 3 × 3 | grande proprietà, rendita fuori città; nel crollo diventa castello o pieve |
 | Casa colonica con fienile | Terra e cibo | spontaneo, nella centuriazione | 1 | chi lavora la terra sul fondo; rendita al proprietario |
-| Mulino da grano | Terra e cibo | giocatore, sull'acqua | 1 | più cibo dallo stesso grano; il mugnaio paga |
+| Mulino da grano | Terra e cibo | giocatore, sull'acqua | 2 × 2 | più cibo dallo stesso grano; il mugnaio paga |
 | Fornace di laterizi | Lavoro | giocatore | 2 × 2 | mattoni cotti: la città in mattone costa meno della pietra |
-| Fontana pubblica | Acqua | giocatore | 1 | acqua per tutti in piazza: salute, coesione |
+| Fontana pubblica | Acqua | giocatore | 2 × 2 (con la sua piazzetta) | acqua per tutti in piazza: salute, coesione |
 | Acquedotto | Acqua | impero, tracciato | — | acqua da lontano: salute e crescita; manutenzione |
 | Via consolare | Vie | impero, tracciato | — | l'asse lungo: la crescita le si allinea |
 | Ponte in pietra (nuovo come variante del ponte) | Vie | impero | — | il passaggio che non crolla con le piene |
@@ -148,7 +150,7 @@ Dal catalogo (`edifici-per-epoca.md`), con chi li fa e quanto occupano. *(sponta
 | Terme | Vita pubblica | giocatore o notabile | 3 × 3 | igiene e consenso; servono l'acquedotto e la manutenzione |
 | Teatro | Vita pubblica | giocatore o notabile | 4 × 4 | consenso e prestigio |
 | Anfiteatro | Vita pubblica | giocatore o notabile, fuori dalle mura | 5 × 6 | consenso della plebe; un grande recinto che più avanti si riusa |
-| Arco onorario | Vita pubblica | notabile o impero | 1 | celebra il potere; poi porta o rovina |
+| Arco onorario | Vita pubblica | notabile o impero | 2 × 2 (con lo spazio attorno) | celebra il potere; poi porta o rovina |
 
 **Modelli:** ogni edificio con il suo cantiere, gli stati di degrado e rovina (epoca 4, vita delle costruzioni) e la struttura separata dalla funzione; le vesti delle persone delle epoche 3 e 4. Elenco in `todo.md` (Antichità, voce 8).
 

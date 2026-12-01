@@ -61,6 +61,7 @@ const PROVE := [
 	"Abitato: case girate a caso di un quarto lungo la via",
 	"Tappe dell'abitato accanto all'anno (Prova: Tappa)",
 	"Identità (R due volte): governo, assi, deriva",
+	"Gestione (P): politiche per tema, schede, tempo fermo",
 ]
 
 var cartella := ""

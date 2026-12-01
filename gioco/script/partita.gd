@@ -164,37 +164,37 @@ func avvia(s: Node, seme_voluto: int = -1) -> void:
 		 "breve": "Agricolo", "tasto": "", "strumento": false},
 	], "gestione")
 	hud.aggiungi_politiche([
-		{"id": "fonti", "titolo": "Fonti di cibo",
+		{"id": "fonti", "tema": "Cibo e terra", "titolo": "Fonti di cibo",
 		 "descrizione": "Da dove il villaggio prende il cibo. Una fonte spenta non si lavora: le sue braccia passano alle altre. Almeno una resta accesa.",
 		 "interruttori": [
 			{"id": "agricoltura", "testo": "Agricoltura"},
 			{"id": "caccia", "testo": "Caccia e raccolta"},
 			{"id": "pesca", "testo": "Pesca"}]},
-		{"id": "raccolto", "titolo": "Divisione del raccolto",
+		{"id": "raccolto", "tema": "Cibo e terra", "titolo": "Divisione del raccolto",
 		 "descrizione": "Chi tiene il frutto dei campi.",
 		 "opzioni": [
 			{"id": "comune", "testo": "In comune", "nota": "Il raccolto si divide tra tutti: il consenso degli anziani cresce."},
 			{"id": "famiglie", "testo": "Alle famiglie", "nota": "Ogni famiglia tiene il suo: si raccoglie di più, ma il consenso cala."}]},
-		{"id": "stranieri", "titolo": "Accoglienza degli stranieri",
+		{"id": "stranieri", "tema": "Persone", "titolo": "Accoglienza degli stranieri",
 		 "descrizione": "Ogni tanto qualcuno arriva dalla valle e chiede di fermarsi.",
 		 "opzioni": [
 			{"id": "aperta", "testo": "Aperta", "nota": "Chi arriva in pace resta: più braccia e tecniche nuove, qualche malattia e un po' di attrito."},
 			{"id": "caso", "testo": "Caso per caso", "nota": "A ogni arrivo il tempo si ferma e gli anziani decidono."},
 			{"id": "chiusa", "testo": "Chiusa", "nota": "Gli stranieri vengono mandati via: nulla cambia, il villaggio resta unito."}]},
-		{"id": "affollati", "titolo": "Villaggio affollato",
+		{"id": "affollati", "tema": "Persone", "titolo": "Villaggio affollato",
 		 "descrizione": "Quando mancano case per molte famiglie.",
 		 "opzioni": [
 			{"id": "allargare", "testo": "Allargare l'abitato", "nota": "Le case si stringono e l'abitato cresce verso i campi; per qualche anno la salute ne risente."},
 			{"id": "emigrare", "testo": "Emigrare", "nota": "Chi non trova posto parte in cerca di terra altrove: meno bocche e meno braccia."}]},
 		# Scorrerie (decisione di Fede del 26/11/2026): si apre con i primi segni di pericolo.
-		{"id": "pericolo", "titolo": "Ai segni di pericolo",
+		{"id": "pericolo", "tema": "Pericoli e presagi", "titolo": "Ai segni di pericolo",
 		 "descrizione": "Cosa si fa quando dalle colline arrivano segni di una scorreria.",
 		 "opzioni": [
 			{"id": "avanti", "testo": "Andare avanti", "nota": "Nessun costo: se arrivano, prendono quello che trovano."},
 			{"id": "raccogliere", "testo": "Raccogliere", "nota": "Animali e scorte vicino alle case: perdite dimezzate, ma meno caccia e la mandria non cresce finché dura il pericolo."},
 			{"id": "vegliare", "testo": "Vegliare", "nota": "Gli uomini vegliano ai margini: perdite minori e case più sicure, anziani contenti; qualche braccio lascia i campi."}]},
 		# Il presagio delle sorgenti come gli stranieri (Fede, 27/11/2026 sera): si apre la prima volta.
-		{"id": "sorgenti", "titolo": "Quando le sorgenti calano",
+		{"id": "sorgenti", "tema": "Pericoli e presagi", "titolo": "Quando le sorgenti calano",
 		 "descrizione": "Le sorgenti basse annunciano una siccità; a volte è un falso allarme.",
 		 "opzioni": [
 			{"id": "razionare", "testo": "Razionare", "nota": "Per tre anni si mangia meno e si accumula: la siccità pesa meno, ma salute e consenso calano un poco."},
@@ -212,6 +212,7 @@ func avvia(s: Node, seme_voluto: int = -1) -> void:
 		elif sim.fondato:
 			hud.mostra_focus(dati_focus(nome)))
 	hud.mappa_richiesta.connect(func(m: int) -> void: scena.imposta_modo(m))
+	hud.scheda_gestione_scelta.connect(riempi_scheda_gestione)
 	# Un clic su una fonte nel blocco Info apre le politiche (lì si accende e si spegne).
 	hud.fonte_scelta.connect(func(_id: String) -> void: hud.apri_politiche(true))
 	hud.politica_scelta.connect(func(id: String, valore: String) -> void:
@@ -340,7 +341,8 @@ func _process(delta: float) -> void:
 	# non si inceppa; se il calcolo non sta dietro, il tempo va un po' più piano. Una scelta ferma il
 	# passo nell'anno in cui arriva.
 	# Con un passo del tutorial guidato da fare, il tempo è fermo (30/11/2026, Fede).
-	var gioca := velocita > 0 and sim.fondato and not sim.finito and not sim.in_attesa() and not hud.modale_aperta() and not sim.guida_ferma()
+	# Con la finestra di gestione aperta il tempo è fermo (Fede, 01/12/2026).
+	var gioca := velocita > 0 and sim.fondato and not sim.finito and not sim.in_attesa() and not hud.modale_aperta() and not sim.guida_ferma() and not hud.politiche_aperte()
 	if gioca:
 		_accumulo += delta * VELOCITA[velocita]
 		var passi := 0
@@ -350,7 +352,7 @@ func _process(delta: float) -> void:
 			passi += 1
 		# Se il calcolo resta indietro, l'accumulo non cresce oltre un passo.
 		_accumulo = minf(_accumulo, 1.0)
-	if _anni_da_fare > 0 and (sim.in_attesa() or sim.finito or not sim.fondato or hud.modale_aperta() or sim.guida_ferma()):
+	if _anni_da_fare > 0 and (sim.in_attesa() or sim.finito or not sim.fondato or hud.modale_aperta() or sim.guida_ferma() or hud.politiche_aperte()):
 		_anni_da_fare = 0
 	if gioca and _anni_da_fare > 0:
 		var t0 := Time.get_ticks_usec()
@@ -925,7 +927,14 @@ func aggiorna_hud() -> void:
 	# Le tappe aprono le politiche (decisione di Fede del 25/11/2026).
 	# Anche le politiche compaiono quando la loro tappa le apre (Fede, 26/11/2026).
 	for id in ["raccolto", "stranieri", "affollati", "pericolo", "sorgenti"]:
-		hud.abilita_politica(id, sim.sbloccato(id))
+		var aperta := sim.sbloccato(id)
+		hud.abilita_politica(id, aperta, "" if aperta else quando_si_apre(id))
+	# In testa alla finestra di gestione: il governo e dove spingono le regole (01/12/2026).
+	if sim.primo_governo != "":
+		var scivola := (" Si scivola verso %s." % sim.governo_verso.to_lower()) if sim.governo_verso != "" else ""
+		hud.imposta_riga_governo("Governo: %s. Le regole di oggi spingono verso: %s.%s L'identità della città: scheda Gruppi di potere." % [sim.primo_governo.to_lower(), verso_identita(), scivola])
+	else:
+		hud.imposta_riga_governo("")
 	for id in SimVillaggio.POLITICHE:
 		hud.imposta_politica(id, sim.politica(id))
 	# Ammodernamento agricolo: il tasto c'è già (decisione di Fede), spento finché non ci sono campi
@@ -1104,6 +1113,107 @@ func dati_focus(nome: String) -> Dictionary:
 				["Erba libera", sim.erba, "%d%%" % roundi(sim.erba * 100.0)]]
 			d["serie"] = serie_di.call("capi", 1.0)
 	return d
+
+
+## Quando si apre una politica ancora chiusa (finestra di gestione, 01/12/2026).
+func quando_si_apre(id: String) -> String:
+	match id:
+		"pericolo":
+			return "Si apre con i primi segni di una scorreria."
+		"sorgenti":
+			return "Si apre con il primo presagio delle sorgenti."
+	var k := SimVillaggio.tappa_di(id)
+	return "Si apre con la tappa «%s» (%d abitanti)." % [SimVillaggio.TAPPE[k]["nome"], SimVillaggio.TAPPE[k]["abitanti"]]
+
+
+## Le schede della finestra di gestione oltre alle politiche (Fede, 01/12/2026): i pannelli degli
+## indicatori uno accanto all'altro; l'HUD resta l'anteprima.
+func riempi_scheda_gestione(nome: String) -> void:
+	var hud: Hud = scena.hud
+	if not sim.fondato:
+		hud.riempi_scheda_gestione([{"titolo": nome, "descrizione": "Prima bisogna fondare il villaggio."}])
+		return
+	var pannelli: Array = []
+	match nome:
+		"Gruppi di potere":
+			pannelli = [dati_focus("Consenso")]
+			if sim.primo_governo != "":
+				pannelli.append(dati_focus("Identità"))
+		"Persone":
+			pannelli = [dati_focus("Popolazione"), dati_focus("Abbondanza"), dati_focus("Salute")]
+		"Cibo e risorse":
+			pannelli = [dati_focus("Cibo"), dati_focus("Legna"), dati_focus("Animali")]
+		"Proiezioni":
+			pannelli = [dati_proiezioni()]
+	hud.riempi_scheda_gestione(pannelli)
+
+
+## Proiezioni (finestra di gestione, 01/12/2026): per i numeri principali, come sono andati negli
+## ultimi 50 anni e dove arrivano tra 50 se si continua così (una retta, non una previsione).
+func dati_proiezioni() -> Dictionary:
+	var righe: Array = []
+	var grafici: Array = []
+	var voci := [["Abitanti", "pop", 1.0, "%d"], ["Scorte di cibo", "mesi", 1.0, "%.0f mesi"], ["Legna", "legna", 1.0, "%d m³"],
+		["Salute", "salute", 1.0, "%d"], ["Consenso", "legittimita", 1.0, "%d"], ["Animali", "capi", 1.0, "%d capi"]]
+	for v in voci:
+		var serie: Array = []
+		if v[1] == "mesi":
+			var pp: Array = sim.storia["pop"]
+			var cc: Array = sim.storia["cibo"]
+			for k in mini(pp.size(), cc.size()):
+				serie.append(float(cc[k]) / maxf(1.0, float(pp[k])) * 12.0)
+		else:
+			serie = sim.storia[v[1]]
+		if serie.size() < 20:
+			grafici.append({"nome": v[0], "testo": "troppo presto per dirlo", "perche": "Servono almeno vent'anni di storia.", "serie": serie})
+			continue
+		var n := serie.size()
+		var ora := _media(serie.slice(n - 10, n))
+		# La pendenza degli ultimi 50 anni con i minimi quadrati (una retta che passa in mezzo agli
+		# anni, non fra due punti: un picco di cinquant'anni fa non la stravolge).
+		var lontano := mini(50, n)
+		var passo := _pendenza(serie.slice(n - lontano, n))
+		var prima := ora - passo * float(lontano)
+		var tra50 := maxf(0.0, ora + passo * 50.0)
+		var cambio := "stabile" if absf(ora - prima) <= maxf(0.03 * absf(prima), 0.5) else ("in crescita" if ora > prima else "in calo")
+		var fmt: String = v[3]
+		var previsti: Array = []
+		for k in range(1, 51):
+			previsti.append(maxf(0.0, ora + passo * k))
+		grafici.append({"nome": v[0], "testo": (fmt % ora) + " · " + cambio + " · tra 50 anni circa " + (fmt % tra50),
+			"perche": "Negli ultimi %d anni da %s a %s. Se si continua così, tra 50 anni circa %s: è una retta tirata sugli anni passati, non una previsione." % [lontano, fmt % prima, fmt % ora, fmt % tra50],
+			"serie": serie.slice(maxi(0, n - 100), n), "previsti": previsti})
+	var prossima := sim.prossima_tappa_epoca2() if sim.epoca >= 2 else ""
+	if prossima == "" and sim.tappa + 1 < SimVillaggio.TAPPE.size():
+		prossima = "«%s» a %d abitanti." % [SimVillaggio.TAPPE[sim.tappa + 1]["nome"], SimVillaggio.TAPPE[sim.tappa + 1]["abitanti"]]
+	if prossima != "":
+		righe.append(["Prossima tappa", prossima, "Le tappe aprono strumenti e regole nuove; raggiunte, restano."])
+	if sim.governo_verso != "":
+		righe.append(["Governo", "verso %s tra circa %d anni" % [sim.governo_verso.to_lower(), sim.anni_al_cambio_governo()], "Le regole di oggi spingono verso un altro governo: se la spinta dura un secolo, cambia."])
+	return {"titolo": "Proiezioni", "valore": SimVillaggio.anno_testo(sim.anno), "scheda": "SE SI CONTINUA COSÌ",
+		"descrizione": "Dove vanno i numeri della città: gli ultimi cento anni e, tratteggiato, dove arriverebbero nei prossimi 50 a regole e fortuna uguali. Passa sopra un grafico per il dettaglio.",
+		"grafici": grafici, "righe": righe, "larga": true, "senza_perche": true}
+
+
+static func _pendenza(a: Array) -> float:
+	var n := a.size()
+	if n < 2:
+		return 0.0
+	var mx := (n - 1) / 2.0
+	var my := _media(a)
+	var num := 0.0
+	var den := 0.0
+	for k in n:
+		num += (k - mx) * (float(a[k]) - my)
+		den += (k - mx) * (k - mx)
+	return num / den if den > 0.0 else 0.0
+
+
+static func _media(a: Array) -> float:
+	var t := 0.0
+	for x in a:
+		t += float(x)
+	return t / maxf(1.0, a.size())
 
 
 ## Specchietto dei rapporti di forza (decisione di Fede del 26/11/2026): chi conta e di che umore è.

@@ -2,6 +2,15 @@
 
 Voci più recenti in cima.
 
+## 01/12/2026 (mezzogiorno) — la finestra di gestione, i modelli pronti, edifici più grandi delle case
+**Decisioni di Fede** (11:51–12:02): pannello delle politiche "mi piace", **il tempo si ferma**; nella finestra "la possibilità di visionare anche il resto: così l'anteprima è in HUD, ma il resto è visionabile (gruppi di potere, cibo, proiezioni)"; "nelle proiezioni puoi mettere dei grafici?"; "per gli edifici che non siano case rimani sempre con dimensioni più grandi"; chiede di vedere i modelli già preparati.
+**Fatto** (Claude):
+- **Finestra di gestione** (P o Politiche): schede Politiche (per tema in colonne, quelle chiuse in grigio con quando si aprono, il governo in testa), Gruppi di potere, Persone, Cibo e risorse, Proiezioni (grafici degli ultimi cento anni con la retta tratteggiata dei prossimi 50, prossima tappa, deriva del governo). Tempo fermo; Esc o clic fuori chiudono. Foto `docs/immagini/gestione-*-01-12.jpg`.
+- **Modelli dell'epoca 2 già pronti** fotografati per Fede: santuario, granaio comune, pozzo, tumulo, casa del capo, ponte, recinto del bestiame (`docs/immagini/epoca2-modelli-pronti-*-01-12.jpg`; `test/foto_cantieri.gd -- uscita 70 0 finiti2`).
+- **Regola degli edifici più grandi**: scritta nei documenti; misure dell'epoca 3 portate ad almeno due per due; todo 2c per luogo sacro e torre.
+**Prove:** 12 verifiche superate (nuove: le politiche per tema, ogni scheda della gestione si riempie; la politica chiusa si vede in grigio).
+**Prossimo passo:** la voce 2c (luogo sacro e torre due per due) e la J.3 (il villaggio che attira), con il riepilogo a Fede.
+
 ## 01/12/2026 (fine mattina) — avviso delle tecnologie, il governo conta (voce J.2)
 **Decisioni di Fede** (11:21): sulle tappe che "raccontano e basta": "quando si sblocca lo strumento serve un avviso a schermo (con richiesta di tutorial)"; sul riepilogo della J.2: "resto perfetto". (11:36) chiede quali edifici si stanno integrando; (11:47) le politiche in un pannello di gestione a schermo, perché il menù ha troppe voci: riepilogo da confermare.
 **Fatto** (Claude; numeri di Claude):

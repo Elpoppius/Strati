@@ -50,7 +50,7 @@ const COMANDI := [
 	["L · K · T · H · O · U · M · J", "legnaia, capanno, posta, granaio, luogo sacro, torre, fabbro, recinto"],
 	["V · X", "sentiero · demolisci"],
 	["[ · ]", "raggio dello strumento"],
-	["P · R · Y", "politiche · rapporti di forza (due volte: identità) · anni"],
+	["P · R · Y", "gestione e politiche (il tempo si ferma) · rapporti di forza (due volte: identità) · anni"],
 	["Esc", "annullare lo strumento o chiudere"],
 	["F5 · F8", "salvare · riprendere una partita"],
 	["F10", "impostazioni"],

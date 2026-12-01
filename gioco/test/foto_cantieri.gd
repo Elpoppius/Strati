@@ -56,6 +56,15 @@ func _process(_d: float) -> bool:
 			u.costruisci(u.celle_nel_cerchio(c.x, c.z, 50.0), "capanna", false)
 			_posa("officina_fabbro", c.x - 6.0, c.z, p)
 			_posa("cantiere_officina_fabbro", c.x + 6.0, c.z, p)
+		elif args.size() > 3 and args[3] == "finiti2":
+			# Gli edifici dell'epoca 2 già pronti e non ancora nel gioco (01/12/2026, Fede: "mi fai
+			# vedere anche i modelli già preparati"): solo i finiti, più vicini.
+			var p := "res://asset/protourbano"
+			u.costruisci(u.celle_nel_cerchio(c.x, c.z, 70.0), "capanna", false)
+			var fila := [["santuario", -30.0, -10.0], ["granaio_comune", -12.0, -10.0], ["pozzo", 2.0, -10.0], ["tumulo", 18.0, -10.0],
+				["casa_del_capo", -22.0, 14.0], ["ponte", 2.0, 14.0], ["recinto_bestiame", 24.0, 14.0]]
+			for e in fila:
+				_posa(e[0], c.x + float(e[1]), c.z + float(e[2]), p)
 		elif args.size() > 3 and args[3] == "lotto2":
 			# Secondo lotto dell'epoca 2 (27/11/2026): in alto gli edifici finiti, sotto i cantieri.
 			var p := "res://asset/protourbano"

@@ -135,7 +135,21 @@ var _nomi_mappe: Array = []
 var _testi := {}
 var minimappa: Minimappa
 var _pannello_legenda: PanelContainer
-var _pannello_politiche: PanelContainer
+var _pannello_politiche: Control  # la finestra di gestione (velo con la finestra al centro)
+## Finestra di gestione (Fede, 01/12/2026: "pannello politiche mi piace, il tempo si ferma; nel
+## pannello mettiamo anche la possibilità di visionare il resto: gruppi di potere, cibo, proiezioni"):
+## al centro dello schermo, schede in alto; la prima sono le politiche, divise per tema in colonne,
+## le altre mostrano i pannelli degli indicatori uno accanto all'altro. L'HUD resta l'anteprima.
+const SCHEDE_GESTIONE := ["Politiche", "Gruppi di potere", "Persone", "Cibo e risorse", "Proiezioni"]
+const LARGHEZZA_TEMA := 340
+signal scheda_gestione_scelta(nome: String)
+var _scheda_gestione := "Politiche"
+var _tasti_schede := {}
+var _vista_politiche: VBoxContainer
+var _temi_politiche: HBoxContainer
+var _colonne_temi := {}
+var _vista_schede: HBoxContainer
+var _riga_governo: Label
 var _lettura_strumento: GridContainer
 var _voci_strumento: Array = []
 var _pannello_focus: PanelContainer
@@ -1056,62 +1070,179 @@ func _crea_notifiche(radice: Control) -> void:
 # apre con il tasto Politiche (P) e non ferma il tempo.
 
 func _crea_politiche(radice: Control) -> void:
-	_pannello_politiche = PanelContainer.new()
-	_pannello_politiche.anchor_top = 1.0
-	_pannello_politiche.anchor_bottom = 1.0
-	_pannello_politiche.offset_left = 190 + 2
-	_pannello_politiche.offset_bottom = -ALTEZZA_FASCIA - 2
-	_pannello_politiche.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_pannello_politiche.custom_minimum_size.x = 520
-	_pannello_politiche.visible = false
-	radice.add_child(_pannello_politiche)
-	# Le politiche cresceranno: il pannello scorre se non c'è spazio fino alla cronaca.
-	_scorri_politiche = ScrollContainer.new()
-	_scorri_politiche.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_pannello_politiche.add_child(_scorri_politiche)
-	_colonna_politiche = VBoxContainer.new()
-	_colonna_politiche.add_theme_constant_override("separation", 8)
-	_colonna_politiche.custom_minimum_size.x = 504
-	_scorri_politiche.add_child(_colonna_politiche)
+	var velo := ColorRect.new()
+	velo.name = "Gestione"
+	velo.color = Color(0, 0, 0, 0.35)
+	velo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	velo.mouse_filter = Control.MOUSE_FILTER_STOP
+	velo.visible = false
+	# Un clic fuori dalla finestra la chiude.
+	velo.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed:
+			apri_politiche(false))
+	radice.add_child(velo)
+	_pannello_politiche = velo
+	var centro := CenterContainer.new()
+	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	velo.add_child(centro)
+	var finestra := PanelContainer.new()
+	finestra.mouse_filter = Control.MOUSE_FILTER_STOP
+	centro.add_child(finestra)
+	var fuori := VBoxContainer.new()
+	fuori.add_theme_constant_override("separation", 8)
+	finestra.add_child(fuori)
 	var testa := HBoxContainer.new()
-	_colonna_politiche.add_child(testa)
+	fuori.add_child(testa)
 	var k := Label.new()
-	k.text = "POLITICHE"
+	k.text = "GESTIONE · IL TEMPO È FERMO"
 	k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	k.add_theme_font_override("font", _carattere(true, 1.6))
 	k.add_theme_font_size_override("font_size", 11)
 	k.add_theme_color_override("font_color", GRIGIO)
 	testa.add_child(k)
 	var chiudi := Button.new()
-	chiudi.text = "Chiudi (P)"
+	chiudi.text = "Chiudi (P · Esc)"
 	chiudi.focus_mode = Control.FOCUS_NONE
 	chiudi.add_theme_font_size_override("font_size", 11)
 	chiudi.pressed.connect(func() -> void: apri_politiche(false))
 	testa.add_child(chiudi)
+	var schede := HBoxContainer.new()
+	schede.add_theme_constant_override("separation", 4)
+	fuori.add_child(schede)
+	for nome in SCHEDE_GESTIONE:
+		var b := Button.new()
+		b.text = nome
+		b.toggle_mode = true
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(0, 30)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var n: String = nome
+		b.pressed.connect(func() -> void: mostra_scheda_gestione(n))
+		schede.add_child(b)
+		_tasti_schede[nome] = b
+	var linea := ColorRect.new()
+	linea.color = RIGA
+	linea.custom_minimum_size.y = 1
+	fuori.add_child(linea)
+	_scorri_politiche = ScrollContainer.new()
+	_scorri_politiche.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scorri_politiche.custom_minimum_size = Vector2(3 * LARGHEZZA_TEMA + 40, 520)
+	fuori.add_child(_scorri_politiche)
+	var contenuto := VBoxContainer.new()
+	contenuto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scorri_politiche.add_child(contenuto)
+	# Le politiche: titolo, nota, il governo di oggi, poi una colonna per tema.
+	_vista_politiche = VBoxContainer.new()
+	_vista_politiche.add_theme_constant_override("separation", 8)
+	contenuto.add_child(_vista_politiche)
+	_colonna_politiche = _vista_politiche
 	var t := Label.new()
 	t.text = "Le regole del villaggio"
 	t.add_theme_font_override("font", _carattere(true))
 	t.add_theme_font_size_override("font_size", 18)
-	_colonna_politiche.add_child(t)
+	_vista_politiche.add_child(t)
 	var nota := Label.new()
-	nota.text = "Valgono finché non si cambiano. Cambiarle costa un po' di consenso: le abitudini pesano."
+	nota.text = "Valgono finché non si cambiano. Cambiarle costa un po' di consenso: le abitudini pesano. Le regole in grigio si aprono più avanti."
 	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	nota.custom_minimum_size.x = 488
+	nota.custom_minimum_size.x = 3 * LARGHEZZA_TEMA
 	nota.add_theme_font_size_override("font_size", 12)
 	nota.add_theme_color_override("font_color", GRIGIO)
-	_colonna_politiche.add_child(nota)
+	_vista_politiche.add_child(nota)
+	_riga_governo = Label.new()
+	_riga_governo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_riga_governo.custom_minimum_size.x = 3 * LARGHEZZA_TEMA
+	_riga_governo.add_theme_font_size_override("font_size", 12)
+	_riga_governo.visible = false
+	_vista_politiche.add_child(_riga_governo)
+	_temi_politiche = HBoxContainer.new()
+	_temi_politiche.add_theme_constant_override("separation", 16)
+	_vista_politiche.add_child(_temi_politiche)
+	# Le altre schede: i pannelli degli indicatori uno accanto all'altro.
+	_vista_schede = HBoxContainer.new()
+	_vista_schede.add_theme_constant_override("separation", 16)
+	_vista_schede.visible = false
+	contenuto.add_child(_vista_schede)
+
+
+## La colonna di un tema delle politiche (creata la prima volta).
+func _colonna_tema(tema: String) -> VBoxContainer:
+	if _colonne_temi.has(tema):
+		return _colonne_temi[tema]
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	col.custom_minimum_size.x = LARGHEZZA_TEMA
+	_temi_politiche.add_child(col)
+	var t := Label.new()
+	t.text = tema.to_upper()
+	t.add_theme_font_override("font", _carattere(true, 1.6))
+	t.add_theme_font_size_override("font_size", 11)
+	t.add_theme_color_override("font_color", GRIGIO)
+	col.add_child(t)
+	_colonne_temi[tema] = col
+	return col
+
+
+## La riga del governo in testa alle politiche ("" la nasconde).
+func imposta_riga_governo(testo: String) -> void:
+	_riga_governo.text = testo
+	_riga_governo.visible = testo != ""
+
+
+## Mostra una scheda della finestra di gestione; per quelle che non sono le politiche chi gestisce
+## la partita risponde con `riempi_scheda_gestione`.
+func mostra_scheda_gestione(nome: String) -> void:
+	_scheda_gestione = nome
+	for k in _tasti_schede:
+		(_tasti_schede[k] as Button).set_pressed_no_signal(k == nome)
+	_vista_politiche.visible = nome == "Politiche"
+	_vista_schede.visible = nome != "Politiche"
+	if nome != "Politiche":
+		scheda_gestione_scelta.emit(nome)
+
+
+func scheda_gestione() -> String:
+	return _scheda_gestione if politiche_aperte() else ""
+
+
+## Riempie la scheda di gestione con i pannelli dati (lo stesso formato dei pannelli di focus), uno
+## accanto all'altro.
+func riempi_scheda_gestione(pannelli: Array) -> void:
+	for c in _vista_schede.get_children():
+		_vista_schede.remove_child(c)
+		c.queue_free()
+	if _pannello_focus == null:
+		_crea_focus()
+	var vera := _colonna_focus
+	_in_gestione = true
+	for dati in pannelli:
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 8)
+		col.custom_minimum_size.x = 760 if dati.get("larga", false) else 364
+		_vista_schede.add_child(col)
+		_colonna_focus = col
+		_righe_larghe = bool(dati.get("larga", false))
+		_riempi_focus(dati)
+		_righe_larghe = false
+	_colonna_focus = vera
+	_in_gestione = false
+
+
+var _in_gestione := false
+var _righe_larghe := false
 
 
 ## Aggiunge le politiche al pannello. voci: {id, titolo, descrizione, opzioni: [{id, testo, nota}]}.
 func aggiungi_politiche(voci: Array) -> void:
 	for v in voci:
+		var tema_col := _colonna_tema(String(v.get("tema", "Altre regole")))
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 6)
+		tema_col.add_child(col)
 		var riga := ColorRect.new()
 		riga.color = RIGA
 		riga.custom_minimum_size.y = 1
-		_colonna_politiche.add_child(riga)
-		var col := VBoxContainer.new()
-		col.add_theme_constant_override("separation", 6)
-		_colonna_politiche.add_child(col)
+		col.add_child(riga)
 		var t := Label.new()
 		t.text = v["titolo"]
 		t.add_theme_font_override("font", _carattere(true))
@@ -1121,12 +1252,13 @@ func aggiungi_politiche(voci: Array) -> void:
 			var d := Label.new()
 			d.text = v["descrizione"]
 			d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			d.custom_minimum_size.x = 488
+			d.custom_minimum_size.x = LARGHEZZA_TEMA - 8
 			d.add_theme_font_size_override("font_size", 12)
 			d.add_theme_color_override("font_color", GRIGIO)
 			col.add_child(d)
-		var scelte := HBoxContainer.new()
-		scelte.add_theme_constant_override("separation", 4)
+		var scelte := HFlowContainer.new()
+		scelte.add_theme_constant_override("h_separation", 4)
+		scelte.add_theme_constant_override("v_separation", 4)
 		col.add_child(scelte)
 		var id: String = v["id"]
 		var voce := {"opzioni": {}, "note": {}, "interruttori": {}, "colonna": col}
@@ -1161,13 +1293,13 @@ func aggiungi_politiche(voci: Array) -> void:
 			voce["note"][valore] = String(o.get("nota", ""))
 		var effetto := Label.new()
 		effetto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		effetto.custom_minimum_size.x = 488
+		effetto.custom_minimum_size.x = LARGHEZZA_TEMA - 8
 		effetto.add_theme_font_size_override("font_size", 12)
 		col.add_child(effetto)
 		voce["nota"] = effetto
 		var stato := Label.new()
 		stato.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		stato.custom_minimum_size.x = 488
+		stato.custom_minimum_size.x = LARGHEZZA_TEMA - 8
 		stato.add_theme_font_size_override("font_size", 11)
 		stato.add_theme_color_override("font_color", GRIGIO)
 		stato.visible = false
@@ -1199,8 +1331,10 @@ func abilita_politica(id: String, attiva: bool, stato := "") -> void:
 	var l: Label = voce["stato"]
 	l.text = stato
 	l.visible = stato != ""
-	# Una politica non ancora aperta non si vede: compare con la sua tappa (Fede, 26/11/2026).
-	(voce["colonna"] as Control).visible = attiva
+	# Nella finestra di gestione (01/12/2026) una politica non ancora aperta si vede in grigio, con
+	# la riga che dice quando si apre (prima compariva solo con la sua tappa, Fede 26/11/2026).
+	(voce["colonna"] as Control).visible = true
+	(voce["colonna"] as Control).modulate.a = 1.0 if attiva else 0.55
 
 
 func politica_attiva(id: String) -> bool:
@@ -1242,16 +1376,7 @@ func apri_politiche(aperto: bool) -> void:
 		chiudi_focus()
 		if _pannello_conseguenze:
 			_pannello_conseguenze.visible = false
-	# Appena sopra la fascia in basso, qualunque sia la sua altezza.
-	var sotto := maxf(_fascia.size.y, ALTEZZA_FASCIA) + 2
-	_pannello_politiche.offset_bottom = -sotto
-	# Altezza: quella del contenuto, ma senza coprire la cronaca in alto a sinistra.
-	var schermo := get_viewport().get_visible_rect().size.y / scale.y if is_inside_tree() else 900.0
-	var spazio := schermo - sotto - 190.0
-	var alto := clampf(_colonna_politiche.get_combined_minimum_size().y, 120.0, maxf(spazio, 120.0))
-	_scorri_politiche.custom_minimum_size.y = alto
-	var bordi := _pannello_politiche.get_theme_stylebox("panel").get_minimum_size().y
-	_pannello_politiche.offset_top = -sotto - alto - bordi
+		mostra_scheda_gestione(_scheda_gestione)
 	_pannello_politiche.visible = aperto
 	segna("politiche", aperto)
 
@@ -2067,12 +2192,13 @@ func _riempi_focus(dati: Dictionary) -> void:
 	k.add_theme_font_size_override("font_size", 11)
 	k.add_theme_color_override("font_color", GRIGIO)
 	testa.add_child(k)
-	var chiudi := Button.new()
-	chiudi.text = "Chiudi (Esc)"
-	chiudi.focus_mode = Control.FOCUS_NONE
-	chiudi.add_theme_font_size_override("font_size", 11)
-	chiudi.pressed.connect(chiudi_focus)
-	testa.add_child(chiudi)
+	if not _in_gestione:
+		var chiudi := Button.new()
+		chiudi.text = "Chiudi (Esc)"
+		chiudi.focus_mode = Control.FOCUS_NONE
+		chiudi.add_theme_font_size_override("font_size", 11)
+		chiudi.pressed.connect(chiudi_focus)
+		testa.add_child(chiudi)
 	var riga_titolo := HBoxContainer.new()
 	_colonna_focus.add_child(riga_titolo)
 	var t := Label.new()
@@ -2125,9 +2251,11 @@ func _riempi_focus(dati: Dictionary) -> void:
 			barra.color = PERICOLO if quota < 0.35 else BIANCO
 			barra.size = Vector2(364.0 * quota, 4)
 			fondo.add_child(barra)
+	if dati.has("grafici"):
+		_riempi_grafici(dati["grafici"])
 	var cause: Array = dati.get("cause", [])
 	# Nei rapporti di forza il perché sta al passaggio sopra ogni gruppo (Fede: niente muri di testo).
-	if not dati.has("gruppi") and not dati.has("famiglia"):
+	if not dati.has("gruppi") and not dati.has("famiglia") and not dati.get("senza_perche", false):
 		_colonna_focus.add_child(_titoletto_focus("PERCHÉ"))
 		if cause.is_empty():
 			_colonna_focus.add_child(_testo_focus("Niente di particolare: va tutto come al solito.", BIANCO, 12))
@@ -2266,10 +2394,42 @@ func _riempi_righe(righe: Array) -> void:
 		var l := Label.new()
 		l.text = String(r[1])
 		l.clip_text = true
-		l.custom_minimum_size.x = 268
+		l.custom_minimum_size.x = 640 if _righe_larghe else 268
 		l.mouse_filter = Control.MOUSE_FILTER_PASS
 		l.add_theme_font_size_override("font_size", 12)
 		riga.add_child(l)
+
+
+## Grafici delle proiezioni (01/12/2026): per ogni voce il nome, il riassunto (il dettaglio al
+## passaggio del puntatore) e il grafico degli ultimi anni con la retta dei prossimi tratteggiata.
+## grafici: [{nome, testo, perche, serie, previsti}].
+func _riempi_grafici(grafici: Array) -> void:
+	var largo := 720.0 if _righe_larghe else 364.0
+	for g in grafici:
+		var box := VBoxContainer.new()
+		box.add_theme_constant_override("separation", 2)
+		box.mouse_filter = Control.MOUSE_FILTER_PASS
+		box.tooltip_text = String(g.get("perche", ""))
+		_colonna_focus.add_child(box)
+		var r := HBoxContainer.new()
+		r.mouse_filter = Control.MOUSE_FILTER_PASS
+		box.add_child(r)
+		var n := _titoletto_focus(String(g["nome"]).to_upper())
+		n.custom_minimum_size.x = 120
+		n.mouse_filter = Control.MOUSE_FILTER_PASS
+		r.add_child(n)
+		var t := Label.new()
+		t.text = String(g["testo"])
+		t.mouse_filter = Control.MOUSE_FILTER_PASS
+		t.add_theme_font_size_override("font_size", 12)
+		r.add_child(t)
+		var gr := _GraficoFocus.new()
+		gr.valori = g.get("serie", [])
+		gr.previsti = g.get("previsti", [])
+		gr.colore = BIANCO
+		gr.mouse_filter = Control.MOUSE_FILTER_PASS
+		gr.custom_minimum_size = Vector2(largo, 34)
+		box.add_child(gr)
 
 
 ## Scelte della scheda di un edificio: tasti come le opzioni delle politiche (quella in vigore è
@@ -2413,6 +2573,9 @@ func _testo_focus(testo: String, colore: Color, corpo: int) -> Label:
 ## Piccolo grafico a linea dell'andamento (stile svizzero: una linea bianca, una base sottile).
 class _GraficoFocus extends Control:
 	var valori: Array = []
+	## Proiezioni (01/12/2026, Fede: "nelle proiezioni puoi mettere dei grafici?"): i valori dopo
+	## oggi, tratteggiati e grigi, con una riga verticale su oggi.
+	var previsti: Array = []
 	var colore := Color.WHITE
 
 	func _draw() -> void:
@@ -2423,15 +2586,27 @@ class _GraficoFocus extends Control:
 			return
 		var lo := INF
 		var hi := -INF
-		for x in valori:
+		for x in valori + previsti:
 			lo = minf(lo, float(x))
 			hi = maxf(hi, float(x))
 		if hi - lo < 1e-6:
 			hi = lo + 1.0
+		var tutti := valori.size() + previsti.size()
+		var y := func(v: float) -> float: return h - 2.0 - (h - 6.0) * (v - lo) / (hi - lo)
 		var punti := PackedVector2Array()
 		for k in valori.size():
-			punti.append(Vector2(w * k / float(valori.size() - 1), h - 2.0 - (h - 6.0) * (float(valori[k]) - lo) / (hi - lo)))
+			punti.append(Vector2(w * k / float(tutti - 1), y.call(float(valori[k]))))
 		draw_polyline(punti, colore, 1.5, true)
+		if previsti.is_empty():
+			return
+		var x_oggi := w * (valori.size() - 1) / float(tutti - 1)
+		draw_line(Vector2(x_oggi, 0), Vector2(x_oggi, h), Color(1, 1, 1, 0.35), 1.0)
+		var prima := punti[punti.size() - 1]
+		for k in previsti.size():
+			var p := Vector2(w * (valori.size() + k) / float(tutti - 1), y.call(float(previsti[k])))
+			if k % 2 == 0:
+				draw_line(prima, p, Color(1, 1, 1, 0.5), 1.5, true)
+			prima = p
 
 
 ## Lettura del terreno per lo strumento scelto: voci [nome, testo, quanto (0–1), sfavorevole]
