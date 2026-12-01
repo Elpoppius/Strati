@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter">
+<!-- Santuario: la casa del dio con il tetto alto e il fumo del focolare, sulla pietra -->
+<polyline points="5,16 16,6 27,16"/>
+<rect x="8" y="16" width="16" height="9" fill="#ffffff" stroke="none"/>
+<line x1="3" y1="28" x2="29" y2="28"/>
+<line x1="21" y1="9" x2="21" y2="3"/>
+</svg>

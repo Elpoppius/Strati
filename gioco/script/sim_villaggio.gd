@@ -328,7 +328,7 @@ var tappa := 0
 const TAPPE_EPOCA2 := [
 	{"nome": "Abitato", "anno": -3000, "condizione": "", "anni_comunque": 0, "apre": [],
 		"testo": ""},
-	{"nome": "Età del bronzo", "anno": -2300, "condizione": "", "anni_comunque": 0, "apre": [],
+	{"nome": "Età del bronzo", "anno": -2300, "condizione": "", "anni_comunque": 0, "apre": ["santuario"],
 		"testo": "Dalla valle arrivano bronzi migliori e mercanti più spesso; i villaggi vicini crescono e si cercano."},
 	{"nome": "Terramare", "anno": -1650, "condizione": "recinto", "anni_comunque": 300, "apre": [],
 		"testo": "Gli abitati della pianura si chiudono dentro terrapieni e fossati, con le case fitte sugli impalcati e i campi tutto attorno."},
@@ -1758,6 +1758,201 @@ func luogo_sacro_pronto() -> bool:
 	return luogo_sacro.x >= 0 and cantiere_luogo_sacro <= 0
 
 
+# ---------- pozzo, granaio comune, santuario (voce J.4, 01/12/2026) ----------
+# Ok di Fede del 01/12/2026 (15:46) al riepilogo di Claude; i numeri sono proposte di Claude (P).
+# Tutti e tre occupano due lotti per due (regola di Fede) e si fanno prima con la Comunità.
+## Pozzo: con le zone dell'abitato. Toglie metà del danno delle case fitte alle case dentro il recinto
+## che ha a portata (RAGGIO_POZZO); al più POZZI_MASSIMI.
+const COSTO_POZZO := 30.0
+const ANNI_CANTIERE_POZZO := 3
+const POZZI_MASSIMI := 3
+const RAGGIO_POZZO := 150.0
+## Granaio comune: con il recinto finito, dentro il recinto. Conserva meglio (si guasta un ventesimo
+## l'anno invece di un decimo), le razzie non lo toccano, e attira i casali. Chi ne tiene le chiavi
+## (`chiavi_granaio`) decide a chi serve: alle comuni (nelle carestie distribuisce: metà dei morti e
+## delle febbri della fame) o alle eminenti (prestigio e potere ai pochi).
+const COSTO_GRANAIO_COMUNE := 60.0
+const ANNI_CANTIERE_GRANAIO_COMUNE := 6
+## Santuario: si alza sul luogo sacro dalla tappa dell'Età del bronzo. Il sacerdote è più contento
+## (presagi più chiari), le eminenti ne traggono prestigio, il centro attira di più.
+const COSTO_SANTUARIO := 50.0
+const ANNI_CANTIERE_SANTUARIO := 6
+var pozzi: Array = []  # {"punto": Vector2 (incrocio di quattro lotti), "cantiere": int}
+var granaio_comune := Vector2(-1, -1)
+var cantiere_granaio_comune := 0
+var chiavi_granaio := "comuni"
+var santuario := false
+var cantiere_santuario := 0
+
+
+func pozzi_pronti() -> Array:
+	return pozzi.filter(func(e: Dictionary) -> bool: return int(e["cantiere"]) <= 0)
+
+
+## Indice del pozzo vicino al punto (-1 se non ce n'è).
+func pozzo_vicino(punto: Vector2, raggio := 24.0) -> int:
+	for k in pozzi.size():
+		if (pozzi[k]["punto"] as Vector2).distance_to(punto) <= raggio:
+			return k
+	return -1
+
+
+func motivo_pozzo(punto: Vector2) -> String:
+	if not fondato:
+		return "Prima bisogna fondare il villaggio."
+	if not sbloccato("pozzo"):
+		return "Il pozzo arriva con le zone dell'abitato."
+	if pozzi.size() >= POZZI_MASSIMI:
+		return "Ci sono già %d pozzi: bastano per tutto l'abitato." % POZZI_MASSIMI
+	if legna < COSTO_POZZO:
+		return "Servono %d di legna per il pozzo (ora %d)." % [roundi(COSTO_POZZO), floori(legna)]
+	punto = angolo_legnaia(punto)
+	var p := px_da_mondo(punto.x, punto.y)
+	if p.x < 0 or p.y < 0 or p.x >= n or p.y >= n or not edificabile(px(p)) or sentieri.has(px(p)) or p == centro:
+		return "Il pozzo va su terra asciutta e libera, non su un sentiero."
+	if not a_portata(p):
+		return "Il pozzo va dentro il contado, vicino alle case."
+	if not _quattro_lotti_liberi(punto, true):
+		return "Il pozzo occupa quattro lotti, tutti su terra asciutta."
+	for e in pozzi:
+		if (e["punto"] as Vector2).distance_to(punto) < RAGGIO_POZZO:
+			return "C'è già un pozzo qui vicino (a meno di %d m)." % roundi(RAGGIO_POZZO)
+	return ""
+
+
+func costruisci_pozzo(punto: Vector2) -> String:
+	var m := motivo_pozzo(punto)
+	if m != "":
+		return m
+	var angolo := angolo_legnaia(punto)
+	case = case.filter(func(c: Vector2i) -> bool: return not _lotto_presso_legnaia(angolo, c))
+	_togli_campi_sotto(angolo)
+	pozzi.append({"punto": angolo, "cantiere": ANNI_CANTIERE_POZZO})
+	legna -= COSTO_POZZO
+	_scrivi("Si comincia a scavare un pozzo: servono %d anni di lavoro." % ANNI_CANTIERE_POZZO)
+	disponi_case()
+	return ""
+
+
+## Parte delle case dentro il recinto che hanno un pozzo finito a portata (0–1).
+func copertura_pozzi() -> float:
+	var pronti := pozzi_pronti()
+	if pronti.is_empty() or not recinto_pronto():
+		return 0.0
+	var poli := _poligono(recinto_punti)
+	var dentro := 0
+	var servite := 0
+	for l in case:
+		var w := centro_lotto(l)
+		if not Geometry2D.is_point_in_polygon(w, poli):
+			continue
+		dentro += 1
+		for e in pronti:
+			if (e["punto"] as Vector2).distance_to(w) <= RAGGIO_POZZO:
+				servite += 1
+				break
+	return float(servite) / float(dentro) if dentro > 0 else 0.0
+
+
+func granaio_comune_pronto() -> bool:
+	return granaio_comune.x >= 0 and cantiere_granaio_comune <= 0
+
+
+func motivo_granaio_comune(punto: Vector2) -> String:
+	if not fondato:
+		return "Prima bisogna fondare il villaggio."
+	if granaio_comune.x >= 0:
+		return "Il granaio comune c'è già."
+	if not sbloccato("granaio_comune"):
+		return "Il granaio comune arriva con il recinto finito."
+	if legna < COSTO_GRANAIO_COMUNE:
+		return "Servono %d di legna per il granaio comune (ora %d)." % [roundi(COSTO_GRANAIO_COMUNE), floori(legna)]
+	punto = angolo_legnaia(punto)
+	var p := px_da_mondo(punto.x, punto.y)
+	if p.x < 0 or p.y < 0 or p.x >= n or p.y >= n or not edificabile(px(p)) or sentieri.has(px(p)) or p == centro:
+		return "Il granaio comune va su terra asciutta e libera, non su un sentiero."
+	if not dentro_recinto(punto) or distanza_recinto(punto) < 30.0:
+		return "Il granaio comune va dentro il recinto, lontano dal terrapieno."
+	if not _quattro_lotti_liberi(punto, true):
+		return "Il granaio comune occupa quattro lotti, tutti su terra asciutta."
+	return ""
+
+
+func costruisci_granaio_comune(punto: Vector2) -> String:
+	var m := motivo_granaio_comune(punto)
+	if m != "":
+		return m
+	var angolo := angolo_legnaia(punto)
+	case = case.filter(func(c: Vector2i) -> bool: return not _lotto_presso_legnaia(angolo, c))
+	_togli_campi_sotto(angolo)
+	granaio_comune = angolo
+	legna -= COSTO_GRANAIO_COMUNE
+	cantiere_granaio_comune = ANNI_CANTIERE_GRANAIO_COMUNE
+	_scrivi("Si comincia a costruire il granaio comune: servono %d anni di lavoro." % ANNI_CANTIERE_GRANAIO_COMUNE)
+	disponi_case()
+	return ""
+
+
+## Chi tiene le chiavi del granaio comune: "comuni" o "eminenti".
+func scegli_chiavi_granaio(chi: String) -> void:
+	if chi == chiavi_granaio or not chi in ["comuni", "eminenti"]:
+		return
+	chiavi_granaio = chi
+	_scrivi("Le chiavi del granaio comune passano %s." % ("alle famiglie comuni: nelle annate cattive si distribuisce" if chi == "comuni" else "alle famiglie eminenti: le scorte sono loro da dare"))
+
+
+func santuario_pronto() -> bool:
+	return santuario and luogo_sacro_pronto() and cantiere_santuario <= 0
+
+
+func motivo_santuario(punto: Vector2) -> String:
+	if not fondato:
+		return "Prima bisogna fondare il villaggio."
+	if santuario:
+		return "Il santuario c'è già."
+	if not sbloccato("santuario"):
+		return "Il santuario arriva con l'Età del bronzo."
+	if not luogo_sacro_pronto():
+		return "Il santuario si alza sul luogo sacro: prima serve il luogo sacro finito."
+	if luogo_sacro.distance_to(punto) > 40.0:
+		return "Il santuario si alza sul luogo sacro: fai clic lì."
+	if legna < COSTO_SANTUARIO:
+		return "Servono %d di legna per il santuario (ora %d)." % [roundi(COSTO_SANTUARIO), floori(legna)]
+	return ""
+
+
+func costruisci_santuario(punto: Vector2) -> String:
+	var m := motivo_santuario(punto)
+	if m != "":
+		return m
+	santuario = true
+	cantiere_santuario = ANNI_CANTIERE_SANTUARIO
+	legna -= COSTO_SANTUARIO
+	_scrivi("Sul luogo sacro si comincia ad alzare un santuario: servono %d anni di lavoro." % ANNI_CANTIERE_SANTUARIO)
+	return ""
+
+
+func _lavora_opere_abitato() -> void:
+	var rapide := opere_rapide("comune")
+	for e in pozzi:
+		var c := int(e["cantiere"])
+		if c > 0:
+			c -= 2 if rapide and c > 1 and anno % 3 == 0 else 1
+			e["cantiere"] = c
+			if c <= 0:
+				_scrivi("Il pozzo è finito: acqua pulita per le case attorno.", "buono")
+	if cantiere_granaio_comune > 0:
+		cantiere_granaio_comune -= 2 if rapide and cantiere_granaio_comune > 1 and anno % 3 == 0 else 1
+		if cantiere_granaio_comune <= 0:
+			_scrivi("Il granaio comune è finito: le scorte dell'abitato stanno dentro il recinto.", "buono")
+			_notifica("Il granaio comune è finito: clic sul granaio per decidere chi ne tiene le chiavi.", false, granaio_comune)
+			tutorial(["granaio_chiavi"], "Il granaio comune")
+	if santuario and cantiere_santuario > 0:
+		cantiere_santuario -= 2 if rapide and cantiere_santuario > 1 and anno % 3 == 0 else 1
+		if cantiere_santuario <= 0:
+			_scrivi("Il santuario è finito: il sacerdote ha la sua casa, e da lontano si viene a vederlo.", "buono")
+
+
 # ---------- scorrerie e torre di avvistamento (decisioni di Fede del 26/11/2026) ----------
 
 func _azzera_scorrerie() -> void:
@@ -1766,6 +1961,12 @@ func _azzera_scorrerie() -> void:
 	# Una rifondazione riparte senza officina e senza recinto (il metallo e il livello di attrezzi e
 	# armi restano).
 	officine = []
+	pozzi = []
+	granaio_comune = Vector2(-1, -1)
+	cantiere_granaio_comune = 0
+	chiavi_granaio = "comuni"
+	santuario = false
+	cantiere_santuario = 0
 	recinto_punti = []
 	recinto_tratti = 0
 	recinto_fatti = 0
@@ -1927,7 +2128,7 @@ func _scorreria() -> void:
 	var capi_persi := floori(capi * quota_capi)
 	var cibo_perso := cibo * rng_scorrerie.randf_range(0.1, 0.25) * f * (0.7 if granaio_pronto() else 1.0)
 	# Il granaio dentro il recinto: le scorte sono al sicuro (epoca 2).
-	if granaio_pronto() and dentro_recinto(granaio):
+	if (granaio_pronto() and dentro_recinto(granaio)) or granaio_comune_pronto():
 		cibo_perso *= SCORTE_DENTRO
 	if epoca >= 2:
 		scorrerie_epoca2 += 1
@@ -2305,7 +2506,11 @@ func attrattiva() -> float:
 		v += 25.0
 	if luogo_sacro_pronto():
 		v += 10.0
+	if santuario_pronto():
+		v += 10.0
 	if granaio_pronto():
+		v += 10.0
+	if granaio_comune_pronto():
 		v += 10.0
 	if primo_governo == "Consiglio dei clan":
 		v += 10.0
@@ -2578,7 +2783,7 @@ func _lavora_recinto() -> void:
 	if recinto_pronto():
 		_scrivi("Il recinto è chiuso: terrapieno, fossato e palizzata girano attorno all'abitato. Dentro le case sono al sicuro.", "buono")
 		_notifica("Il recinto è finito: dentro le case sono al sicuro dalle razzie.", false, recinto_punti[0])
-		tutorial(["abitato"], "Le zone dell'abitato")
+		tutorial(["abitato", "pozzo", "granaio_comune"], "Le zone dell'abitato")
 
 
 func demolisci_recinto() -> void:
@@ -3048,6 +3253,8 @@ func obiettivo_sacerdote() -> float:
 	var o := 48.0
 	# Senza luogo sacro il sacerdote è contrariato (sotto 40): presagi ambigui, consenso più basso.
 	o += 10.0 if luogo_sacro_pronto() else -18.0
+	if santuario_pronto():
+		o += 10.0
 	if sbloccato("bosco_sacro"):
 		o += 14.0 * clampf(ettari_bosco_sacro() / ETTARI_BOSCO_SACRO, 0.0, 1.0)
 	else:
@@ -3127,16 +3334,27 @@ func _lotto_presso_legnaia(p: Vector2, l: Vector2i) -> bool:
 
 
 ## I quattro lotti di un edificio due per due sono tutti su terra asciutta e libera?
-func _quattro_lotti_liberi(angolo: Vector2) -> bool:
+func _quattro_lotti_liberi(angolo: Vector2, sui_campi := false) -> bool:
 	var a := lotto_legnaia(angolo)
 	for d in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
 		var w := centro_lotto(a + d)
 		if w.x < 0.0 or w.y < 0.0 or w.x > dati.lato_metri() or w.y > dati.lato_metri():
 			return false
 		var i := px(px_da_mondo(w.x, w.y))
-		if not edificabile(i) or campi.has(i):
+		if not edificabile(i) or (campi.has(i) and not sui_campi):
 			return false
 	return true
+
+
+## Le opere dell'abitato (pozzo, granaio comune) prendono il posto dei campi, come le case nelle zone.
+func _togli_campi_sotto(angolo: Vector2) -> void:
+	var a := lotto_legnaia(angolo)
+	for d in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+		var w := centro_lotto(a + d)
+		var i := px(px_da_mondo(w.x, w.y))
+		if campi.has(i):
+			campi.erase(i)
+			_tecnica_campi.erase(i)
 
 
 ## Capanno e posta: il punto è sulla riva o al margine del bosco, il cortile di due lotti per due sta
@@ -4167,9 +4385,21 @@ func demolisci(punto: Vector2, raggio: float) -> Dictionary:
 	esito["officine"] = n_officine - officine.size()
 	if esito["officine"] > 0:
 		_scrivi("Demolita l'officina del fabbro.")
+	var n_pozzi := pozzi.size()
+	pozzi = pozzi.filter(fuori)
+	if n_pozzi > pozzi.size():
+		esito["pozzi"] = n_pozzi - pozzi.size()
+		_scrivi("Demolito il pozzo.")
+	if granaio_comune.x >= 0 and granaio_comune.distance_to(punto) <= raggio:
+		granaio_comune = Vector2(-1, -1)
+		cantiere_granaio_comune = 0
+		esito["granaio_comune"] = true
+		_scrivi("Il granaio comune è stato demolito.")
 	if luogo_sacro.x >= 0 and luogo_sacro.distance_to(punto) <= raggio:
 		luogo_sacro = Vector2(-1, -1)
 		cantiere_luogo_sacro = 0
+		santuario = false
+		cantiere_santuario = 0
 		esito["luogo_sacro"] = true
 		_cambia_consenso("sacerdote", -30.0)
 		_scrivi("Il luogo sacro è stato abbattuto: il sacerdote è furioso.", "allarme")
@@ -4409,6 +4639,11 @@ func sbloccato(cosa: String) -> bool:
 	# Recinto: con la prima scorreria dell'epoca 2, o comunque 100 anni dopo (Fede, 27/11/2026).
 	if cosa == "recinto":
 		return epoca >= 2 and (scorrerie_epoca2 > 0 or anno >= anno_epoca2 + ANNI_SBLOCCO_RECINTO)
+	# Pozzo con le zone dell'abitato, granaio comune con il recinto finito (voce J.4).
+	if cosa == "pozzo":
+		return sbloccato("abitato")
+	if cosa == "granaio_comune":
+		return epoca >= 2 and (recinto_pronto() or granaio_comune.x >= 0)
 	# Le zone dell'abitato si aprono con il recinto.
 	if cosa == "abitato":
 		return epoca >= 2 and (recinto_tracciato() or not zona_abitato.is_empty())
@@ -4796,6 +5031,7 @@ func passo() -> void:
 		cantiere_luogo_sacro -= 1
 		if cantiere_luogo_sacro == 0:
 			_scrivi("Il luogo sacro è finito: il sacerdote è soddisfatto.", "buono")
+	_lavora_opere_abitato()
 	if cantiere_torre > 0:
 		cantiere_torre -= 1
 		if cantiere_torre == 0:
@@ -4960,8 +5196,10 @@ func passo() -> void:
 		carestia = minf(1.0, -cibo / maxf(1.0, consumo))
 		cibo = 0.0
 		if carestia >= SOGLIA_CARESTIA:
-			pop -= pop * carestia * 0.3
-			salute -= carestia * 25.0
+			# Il granaio comune nelle mani delle comuni distribuisce: la fame fa metà del danno (J.4).
+			var distribuisce := granaio_comune_pronto() and chiavi_granaio == "comuni"
+			pop -= pop * carestia * (0.15 if distribuisce else 0.3)
+			salute -= carestia * (12.5 if distribuisce else 25.0)
 			_cambia_consenso("anziani", -carestia * 30.0)
 			_cambia_consenso("famiglie", -carestia * 20.0)
 			# Le parole (Fede, 27/11/2026 sera: "sei molto pesante coi termini, io la chiamo flessione"):
@@ -4976,7 +5214,7 @@ func passo() -> void:
 		else:
 			carestia = 0.0
 	else:
-		cibo *= 0.9 if granaio_pronto() else 0.7
+		cibo *= 0.95 if granaio_comune_pronto() else (0.9 if granaio_pronto() else 0.7)
 	# Il primo cattivo raccolto: una notifica una volta, quando la fame è davvero vicina (dal
 	# 25/11/2026 non ferma più il gioco; il pannello del cibo spiega cosa fare).
 	if not gia_primo_cattivo and anno > ANNO_INIZIO + 2 and raccolto + ultima_caccia + ultima_pesca + cibo_animali < consumo and cibo < consumo * 0.25:
@@ -4987,7 +5225,7 @@ func passo() -> void:
 	var dm := _d_palude[px(centro)]
 	var obiettivo := 72.0 + 15.0 * acqua_qualsiasi(px(centro)) - (25.0 if dm <= 3.0 else (10.0 if dm <= 6.0 else 0.0)) \
 		- affollamento * 25.0 - (5.0 if razionamento > 0 else 0.0) - (8.0 if cibo < pop * 0.1 else 0.0) \
-		- 6.0 * clampf(float(case_dentro()) / 80.0, 0.0, 1.0)  # le case fitte dentro il recinto (epoca 2)
+		- 6.0 * clampf(float(case_dentro()) / 80.0, 0.0, 1.0) * (1.0 - 0.5 * copertura_pozzi())  # le case fitte dentro il recinto (epoca 2), meno con i pozzi
 	salute += (clampf(obiettivo, 5.0, 95.0) - salute) * 0.15
 	# Febbri (decisione di Fede del 25/11/2026): estati di febbri vicino alle paludi e nelle case affollate.
 	# In una città sana una febbre è solo una flessione; si scrive in cronaca solo se è grave.
@@ -5213,7 +5451,8 @@ func pesi_consenso() -> Dictionary:
 func obiettivo_eminenti() -> float:
 	var alle_famiglie := politica("raccolto") == "famiglie"
 	return 52.0 + (8.0 if alle_famiglie else -6.0) + (4.0 if cibo > pop * 0.5 else -6.0) \
-		+ 8.0 * armi + (4.0 if recinto_pronto() else 0.0) + 6.0 * clampf(identita["apertura"], -1.0, 1.0)
+		+ 8.0 * armi + (4.0 if recinto_pronto() else 0.0) + 6.0 * clampf(identita["apertura"], -1.0, 1.0) \
+		+ (3.0 if santuario_pronto() else 0.0) + (_umore_chiavi("eminenti") if granaio_comune_pronto() else 0.0)
 
 
 ## Cosa vogliono le famiglie comuni: terra, cibo e protezione; il raccolto in comune con il granaio,
@@ -5222,7 +5461,13 @@ func obiettivo_comuni() -> float:
 	var comune := politica("raccolto") == "comune"
 	return 50.0 + (8.0 if affollamento < 0.15 else -8.0) + (8.0 if comune else -4.0) \
 		+ (4.0 if comune and granaio_pronto() else 0.0) + (6.0 if abbondanza > 0.75 else 0.0) \
-		+ 6.0 * attrezzi + (4.0 if recinto_pronto() else 0.0) + umore_comuni_governo() + (UMORE_CASALE_IN_ATTESA if casale_in_attesa >= 0 else 0.0)
+		+ 6.0 * attrezzi + (4.0 if recinto_pronto() else 0.0) + umore_comuni_governo() + (UMORE_CASALE_IN_ATTESA if casale_in_attesa >= 0 else 0.0) \
+		+ (_umore_chiavi("comuni") if granaio_comune_pronto() else 0.0)
+
+
+## Chi tiene le chiavi del granaio comune è contento (+4), l'altro gruppo un po' meno (−3).
+func _umore_chiavi(gruppo: String) -> float:
+	return 4.0 if chiavi_granaio == gruppo else -3.0
 
 
 ## Gli assi dell'identità seguono piano le politiche (non toccano nessuna regola del villaggio).
@@ -5232,7 +5477,7 @@ func _aggiorna_identita() -> void:
 	identita_verso = {
 		"terra": clampf((-0.5 if comune else 0.5) + 0.5 * indice_disuguaglianza(), -1.0, 1.0),
 		"apertura": clampf(apertura + clampf(stranieri_accolti / 200.0, 0.0, 0.3), -1.0, 1.0),
-		"decide": clampf((0.3 if comune else -0.1) - 0.8 * indice_disuguaglianza(), -1.0, 1.0),
+		"decide": clampf((0.3 if comune else -0.1) - 0.8 * indice_disuguaglianza() + (0.0 if not granaio_comune_pronto() else (0.2 if chiavi_granaio == "comuni" else -0.3)), -1.0, 1.0),
 		"governo": clampf((0.3 if comune else -0.3) + (0.2 if granaio_pronto() else 0.0), -1.0, 1.0),
 	}
 	for k in identita:

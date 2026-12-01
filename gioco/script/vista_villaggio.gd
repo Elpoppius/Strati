@@ -562,7 +562,8 @@ static func _quarto(p: Vector2) -> float:
 ## Modelli dell'epoca 2 (strumenti/blender/protourbano.py), caricati dalla loro cartella.
 const CARTELLA_EPOCA2 := "res://asset/protourbano/"
 const MODELLI_EPOCA2 := ["officina_fabbro", "cantiere_officina_fabbro", "casa_impalcato_piccola", "casa_impalcato_piccola_b",
-	"casa_impalcato_media", "casa_impalcato_media_b", "recinto_porta"]
+	"casa_impalcato_media", "casa_impalcato_media_b", "recinto_porta", "pozzo", "cantiere_pozzo", "granaio_comune",
+	"cantiere_granaio_comune", "santuario", "cantiere_santuario"]
 
 
 func _istanza(nome: String) -> Node3D:
@@ -1076,7 +1077,8 @@ func _sincronizza_case() -> void:
 const SCALA_EDIFICI := {"legnaia": 1.8, "capanno_pesca": 1.8, "posta_caccia": 1.8, "granaio_su_pali": 1.4}
 const CANTIERI := {"granaio_su_pali": "cantiere_granaio", "legnaia": "cantiere_legnaia",
 	"capanno_pesca": "cantiere_capanno_pesca", "posta_caccia": "cantiere_posta_caccia", "luogo_sacro": "cantiere_luogo_sacro",
-	"torre_avvistamento": "cantiere_torre_avvistamento", "officina_fabbro": "cantiere_officina_fabbro"}
+	"torre_avvistamento": "cantiere_torre_avvistamento", "officina_fabbro": "cantiere_officina_fabbro",
+	"pozzo": "cantiere_pozzo", "granaio_comune": "cantiere_granaio_comune", "santuario": "cantiere_santuario"}
 const ALTEZZA_BARRA := 6.5
 var _edifici := {}  # punto -> {nodo, modello, raggio, barra}
 ## Cantieri aperti per le barre: punto -> [anni fatti, anni totali].
@@ -1091,7 +1093,17 @@ func _sincronizza_edifici() -> void:
 		# Due lotti per due dal 01/12/2026 (Fede): il cortile si gira solo di quarti di giro.
 		ora[sim.granaio] = ["granaio_su_pali", _quarto(sim.granaio), 16.0, "granaio", sim.cantiere_granaio, SimVillaggio.ANNI_CANTIERE_GRANAIO]
 	if sim.luogo_sacro.x >= 0:
-		ora[sim.luogo_sacro] = ["luogo_sacro", _quarto(sim.luogo_sacro), 16.0, "luogo_sacro", sim.cantiere_luogo_sacro, SimVillaggio.ANNI_CANTIERE_LUOGO_SACRO]
+		# Il santuario (voce J.4) si alza sul luogo sacro, al suo posto.
+		if sim.santuario:
+			ora[sim.luogo_sacro] = ["santuario", _quarto(sim.luogo_sacro), 20.0, "luogo_sacro", sim.cantiere_santuario, SimVillaggio.ANNI_CANTIERE_SANTUARIO]
+		else:
+			ora[sim.luogo_sacro] = ["luogo_sacro", _quarto(sim.luogo_sacro), 16.0, "luogo_sacro", sim.cantiere_luogo_sacro, SimVillaggio.ANNI_CANTIERE_LUOGO_SACRO]
+	# Pozzi e granaio comune (voce J.4): due lotti per due, girati di quarti di giro.
+	for e in sim.pozzi:
+		var p_p: Vector2 = e["punto"]
+		ora[p_p] = ["pozzo", _quarto(p_p), 18.0, "pozzo", int(e["cantiere"]), SimVillaggio.ANNI_CANTIERE_POZZO]
+	if sim.granaio_comune.x >= 0:
+		ora[sim.granaio_comune] = ["granaio_comune", _quarto(sim.granaio_comune), 20.0, "granaio_comune", sim.cantiere_granaio_comune, SimVillaggio.ANNI_CANTIERE_GRANAIO_COMUNE]
 	if sim.torre.x >= 0:
 		# La scala e la pira guardano verso il centro del villaggio.
 		var v := sim.mondo_di_px(sim.centro) - sim.torre

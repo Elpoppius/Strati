@@ -536,6 +536,7 @@ func _verifica_soglia(d: MappaDati) -> void:
 	_verifica_tappe_epoca2(d, c)
 	_verifica_governo(d, c)
 	_verifica_attrazione(d, c)
+	_verifica_opere_abitato(d, c)
 	s.identita["terra"] = -0.6
 	s.disuguaglianza = 0.1
 	s.consenso["anziani"] = 70.0
@@ -653,6 +654,84 @@ func _verifica_fabbro(s: SimVillaggio, d: MappaDati) -> void:
 ## Epoca 2, il recinto e le zone dell'abitato (decisioni di Fede del 27/11/2026).
 ## Epoca 2, famiglie eminenti e comuni (decisioni di Fede del 27/11/2026, era-origini.md § 6).
 ## Il governo conta e cambia (voce J.2, Fede 01/12/2026).
+## Pozzo, granaio comune e santuario (voce J.4).
+func _verifica_opere_abitato(d: MappaDati, sito: Vector2i) -> void:
+	var g := SimVillaggio.new(d, 48)
+	g.fonda(sito)
+	g.decisioni.clear()
+	g.epoca = 2
+	g.tappa = SimVillaggio.TAPPE.size() - 1
+	g.anno = SimVillaggio.ANNO_INIZIO + 1000
+	g.legna = 1000.0
+	var c := g.mondo_di_px(g.centro)
+	controlla(not g.sbloccato("pozzo") and g.motivo_pozzo(c + Vector2(80, 0)) != "", "il pozzo arriva con le zone dell'abitato")
+	# Un recinto finito attorno al centro.
+	var anello: Array = []
+	for k in 12:
+		anello.append(c + Vector2(260, 0).rotated(TAU * k / 12.0))
+	g.scorrerie_epoca2 = 1
+	var m_r := g.traccia_recinto(anello)
+	g.recinto_fatti = g.recinto_tratti
+	controlla(m_r == "" and g.recinto_pronto() and g.sbloccato("pozzo") and g.sbloccato("granaio_comune"), "con il recinto finito si aprono pozzo e granaio comune %s" % m_r)
+	g.pop = 400.0
+	g.disponi_case(true)
+	var dentro := g.case_dentro()
+	g.legna = 1000.0
+	# Pozzo.
+	var m := ""
+	var messo := false
+	for prova in [Vector2(60, 60), Vector2(-60, 60), Vector2(60, -60), Vector2(-60, -60), Vector2(100, 0), Vector2(-100, 0)]:
+		m = g.costruisci_pozzo(c + prova)
+		if m == "":
+			messo = true
+			break
+	controlla(messo and g.pozzi.size() == 1 and g.legna == 1000.0 - SimVillaggio.COSTO_POZZO, "il pozzo si costruisce su quattro lotti (%d case dentro) %s" % [dentro, m])
+	var vicino: Vector2 = g.pozzi[0]["punto"] + Vector2(40, 0)
+	controlla(g.motivo_pozzo(vicino) != "", "due pozzi non stanno troppo vicini")
+	controlla(g.copertura_pozzi() == 0.0, "il pozzo in cantiere non serve ancora")
+	for t in SimVillaggio.ANNI_CANTIERE_POZZO:
+		g._lavora_opere_abitato()
+	g.disponi_case(true)
+	var cop := g.copertura_pozzi()
+	controlla(int(g.pozzi[0]["cantiere"]) <= 0 and cop > 0.0, "finito, il pozzo serve le case fitte attorno (%d%%)" % roundi(cop * 100.0))
+	# Granaio comune: dentro il recinto.
+	controlla(g.motivo_granaio_comune(c + Vector2(600, 0)) != "", "il granaio comune non va fuori dal recinto")
+	messo = false
+	for prova in [Vector2(-100, -100), Vector2(100, 100), Vector2(-100, 100), Vector2(100, -100), Vector2(0, 140), Vector2(0, -140)]:
+		if g.costruisci_granaio_comune(c + prova) == "":
+			messo = true
+			break
+	controlla(messo and g.granaio_comune.x >= 0 and not g.granaio_comune_pronto(), "il granaio comune si costruisce dentro il recinto")
+	var att := g.attrattiva()
+	var umore_c := g.obiettivo_comuni()
+	var umore_e := g.obiettivo_eminenti()
+	for t in SimVillaggio.ANNI_CANTIERE_GRANAIO_COMUNE:
+		g._lavora_opere_abitato()
+	controlla(g.granaio_comune_pronto() and g.attrattiva() > att, "finito, il granaio comune attira i casali")
+	controlla(g.obiettivo_comuni() > umore_c and g.obiettivo_eminenti() < umore_e, "chiavi alle comuni: comuni contente, eminenti meno")
+	g.scegli_chiavi_granaio("eminenti")
+	controlla(g.obiettivo_comuni() < umore_c and g.obiettivo_eminenti() > umore_e, "chiavi alle eminenti: il contrario")
+	g._aggiorna_identita()
+	var verso_pochi := float(g.identita_verso["decide"])
+	g.scegli_chiavi_granaio("comuni")
+	g._aggiorna_identita()
+	controlla(float(g.identita_verso["decide"]) > verso_pochi, "chi tiene le chiavi spinge l'identità (decide)")
+	# Santuario: sul luogo sacro, dall'età del bronzo.
+	g.luogo_sacro = c + Vector2(-200, 0)
+	g.cantiere_luogo_sacro = 0
+	controlla(not g.sbloccato("santuario") and g.motivo_santuario(g.luogo_sacro) != "", "il santuario aspetta l'età del bronzo")
+	g.tappa_epoca2 = 1
+	controlla(g.motivo_santuario(g.luogo_sacro + Vector2(200, 0)) != "", "il santuario si alza solo sul luogo sacro")
+	var sac := g.obiettivo_sacerdote()
+	att = g.attrattiva()
+	controlla(g.costruisci_santuario(g.luogo_sacro) == "" and g.santuario and not g.santuario_pronto(), "il santuario si comincia sul luogo sacro")
+	for t in SimVillaggio.ANNI_CANTIERE_SANTUARIO:
+		g._lavora_opere_abitato()
+	controlla(g.santuario_pronto() and g.obiettivo_sacerdote() > sac and g.attrattiva() > att, "finito, il santuario fa contento il sacerdote e attira")
+	var esito := g.demolisci(g.luogo_sacro, 10.0)
+	controlla(esito.get("luogo_sacro", false) and not g.santuario, "demolito il luogo sacro, se ne va anche il santuario")
+
+
 ## Il villaggio che attira (voce J.3): i casali chiedono di entrare e, se c'è posto, entrano.
 func _verifica_attrazione(d: MappaDati, sito: Vector2i) -> void:
 	var g := SimVillaggio.new(d, 47)
@@ -741,7 +820,9 @@ func _verifica_tappe_epoca2(d: MappaDati, sito: Vector2i) -> void:
 	r.anno = -2300
 	r._aggiorna_tappa()
 	var cronaca_ok := String(r.cronaca[0]["testo"]).begins_with("Nuova tappa: età del bronzo")
-	controlla(r.tappa_epoca2 == 1 and cronaca_ok and r.decisioni.is_empty(), "al 2300 a.C. l'età del bronzo, in cronaca e senza pause (non apre ancora niente)")
+	var avviso_bronzo: Array = r.decisioni.filter(func(x: Dictionary) -> bool: return x["tipo"] == "nuove_tecnologie")
+	controlla(r.tappa_epoca2 == 1 and cronaca_ok and avviso_bronzo.size() == 1 and r.sbloccato("santuario"), "al 2300 a.C. l'età del bronzo, in cronaca, con l'avviso del santuario")
+	r.decisioni.clear()
 	r.anno = -1650
 	r._aggiorna_tappa()
 	controlla(r.tappa_epoca2 == 1 and r.prossima_tappa_epoca2().find("recinto") >= 0, "le terramare aspettano il recinto finito (%s)" % r.prossima_tappa_epoca2())

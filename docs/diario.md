@@ -2,6 +2,17 @@
 
 Voci più recenti in cima.
 
+## 01/12/2026 (pomeriggio, 2) — pozzo, granaio comune e santuario (voce J.4), interrotta
+**Decisioni di Fede:** ok al riepilogo della J.4 (15:46); alle 16:11 "interrompi momentaneamente", poi "carica tutto e segna dove ti sei interrotto".
+**Fatto** (Claude, numeri **P**):
+- **Pozzo** (tasto W, 30 di legna, 3 anni, due lotti per due, al più tre, lontani almeno 150 m; si apre con le zone dell'abitato): le case dentro il recinto a meno di 150 m si ammalano la metà per le case fitte (`copertura_pozzi`).
+- **Granaio comune** (tasto A, 60 di legna, 6 anni, dentro il recinto, si apre con il recinto finito): scorte che si guastano la metà, razzie che non le toccano, +10 di attrattiva. **Chiavi** (scheda con un clic): alle comuni distribuisce nelle carestie (metà del danno), comuni +4, eminenti −3, identità verso "decidono in molti"; alle eminenti il contrario.
+- **Santuario** (tasto S, 50 di legna, 6 anni, sul luogo sacro, si apre con la tappa dell'Età del bronzo con l'avviso e la domanda del tutorial): sacerdote +10, eminenti +3, +10 di attrattiva; il modello prende il posto del luogo sacro.
+- Pozzo e granaio comune possono prendere il posto dei campi (come le case nelle zone). Icone nuove, schede del tutorial, specchietto delle conseguenze, lettura dello strumento, Demolisci, giocatori automatici che li costruiscono.
+**Prove:** 12 verifiche superate (nuove: sblocchi, posa, distanza fra pozzi, copertura, granaio dentro il recinto, chiavi e umori, identità, santuario solo sul luogo sacro e dall'Età del bronzo, demolizione). Le partite lunghe sono state interrotte prima dei risultati.
+**Dove mi sono interrotto:** todo voce J.4, con l'elenco di ciò che resta.
+**Prossimo passo:** chiudere la J.4 (partite lunghe, proiezioni, documenti, foto), poi il riepilogo della J.5.
+
 ## 01/12/2026 (pomeriggio) — edifici due per due, il villaggio che attira (voce J.3)
 **Decisioni di Fede** (12:08 e 13:53): "Sistema gli edifici" e "ti dò l'ok anche sul resto" (il riepilogo della J.3 com'era proposto).
 **Fatto** (Claude):

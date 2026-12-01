@@ -48,6 +48,7 @@ const COMANDI := [
 	["G · I", "griglia dei lotti · isoipse"],
 	["F · Z · C · N · B", "fondare, zona, campo, pascolo, bosco sacro"],
 	["L · K · T · H · O · U · M · J", "legnaia, capanno, posta, granaio, luogo sacro, torre, fabbro, recinto"],
+	["W · A · S", "pozzo, granaio comune, santuario"],
 	["V · X", "sentiero · demolisci"],
 	["[ · ]", "raggio dello strumento"],
 	["P · R · Y", "gestione e politiche (il tempo si ferma) · rapporti di forza (due volte: identità) · anni"],

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter">
+<!-- Granaio comune: il granaio grande e lungo, su pali, con due porte -->
+<polyline points="2,14 16,5 30,14"/>
+<rect x="5" y="14" width="22" height="9" fill="#ffffff" stroke="none"/>
+<line x1="7" y1="23" x2="7" y2="28"/>
+<line x1="16" y1="23" x2="16" y2="28"/>
+<line x1="25" y1="23" x2="25" y2="28"/>
+</svg>

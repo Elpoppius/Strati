@@ -124,6 +124,48 @@ static func costruisci_officina(sim: SimVillaggio, caso: RandomNumberGenerator, 
 	return migliore.x >= 0 and sim.costruisci_officina(migliore) == ""
 
 
+## Pozzo (voce J.4): fra le case dentro il recinto, dove ne serve di più (con qualita bassa il primo
+## posto che va bene).
+static func costruisci_pozzo(sim: SimVillaggio, caso: RandomNumberGenerator, qualita: float) -> bool:
+	var c := sim.mondo_di_px(sim.centro)
+	var migliore := Vector2(-1, -1)
+	var meglio := -INF
+	var giro := caso.randf() * TAU
+	for r: float in [0.0, 60.0, 120.0, 180.0, 240.0]:
+		for k in (1 if r == 0.0 else 12):
+			var w := c + Vector2.from_angle(giro + k * TAU / 12.0) * r
+			if sim.motivo_pozzo(w) != "":
+				continue
+			if caso.randf() > qualita:
+				return sim.costruisci_pozzo(w) == ""
+			var servite := 0
+			for l in sim.case:
+				var wl := sim.centro_lotto(l)
+				if wl.distance_to(w) <= SimVillaggio.RAGGIO_POZZO and sim.dentro_recinto(wl):
+					var gia := false
+					for e in sim.pozzi:
+						if (e["punto"] as Vector2).distance_to(wl) <= SimVillaggio.RAGGIO_POZZO:
+							gia = true
+					if not gia:
+						servite += 1
+			if servite > meglio:
+				meglio = servite
+				migliore = w
+	return migliore.x >= 0 and meglio > 0 and sim.costruisci_pozzo(migliore) == ""
+
+
+## Granaio comune (voce J.4): dentro il recinto, il primo posto che va bene dal centro in fuori.
+static func costruisci_granaio_comune(sim: SimVillaggio, caso: RandomNumberGenerator) -> bool:
+	var c := sim.mondo_di_px(sim.centro)
+	var giro := caso.randf() * TAU
+	for r: float in [40.0, 80.0, 120.0, 160.0, 200.0, 260.0]:
+		for k in 12:
+			var w := c + Vector2.from_angle(giro + k * TAU / 12.0) * r
+			if sim.motivo_granaio_comune(w) == "":
+				return sim.costruisci_granaio_comune(w) == ""
+	return false
+
+
 ## Recinto (epoca 2, 27/11/2026): un anello di otto punti attorno all'abitato, largo quanto le case
 ## del nucleo più un margine (con qualita alta anche il granaio dentro); se non si può, più stretto.
 static func traccia_recinto(sim: SimVillaggio, caso: RandomNumberGenerator, qualita: float) -> bool:

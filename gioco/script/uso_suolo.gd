@@ -44,6 +44,8 @@ const COSTRUZIONI := {
 	"luogo_sacro": ["legno", "pietra a secco"],
 	"torre_avvistamento": ["legno", "paglia"],
 	"officina": ["legno", "paglia", "pietra a secco", "argilla"],
+	"pozzo": ["legno", "pietra a secco", "argilla"],
+	"granaio_comune": ["legno", "argilla", "paglia"],
 	"stabbio": ["legno"],
 	"focolare": ["pietra a secco"],
 	"sentiero": ["terra battuta"],

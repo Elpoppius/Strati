@@ -220,6 +220,36 @@ const SCHEDE := {
 		"tipo": "azione",
 		"passo": "Disegna una zona dell'abitato: dove vuoi che crescano le case.",
 	},
+	# Pozzo, granaio comune e santuario (voce J.4, 01/12/2026; ok di Fede, testi di Claude).
+	"pozzo": {
+		"titolo": "Il pozzo",
+		"testo": "Le case fitte dentro il recinto bevono acqua cattiva e si ammalano di più. Un pozzo dà acqua pulita alle case attorno.",
+		"domanda": "Dove va un pozzo?",
+		"dettaglio": "Edifici › Pozzo (W): occupa quattro lotti, costa 30 di legna e tre anni di lavoro. Le case dentro il recinto a meno di 150 m dal pozzo si ammalano la metà per le case fitte. Ne bastano tre, lontani fra loro, per tutto l'abitato.",
+		"avviso": "Pozzo (W): acqua pulita per le case fitte.",
+	},
+	"granaio_comune": {
+		"titolo": "Il granaio comune",
+		"testo": "Dentro il recinto l'abitato può tenere le scorte di tutti in un granaio grande, al sicuro dalle razzie.",
+		"domanda": "Cosa cambia con il granaio comune?",
+		"dettaglio": "Edifici › Granaio comune (A): va dentro il recinto, occupa quattro lotti, costa 60 di legna e sei anni di lavoro. Le scorte si guastano la metà, le razzie non le toccano, e un abitato con le scorte al sicuro attira i casali. Quando è finito si decide chi ne tiene le chiavi.",
+		"avviso": "Granaio comune (A): le scorte di tutti, dentro il recinto.",
+	},
+	"granaio_chiavi": {
+		"titolo": "Le chiavi del granaio",
+		"testo": "Il granaio comune è finito. Chi tiene le chiavi decide a chi servono le scorte: chi tiene il granaio dice chi comanda.",
+		"domanda": "Comuni o eminenti?",
+		"dettaglio": "Fai clic sul granaio comune per scegliere. Alle famiglie comuni: nelle annate cattive il granaio distribuisce e la fame fa metà del danno; le comuni sono contente, le eminenti meno, e la città va verso il governo di tutti. Alle famiglie eminenti: le scorte sono loro da dare; le eminenti sono contente, le comuni meno, e la città va verso il governo dei pochi. Si può cambiare quando si vuole.",
+		"avviso": "Granaio comune finito: clic per decidere chi ne tiene le chiavi.",
+		"tipo": "info",
+	},
+	"santuario": {
+		"titolo": "Il santuario",
+		"testo": "Sul luogo sacro si può alzare un santuario: una casa per il dio, con il recinto e il focolare sempre acceso.",
+		"domanda": "Cosa fa il santuario?",
+		"dettaglio": "Edifici › Santuario (S): fai clic sul luogo sacro. Costa 50 di legna e sei anni di lavoro. Il sacerdote è più contento e i suoi presagi più chiari; le famiglie eminenti ne traggono prestigio; da lontano si viene a vederlo, e i casali sono più attratti dall'abitato.",
+		"avviso": "Santuario (S): si alza sul luogo sacro.",
+	},
 	"officina_lavoro": {
 		"titolo": "L'officina al lavoro",
 		"testo": "Il fabbro ha acceso la fornace. Fai clic sull'officina per decidere cosa forgia: attrezzi, armi, o un po' e un po'.",

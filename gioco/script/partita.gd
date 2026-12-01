@@ -5,7 +5,7 @@ extends Node
 ## Tempo continuo con pausa e tre velocità; si ferma da solo nei momenti decisivi
 ## (decisione di Fede del 23/11/2026).
 
-const STRUMENTI := ["fonda", "zona", "campi", "pascolo", "sentiero", "granaio", "legnaia", "capanno", "posta", "luogo_sacro", "torre", "officina", "recinto", "abitato", "bosco_sacro", "demolisci"]
+const STRUMENTI := ["fonda", "zona", "campi", "pascolo", "sentiero", "granaio", "legnaia", "capanno", "posta", "luogo_sacro", "torre", "officina", "recinto", "abitato", "bosco_sacro", "pozzo", "granaio_comune", "santuario", "demolisci"]
 ## Tempo massimo di calcolo della simulazione per fotogramma (ms), a decenni.
 const TEMPO_ANNI_MS := 12.0
 var _anni_da_fare := 0
@@ -122,6 +122,13 @@ func avvia(s: Node, seme_voluto: int = -1) -> void:
 		# Recinto (epoca 2; Fede, 27/11/2026): tasto J, l'unico libero (proposta approvata).
 		{"id": "recinto", "icona": "recinto", "testo": "Recinto (3 di legna ogni 10 m)", "breve": "Recinto", "tasto": "J",
 		 "descrizione": "Un clic dopo l'altro attorno all'abitato; un clic sul primo punto chiude l'anello. Terrapieno, fossato e palizzata: 3 di legna ogni 10 m, una decina di tratti l'anno. Le porte nascono dove passano sentieri e strade. Finito, dentro le case non bruciano e il granaio è al sicuro."},
+		# Pozzo, granaio comune e santuario (voce J.4, 01/12/2026); tasti W, A, S liberi (proposta di Claude).
+		{"id": "pozzo", "icona": "pozzo", "testo": "Pozzo (30 di legna)", "breve": "Pozzo", "tasto": "W",
+		 "descrizione": "Una bocca di pietra con la trave e il secchio, su quattro lotti. Costa 30 di legna e tre anni di lavoro. Le case dentro il recinto a meno di 150 m si ammalano la metà per le case fitte. Al più tre, lontani fra loro."},
+		{"id": "granaio_comune", "icona": "granaio_comune", "testo": "Granaio comune (60 di legna)", "breve": "Gr. comune", "tasto": "A",
+		 "descrizione": "Il granaio grande dell'abitato, dentro il recinto, su quattro lotti. Costa 60 di legna e sei anni di lavoro. Le scorte si guastano la metà e le razzie non le toccano; l'abitato attira di più i casali. Finito, un clic per decidere chi ne tiene le chiavi: le comuni o le eminenti."},
+		{"id": "santuario", "icona": "santuario", "testo": "Santuario (50 di legna)", "breve": "Santuario", "tasto": "S",
+		 "descrizione": "Si alza sul luogo sacro: un clic lì. Costa 50 di legna e sei anni di lavoro. Il sacerdote è più contento e i presagi più chiari, le eminenti ne traggono prestigio, e l'abitato attira di più i casali."},
 		{"id": "capanno", "icona": "capanno_pesca", "testo": "Capanno da pesca (5 di legna)", "breve": "Capanno", "tasto": "K",
 		 "descrizione": "Costa 5 di legna. Senza capanno le famiglie pescano come capita e rendono un terzo. Va sulla riva di un fiume o di un torrente: si aggancia da solo alla riva più vicina. Il fiume dà più pesce dei torrenti; più capanni vicini si dividono il pesce di quel tratto, e troppi lo fanno calare."},
 		{"id": "posta", "icona": "posta_caccia", "testo": "Posta di caccia (5 di legna)", "breve": "Posta", "tasto": "T",
@@ -628,6 +635,10 @@ func _applica_dentro(comando: String, punto: Vector3, raggio: float) -> void:
 				parti.append("la torre di avvistamento")
 			if esito.get("officine", 0) > 0:
 				parti.append("l'officina del fabbro")
+			if esito.get("pozzi", 0) > 0:
+				parti.append("il pozzo")
+			if esito.get("granaio_comune", false):
+				parti.append("il granaio comune")
 			if esito.get("recinto", false):
 				parti.append("il recinto")
 			if esito.get("bosco_sacro", 0) > 0:
@@ -665,6 +676,18 @@ func _applica_dentro(comando: String, punto: Vector3, raggio: float) -> void:
 				return
 			var m := sim.costruisci_officina(Vector2(punto.x, punto.z))
 			hud.imposta_messaggio(("Officina del fabbro in costruzione: tra %d anni si accende la fornace." % SimVillaggio.ANNI_CANTIERE_OFFICINA) if m == "" else m)
+		"pozzo":
+			var m := sim.costruisci_pozzo(Vector2(punto.x, punto.z))
+			hud.imposta_messaggio(("Si scava il pozzo: tra %d anni acqua pulita per le case attorno." % SimVillaggio.ANNI_CANTIERE_POZZO) if m == "" else m)
+		"granaio_comune":
+			if sim.granaio_comune.x >= 0 and sim.granaio_comune.distance_to(Vector2(punto.x, punto.z)) <= 24.0:
+				apri_granaio_comune()
+				return
+			var m := sim.costruisci_granaio_comune(Vector2(punto.x, punto.z))
+			hud.imposta_messaggio(("Granaio comune in costruzione: tra %d anni le scorte di tutti staranno dentro il recinto." % SimVillaggio.ANNI_CANTIERE_GRANAIO_COMUNE) if m == "" else m)
+		"santuario":
+			var m := sim.costruisci_santuario(Vector2(punto.x, punto.z))
+			hud.imposta_messaggio(("Il santuario si comincia ad alzare: tra %d anni il sacerdote avrà la sua casa." % SimVillaggio.ANNI_CANTIERE_SANTUARIO) if m == "" else m)
 		"bosco_sacro":
 			if not sim.fondato:
 				return
@@ -798,8 +821,10 @@ func raggio_strumento(comando: String, raggio: float) -> float:
 			return 6.0
 		"torre":
 			return 5.0
-		"officina":
+		"officina", "pozzo", "granaio_comune":
 			return 8.0
+		"santuario":
+			return 6.0
 		"abitato":
 			return raggio
 		"recinto":
@@ -862,13 +887,15 @@ func aggiorna_hud() -> void:
 		_aggiorna_legnaia()
 	if officina_aperta >= 0:
 		_aggiorna_officina()
+	if granaio_comune_aperto:
+		_aggiorna_granaio_comune()
 	if famiglia != NESSUNA_CASA:
 		if on:
 			_aggiorna_famiglia()
 		else:
 			hud.chiudi_focus()
 			_evidenzia_famiglia(NESSUNA_CASA)
-	elif hud.focus_aperto() != "" and hud.focus_aperto() != _titolo_legnaia and not (officina_aperta >= 0 and hud.focus_aperto() == _titolo_officina):
+	elif hud.focus_aperto() != "" and hud.focus_aperto() != _titolo_legnaia and not (officina_aperta >= 0 and hud.focus_aperto() == _titolo_officina) and not (granaio_comune_aperto and hud.focus_aperto() == _titolo_granaio_comune):
 		if on:
 			hud.aggiorna_focus(dati_focus(hud.focus_aperto()))
 		else:
@@ -885,8 +912,21 @@ func aggiorna_hud() -> void:
 	hud.segna("togli_pascolo", togli_pascolo)
 	hud.abilita("pascolo", on and not sim.finito and sim.sbloccato("pascolo"))
 	# Ciò che una tappa non ha ancora aperto non si vede: quando si apre, compare (Fede, 26/11/2026).
-	for id in ["pascolo", "granaio", "luogo_sacro", "bosco_sacro", "torre", "officina", "recinto", "abitato"]:
+	for id in ["pascolo", "granaio", "luogo_sacro", "bosco_sacro", "torre", "officina", "recinto", "abitato", "pozzo", "granaio_comune", "santuario"]:
 		hud.mostra(id, sim.sbloccato(id))
+	# Pozzo, granaio comune e santuario (voce J.4).
+	hud.abilita("pozzo", on and not sim.finito and sim.sbloccato("pozzo") and sim.pozzi.size() < SimVillaggio.POZZI_MASSIMI)
+	hud.cambia_testo("pozzo", ("Pozzo (%d di legna, %d anni di lavoro; %d su %d)" % [roundi(SimVillaggio.COSTO_POZZO), SimVillaggio.ANNI_CANTIERE_POZZO, sim.pozzi.size(), SimVillaggio.POZZI_MASSIMI]) if sim.pozzi.size() < SimVillaggio.POZZI_MASSIMI else "Pozzo (ce ne sono già tre)", "Pozzo")
+	hud.abilita("granaio_comune", on and not sim.finito and sim.sbloccato("granaio_comune"))
+	var testo_gc := "Granaio comune (%d di legna, %d anni di lavoro)" % [roundi(SimVillaggio.COSTO_GRANAIO_COMUNE), SimVillaggio.ANNI_CANTIERE_GRANAIO_COMUNE]
+	if sim.granaio_comune.x >= 0:
+		testo_gc = ("Granaio comune (in costruzione: ancora %d anni)" % sim.cantiere_granaio_comune) if sim.cantiere_granaio_comune > 0 else "Granaio comune (clic per le chiavi)"
+	hud.cambia_testo("granaio_comune", testo_gc, "Gr. comune")
+	hud.abilita("santuario", on and not sim.finito and sim.sbloccato("santuario") and not sim.santuario)
+	var testo_sa := "Santuario (%d di legna, %d anni di lavoro)" % [roundi(SimVillaggio.COSTO_SANTUARIO), SimVillaggio.ANNI_CANTIERE_SANTUARIO]
+	if sim.santuario:
+		testo_sa = ("Santuario (in costruzione: ancora %d anni)" % sim.cantiere_santuario) if sim.cantiere_santuario > 0 else "Santuario (già alzato)"
+	hud.cambia_testo("santuario", testo_sa, "Santuario")
 	hud.abilita("recinto", on and not sim.finito and sim.sbloccato("recinto"))
 	hud.abilita("abitato", on and not sim.finito and sim.sbloccato("abitato"))
 	hud.segna("togli_abitato", togli_abitato)
@@ -1508,6 +1548,29 @@ func conseguenze(cmd: String, punto: Vector2, raggio: float) -> Dictionary:
 				"territorio": ("case a meno di %d m: rischio d'incendio" % roundi(SimVillaggio.DISTANZA_FUOCO)) if not vicine.is_empty() else "fumo della fornace · scarti di legna",
 				"costo": "%d di legna · %d anni · poi una famiglia%s" % [roundi(c_o), SimVillaggio.ANNI_CANTIERE_OFFICINA, "" if sim.legna + sim.ultima_legna >= c_o else " (legna: %d)" % floori(sim.legna + sim.ultima_legna)],
 				"resta": "la famiglia del fabbro, più ricca"}
+		"pozzo":
+			var c_p := SimVillaggio.COSTO_POZZO
+			return {"titolo": "Pozzo", "guadagna": "Comuni ▲  (acqua pulita, meno febbri)",
+				"perde": "Comuni ▼  (meno legna per le case)" if poca_legna.call(c_p) else nessuno,
+				"territorio": "acqua per le case entro 150 m",
+				"costo": "%d di legna · %d anni di lavoro%s" % [roundi(c_p), SimVillaggio.ANNI_CANTIERE_POZZO, "" if sim.legna >= c_p else " (ne hai %d)" % floori(sim.legna)],
+				"resta": "la piazza del pozzo"}
+		"granaio_comune":
+			if sim.granaio_comune.x >= 0:
+				return {"titolo": "Granaio comune", "guadagna": "chi ne tiene le chiavi", "perde": "l'altro gruppo", "territorio": "c'è già: clic per le chiavi"}
+			var c_g := SimVillaggio.COSTO_GRANAIO_COMUNE
+			return {"titolo": "Granaio comune", "guadagna": "chi ne terrà le chiavi ▲▲",
+				"perde": "l'altro gruppo ▼",
+				"territorio": "scorte al sicuro dentro il recinto",
+				"costo": "%d di legna · %d anni di lavoro%s" % [roundi(c_g), SimVillaggio.ANNI_CANTIERE_GRANAIO_COMUNE, "" if sim.legna >= c_g else " (ne hai %d)" % floori(sim.legna)],
+				"resta": "chi tiene il granaio comanda"}
+		"santuario":
+			var c_sa := SimVillaggio.COSTO_SANTUARIO
+			return {"titolo": "Santuario", "guadagna": "Sacerdote ▲▲ · Eminenti ▲  (prestigio)",
+				"perde": "Comuni ▼  (meno legna per le case)" if poca_legna.call(c_sa) else nessuno,
+				"territorio": "sul luogo sacro; attira i casali",
+				"costo": "%d di legna · %d anni di lavoro%s" % [roundi(c_sa), SimVillaggio.ANNI_CANTIERE_SANTUARIO, "" if sim.legna >= c_sa else " (ne hai %d)" % floori(sim.legna)],
+				"resta": "il primo tempio"}
 		"bosco_sacro":
 			if not bosco:
 				return {"titolo": "Bosco sacro", "guadagna": nessuno, "perde": nessuno, "territorio": "qui non c'è bosco da proteggere"}
@@ -1669,6 +1732,22 @@ func leggi_per_strumento(punto: Vector3) -> void:
 			voci.append(["Distanza dal centro", "%d m" % roundi(d), 1.0 - clampf(d / SimVillaggio.DISTANZA_OFFICINA, 0.0, 1.0), d > SimVillaggio.DISTANZA_OFFICINA])
 			var legna_o := sim.legna + sim.ultima_legna
 			voci.append(["Legna, con il taglio dell'anno", "%d / %d" % [floori(legna_o), roundi(SimVillaggio.COSTO_OFFICINA)], legna_o / SimVillaggio.COSTO_OFFICINA, legna_o < SimVillaggio.COSTO_OFFICINA])
+		"pozzo":
+			var w_p := Vector2(punto.x, punto.z)
+			var vicine_p := 0
+			for l in sim.case:
+				if sim.centro_lotto(l).distance_to(w_p) <= SimVillaggio.RAGGIO_POZZO and sim.dentro_recinto(sim.centro_lotto(l)):
+					vicine_p += 1
+			voci.append(["Case fitte a portata", str(vicine_p), clampf(vicine_p / 40.0, 0.0, 1.0), vicine_p == 0])
+			voci.append(["Pozzi", "%d su %d" % [sim.pozzi.size(), SimVillaggio.POZZI_MASSIMI], 1.0, false])
+			voci.append(["Legna", "%d / %d" % [floori(sim.legna), roundi(SimVillaggio.COSTO_POZZO)], sim.legna / SimVillaggio.COSTO_POZZO, sim.legna < SimVillaggio.COSTO_POZZO])
+		"granaio_comune":
+			var dentro_g := sim.dentro_recinto(Vector2(punto.x, punto.z))
+			voci.append(["Dentro il recinto", "sì" if dentro_g else "no", 1.0 if dentro_g else 0.0, not dentro_g])
+			voci.append(["Legna", "%d / %d" % [floori(sim.legna), roundi(SimVillaggio.COSTO_GRANAIO_COMUNE)], sim.legna / SimVillaggio.COSTO_GRANAIO_COMUNE, sim.legna < SimVillaggio.COSTO_GRANAIO_COMUNE])
+		"santuario":
+			voci.append(["Luogo sacro", "finito" if sim.luogo_sacro_pronto() else "manca", 1.0 if sim.luogo_sacro_pronto() else 0.0, not sim.luogo_sacro_pronto()])
+			voci.append(["Legna", "%d / %d" % [floori(sim.legna), roundi(SimVillaggio.COSTO_SANTUARIO)], sim.legna / SimVillaggio.COSTO_SANTUARIO, sim.legna < SimVillaggio.COSTO_SANTUARIO])
 		"luogo_sacro":
 			voci.append(["Distanza dal centro", "%d m" % roundi(d), 1.0 - clampf(d / SimVillaggio.DISTANZA_LUOGO_SACRO, 0.0, 1.0), d > SimVillaggio.DISTANZA_LUOGO_SACRO])
 			voci.append(["Legna", "%d / %d" % [floori(sim.legna), roundi(SimVillaggio.COSTO_LUOGO_SACRO)], sim.legna / SimVillaggio.COSTO_LUOGO_SACRO, sim.legna < SimVillaggio.COSTO_LUOGO_SACRO])
@@ -1978,6 +2057,7 @@ func ripristina(d: Dictionary) -> void:
 	famiglia = NESSUNA_CASA
 	legnaia_aperta = -1
 	officina_aperta = -1
+	granaio_comune_aperto = false
 	_nomi_famiglie = {}
 	_chiave_nomi = ""
 	inizio_sentiero = Vector2i(-1, -1)
@@ -2054,6 +2134,9 @@ func clic_sulla_mappa(pos_schermo: Vector2, lotto: Vector2i) -> void:
 		if ko >= 0:
 			apri_officina(ko)
 			return
+		if sim.granaio_comune.x >= 0 and sim.granaio_comune.distance_to(Vector2(p.x, p.z)) <= 24.0:
+			apri_granaio_comune()
+			return
 	var l := NESSUNA_CASA
 	var f: Dictionary = vista.persone.figura_sotto(scena.cam.camera, pos_schermo)
 	if not f.is_empty() and sim.case.has(f["lotto"]):
@@ -2081,6 +2164,8 @@ func selezionabile(pos_schermo: Vector2, punto: Vector2, lotto: Vector2i) -> Dic
 	if ko >= 0:
 		var po: Vector2 = sim.officine[ko]["punto"]
 		return {"lotto": sim.lotto_legnaia(po), "lati": 2}
+	if sim.granaio_comune.x >= 0 and sim.granaio_comune.distance_to(punto) <= 24.0:
+		return {"lotto": sim.lotto_legnaia(sim.granaio_comune), "lati": 2}
 	var f: Dictionary = vista.persone.figura_sotto(scena.cam.camera, pos_schermo) if vista and vista.persone else {}
 	if not f.is_empty() and sim.case.has(f["lotto"]):
 		return {"lotto": f["lotto"]}
@@ -2110,6 +2195,12 @@ func motivo_strumento(cmd: String, punto: Vector2) -> String:
 			return sim.motivo_torre(punto)
 		"officina":
 			return "" if sim.officina_vicina(punto) >= 0 else sim.motivo_officina(punto)
+		"pozzo":
+			return sim.motivo_pozzo(punto)
+		"granaio_comune":
+			return "" if sim.granaio_comune.x >= 0 and sim.granaio_comune.distance_to(punto) <= 24.0 else sim.motivo_granaio_comune(punto)
+		"santuario":
+			return sim.motivo_santuario(punto)
 		"recinto":
 			return _motivo_punto_recinto(punto)
 		"abitato":
@@ -2132,6 +2223,7 @@ func apri_legnaia(k: int) -> void:
 	if famiglia != NESSUNA_CASA:
 		_evidenzia_famiglia(NESSUNA_CASA)
 	officina_aperta = -1
+	granaio_comune_aperto = false
 	legnaia_aperta = k
 	var d := dati_legnaia(k)
 	_titolo_legnaia = String(d["titolo"])
@@ -2157,6 +2249,12 @@ func dati_legnaia(k: int) -> Dictionary:
 
 
 func _scelta_focus(id: String) -> void:
+	if granaio_comune_aperto:
+		registra("gioco", "scheda granaio comune: %s" % id)
+		sim.scegli_chiavi_granaio(id)
+		scena.hud.mostra_focus(dati_granaio_comune())
+		aggiorna_hud()
+		return
 	registra("gioco", "scheda %s: %s" % ["officina %d" % (officina_aperta + 1) if officina_aperta >= 0 else "legnaia %d" % (legnaia_aperta + 1), id])
 	if officina_aperta >= 0 and officina_aperta < sim.officine.size():
 		sim.scegli_lavoro_officina(officina_aperta, id)
@@ -2317,6 +2415,7 @@ func apri_officina(k: int) -> void:
 	if famiglia != NESSUNA_CASA:
 		_evidenzia_famiglia(NESSUNA_CASA)
 	legnaia_aperta = -1
+	granaio_comune_aperto = false
 	officina_aperta = k
 	var d := dati_officina(k)
 	_titolo_officina = String(d["titolo"])
@@ -2347,6 +2446,47 @@ func dati_officina(k: int) -> Dictionary:
 	return {"scheda": "OFFICINA DEL FABBRO", "titolo": "Officina del fabbro", "valore": "in costruzione" if cantiere > 0 else {"attrezzi": "attrezzi", "armi": "armi", "meta": "metà e metà"}[lavoro],
 		"righe": righe, "scelte": [{"id": "attrezzi", "testo": "Attrezzi", "attiva": lavoro == "attrezzi"},
 			{"id": "armi", "testo": "Armi", "attiva": lavoro == "armi"}, {"id": "meta", "testo": "Metà e metà", "attiva": lavoro == "meta"}]}
+
+
+# ---------- scheda del granaio comune (voce J.4, 01/12/2026) ----------
+
+var granaio_comune_aperto := false
+var _titolo_granaio_comune := ""
+
+
+func apri_granaio_comune() -> void:
+	if famiglia != NESSUNA_CASA:
+		_evidenzia_famiglia(NESSUNA_CASA)
+	legnaia_aperta = -1
+	officina_aperta = -1
+	granaio_comune_aperto = true
+	var d := dati_granaio_comune()
+	_titolo_granaio_comune = String(d["titolo"])
+	scena.hud.mostra_focus(d)
+
+
+## La scheda del granaio comune: scorte, cosa fa, e chi ne tiene le chiavi (la scelta).
+func dati_granaio_comune() -> Dictionary:
+	var comuni := sim.chiavi_granaio == "comuni"
+	var cantiere := sim.cantiere_granaio_comune
+	var righe: Array = [
+		["Stato", ("in costruzione: ancora %d anni" % cantiere) if cantiere > 0 else "pieno di scorte", "Le scorte si guastano la metà che nel granaio del villaggio, e dentro il recinto le razzie non le toccano."],
+		["Scorte", "%d · %.1f mesi" % [roundi(sim.cibo), sim.mesi_di_scorta()], "Tutto il cibo dell'abitato."],
+		["Chiavi", "alle famiglie comuni" if comuni else "alle famiglie eminenti", "Alle comuni: nelle annate cattive il granaio distribuisce e la fame fa metà del danno; la città va verso il governo di tutti. Alle eminenti: le scorte sono loro da dare; le eminenti guadagnano e la città va verso il governo dei pochi."],
+		["Umore", "%s contente, %s meno" % (["comuni", "eminenti"] if comuni else ["eminenti", "comuni"]), "Chi tiene le chiavi è contento; l'altro gruppo un po' meno."],
+	]
+	return {"scheda": "GRANAIO COMUNE", "titolo": "Granaio comune", "valore": "in costruzione" if cantiere > 0 else ("chiavi alle comuni" if comuni else "chiavi alle eminenti"),
+		"righe": righe, "scelte": [{"id": "comuni", "testo": "Alle comuni", "attiva": comuni}, {"id": "eminenti", "testo": "Alle eminenti", "attiva": not comuni}]}
+
+
+func _aggiorna_granaio_comune() -> void:
+	var hud: Hud = scena.hud
+	if not granaio_comune_aperto:
+		return
+	if hud.focus_aperto() != _titolo_granaio_comune or sim.granaio_comune.x < 0:
+		granaio_comune_aperto = false
+		return
+	hud.aggiorna_focus(dati_granaio_comune())
 
 
 func _aggiorna_officina() -> void:
