@@ -81,9 +81,9 @@ In tutto **7–10 ore di lavoro di Claude**, cioè 2–3 giornate, più le confe
 
 ## Per chi riprende: il lavoro in ordine
 
-### J. [ ] Epoca 2 completa (decisioni di Fede del 01/12/2026, 10:36; ordine proposto da Claude, P)
+### J. [~] Epoca 2 completa (decisioni di Fede del 01/12/2026, 10:36; ordine proposto da Claude, P)
 Fede: il villaggio che attira sì, il ritmo dalle tappe storiche, l'evento soglia 2 anche prima del 700 a.C. quando i casali sono entrati; "l'ordine proponilo tu". Ogni voce comincia con il riepilogo a Fede e il suo ok (regola di sempre); dopo ogni voce le proiezioni (`divertimento.py`) e una prova dei giocatori "umani" anche lunga (`epoca2`). Dettaglio delle voci in `epoca2-proposte.md` § 5.
-1. [ ] **Le tappe dell'epoca 2**: il meccanismo (data storica più una condizione della città, scheda breve "nuova tecnologia", passo del tutorial), come le tappe di abitanti del villaggio. È il telaio su cui si appendono le voci sotto.
+1. [x] **Le tappe dell'epoca 2** (01/12, ok di Fede alle 10:48): Abitato, Età del bronzo (2300), Terramare (1650, con il recinto finito o comunque dal 1350), Età del ferro (950); il telaio su cui si appendono le voci sotto (`apre`). Prova › Tappa. Da provare al PC.
 2. [ ] **Il governo conta** e il **pannello dell'identità** (+20 anni dall'evento): cosa fa bene ogni forma (Comunità, Consiglio dei clan, Casa dominante).
 3. [ ] **Il villaggio che attira**: spinta dei casali, richiesta di entrare, trasferimento, rovina del casale; strada verso l'evento soglia 2.
 4. [ ] **Pozzo e granaio comune** (febbri delle case fitte; chi tiene il granaio dice chi comanda) e **santuario** sul luogo sacro.
@@ -369,7 +369,7 @@ Solo documenti, senza toccare codice o modelli (richiesta di Fede).
 4. [ ] Prestazioni con migliaia di abitanti e centinaia di edifici: case, traffico, figure (tetto e scala delle figure da rivedere).
 
 ### 1. [ ] Sulla carta, prima del codice
-1. [~] `epoca3-proposte.md` sul modello di `epoca2-proposte.md` (**scritto il 01/12**, proposte da discutere con Fede: § 8): evoluzioni dal protourbano, meccaniche, sinergie, politiche, tappe, edifici delle epoche 3 e 4, ordine di lavoro. Poi `epoca4-proposte.md`.
+1. [~] `epoca3-proposte.md` sul modello di `epoca2-proposte.md` (**scritto il 01/12**; le sei scelte del § 8 approvate da Fede alle 10:48): evoluzioni dal protourbano, meccaniche, sinergie, politiche, tappe, edifici delle epoche 3 e 4, ordine di lavoro. Poi `epoca4-proposte.md`.
 2. [ ] **(?)** Conferma delle **[Proposta]** di `era-antichita.md`: sensibilità emergenti, gruppi (grandi famiglie, sacerdoti), le sei meccaniche dell'epoca 3, nomi del potere esterno ("l'impero", "le genti d'oltralpe", "i signori della pianura"), esiti e transizione dell'evento soglia 3, meccaniche dell'epoca 4, vulnerabilità e transizione del crollo.
 3. [ ] **(?)** Domande aperte (§ 9): i non cittadini senza diritti (servitù compresa) come gruppo con lavoro e senza voce, nel tono dei pilastri; durata delle due epoche in passi e minuti.
 4. [x] Scala del reticolo: **reticolo fisso** sulla griglia dei lotti da 20 m, meno omogeneo con le case girate a caso di un quarto (Fede, 01/12; le case ruotate sono già nell'abitato). Resta da disegnare l'isolato (quanti lotti) nell'epoca 3.

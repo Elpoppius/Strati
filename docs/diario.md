@@ -2,6 +2,15 @@
 
 Voci più recenti in cima.
 
+## 01/12/2026 (mattina, 4) — le tappe dell'epoca 2 (voce J.1)
+**Decisioni di Fede** (10:48): "ok procedi" sull'ordine della voce J e sul riepilogo della J.1; le sei domande dell'epoca 3 (`epoca3-proposte.md` § 8): "ok".
+**Fatto** (Claude; date, nomi e testi di Claude):
+- **Tappe dell'epoca 2** nel gioco (`SimVillaggio.TAPPE_EPOCA2`): Abitato (con il metallo), Età del bronzo (2300 a.C.), Terramare (1650 a.C. con il recinto finito, o comunque dal 1350), Età del ferro (950 a.C.). Restano; cronaca e notifica; aprono gli strumenti messi in `apre` (con tutorial o scheda breve) e finché non aprono niente non fermano il gioco. Il nome sta accanto all'anno; la scheda della Popolazione dice quando arriva la prossima; salvataggio automatico anche alle tappe dell'abitato; Prova › Tappa; una casella nuova in F3.
+- Proiezioni: `divertimento.py` legge le tappe dal gioco. Stallo dell'abitato dal 70–83% al 53–67%; il resto lo tolgono le voci J.2–J.10.
+- Epoca 3: le sei scelte del § 8 segnate come decise.
+**Prove:** 12 verifiche superate (nuove: tappe dell'epoca 2 e Prova › Tappa). 12 partite lunghe fino al 700 a.C. ("chi legge" e "fede"): tutte arrivano all'età del ferro; abitanti 900–2700, nessun abbandono, carestie 0–13 in 3300 anni; la divisione in eminenti e comuni ora arriva 40–80 anni dopo il metallo (prima al primo anno).
+**Prossimo passo:** il riepilogo della voce J.2 (il governo conta e il pannello dell'identità) e l'ok di Fede.
+
 ## 01/12/2026 (mattina, 3) — decisioni sul bilanciamento e sull'epoca 2, epoca 3 sulla carta
 **Decisioni di Fede** (10:36), sulle domande della voce sotto: fasce del bilanciamento "fai via di mezzo, vedi tu, ok, ok, ok, ok, ok"; epoca 2 "villaggio che attira ok, ritmo dalle tappe, proponi, sì va bene"; numeri di Claude di stamattina "ok"; "puoi procedere".
 **Fatto** (Claude):

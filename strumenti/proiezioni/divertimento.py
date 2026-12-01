@@ -158,6 +158,12 @@ def calendario(nome: str, sito: str, r: dict = None) -> tuple:
         if cosa.startswith("evento soglia"):
             for dt, tipo2, testo in EPOCA2:
                 ev.append((t + (dt if tipo2 == "novita" else dt * max(1, rit) // 15), tipo2, testo))
+            # Le tappe dell'epoca 2 che il gioco ha già (voce J.1): si leggono dal gioco. Si conta
+            # la data; la condizione del recinto il giocatore la soddisfa quasi sempre prima.
+            for tp in C.get("TAPPE_EPOCA2", [])[1:]:
+                tq = tp["anno"] - C["ANNO_INIZIO"]
+                if t < tq < anni:
+                    ev.append((tq, "novita", "tappa: " + tp["nome"].lower()))
             if PROPOSTA:
                 for quando, tipo2, testo in EPOCA2_PROPOSTA:
                     tq = (quando - C["ANNO_INIZIO"]) if quando < 0 else t + quando

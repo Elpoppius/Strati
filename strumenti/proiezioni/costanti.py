@@ -42,6 +42,10 @@ def leggi(percorso: str = FILE) -> dict:
     if blocco:
         noti["TAPPE"] = [{"nome": n, "abitanti": int(a), "apre": re.findall(r'"([a-z_]+)"', apre)}
                          for n, a, apre in re.findall(r'\{"nome": "([^"]+)", "abitanti": (\d+), "apre": \[([^\]]*)\]\}', blocco.group(1))]
+    blocco2 = re.search(r"^const TAPPE_EPOCA2 := \[(.*?)^\]", testo, re.S | re.M)
+    if blocco2:
+        noti["TAPPE_EPOCA2"] = [{"nome": n, "anno": int(a), "condizione": c, "anni_comunque": int(k)}
+                                for n, a, c, k in re.findall(r'\{"nome": "([^"]+)", "anno": (-?\d+), "condizione": "([^"]*)", "anni_comunque": (\d+)', blocco2.group(1))]
     return noti
 
 

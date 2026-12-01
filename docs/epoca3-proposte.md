@@ -1,6 +1,6 @@
 # Epoca 3, la città-stato: proposte
 
-*Scritto il 01/12/2026, su richiesta di Fede ("Successivamente: edifici e meccaniche di epoca 3; lista di edifici da introdurre nella era successiva; politiche da discutere"). Sul modello di `epoca2-proposte.md`. Le decisioni già prese stanno in `era-antichita.md` (segnate **[Deciso]**); qui tutto è **proposta di Claude da discutere** salvo dove è scritto **D**. Il lavoro in ordine sta in `todo.md` ("Era dell'Antichità").*
+*Scritto il 01/12/2026, su richiesta di Fede ("Successivamente: edifici e meccaniche di epoca 3; lista di edifici da introdurre nella era successiva; politiche da discutere"). Sul modello di `epoca2-proposte.md`. Le decisioni già prese stanno in `era-antichita.md` (segnate **[Deciso]**). **Le sei scelte del § 8 sono approvate da Fede (01/12/2026)**; il resto è proposta di Claude per i numeri e i dettagli, salvo dove è scritto **D**. Il lavoro in ordine sta in `todo.md` ("Era dell'Antichità").*
 
 **Vincoli già decisi che valgono qui (D):** il tempo passa un anno alla volta; il reticolo resta sulla griglia dei lotti da 20 m, con le case girate a caso di un quarto; il ritmo di un'epoca viene dalle **tappe storiche** (Fede, 01/12/2026, per l'epoca 2); le fasce del bilanciamento (`proiezioni.md`): attese al più 200 anni, stallo al più 10%, 8–25 cose da fare o da scoprire ogni mille anni, sfida 5–20%; niente nomi di popoli nei testi del gioco.
 
@@ -158,7 +158,8 @@ Dal catalogo (`edifici-per-epoca.md`), con chi li fa e quanto occupano. *(sponta
 3. Evento soglia 2 e la tappa "La città si dà leggi": cittadinanza, reticolo, confine sacro, lotti, tributi.
 4. Le tappe in ordine di data (§ 5), una alla volta, con le proiezioni e le prove dei giocatori "umani" a ogni tappa; la prova di Fede al PC a metà epoca e alla fine.
 
-## 8. Da decidere con Fede
+## 8. Decisioni
+**Decise da Fede il 01/12/2026 (10:48, "Le sei domande: ok")**: le sei voci qui sotto, come proposte. Il resto del documento resta proposta per i numeri e i dettagli, da tarare con le proiezioni quando si costruisce.
 1. Il **modulo dell'isolato** (2 × 3 lotti) e **città doppia o ridisegno** come scelta del giocatore.
 2. La **cittadinanza** come leva per tutta l'epoca, con il Signore della città come crisi; la domanda aperta sui non cittadini.
 3. Le **politiche** del § 4 (quali tenere, quali scelte).

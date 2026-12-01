@@ -100,7 +100,7 @@ static func intestazione(p: Partita, automatico: bool) -> Dictionary:
 	if sim.fondato:
 		sito = p.nome_luogo() if p.has_method("nome_luogo") else ""
 	return {"versione": VERSIONE, "mappa": sim.dati.nome, "anno": sim.anno, "abitanti": roundi(sim.pop),
-		"fondato": sim.fondato, "sito": sito, "tappa": String(SimVillaggio.TAPPE[sim.tappa]["nome"]) if sim.fondato else "",
+		"fondato": sim.fondato, "sito": sito, "tappa": sim.nome_tappa() if sim.fondato else "",
 		"data": Time.get_datetime_string_from_system(false, true), "automatico": automatico,
 		"gioco": ProjectSettings.get_setting("application/config/version", "")}
 

@@ -210,6 +210,8 @@ func _crea_interfaccia() -> void:
 		{"id": "prova_scorreria", "icona": "torre", "testo": "Segni di scorreria (solo per prova)", "breve": "Scorreria", "tasto": "", "strumento": false},
 		# Evento soglia di prova (voce 6, 26/11/2026): per vederlo senza giocare tremila anni.
 		{"id": "prova_soglia", "icona": "anni", "testo": "Salta all'evento del metallo (solo per prova)", "breve": "Metallo", "tasto": "", "strumento": false},
+		# Tappe dell'epoca 2 di prova (voce J.1, 01/12/2026).
+		{"id": "prova_tappa", "icona": "anni", "testo": "Salta alla prossima tappa dell'abitato (solo per prova)", "breve": "Tappa", "tasto": "", "strumento": false},
 	], "strumenti")
 	hud.comando_scelto.connect(func(_id: String) -> void:
 		_aggiorna_pennello()
@@ -457,6 +459,10 @@ func _applica_impostazione(chiave: String) -> void:
 
 
 func _azione(id: String) -> void:
+	if id == "prova_tappa" and partita:
+		hud.imposta_messaggio(partita.sim.prova_tappa_epoca2())
+		partita.aggiorna_hud()
+		return
 	if id == "prova_soglia" and partita:
 		hud.imposta_messaggio(partita.sim.prova_soglia())
 		partita.aggiorna_hud()

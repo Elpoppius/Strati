@@ -812,7 +812,7 @@ func aggiorna_hud() -> void:
 	var trattino := "—"
 	hud.imposta_indicatori([
 		# La tappa accanto all'anno: la progressione si vede sempre (richiesta di Fede del 25/11/2026).
-		["Anno", (SimVillaggio.anno_testo(sim.anno) + "  ·  " + String(SimVillaggio.TAPPE[sim.tappa]["nome"])) if on else SimVillaggio.anno_testo(sim.anno), false],
+		["Anno", (SimVillaggio.anno_testo(sim.anno) + "  ·  " + sim.nome_tappa()) if on else SimVillaggio.anno_testo(sim.anno), false],
 		["Popolazione", str(roundi(sim.pop)) if on else trattino, on and sim.pop < 20.0],
 		# Abbondanza e Consenso: un indicatore ciascuno, con le parti al passaggio (decisioni di Fede
 		# del 24–25/11/2026).
@@ -1018,6 +1018,10 @@ func _testo_consenso() -> String:
 
 
 func _testo_tappa() -> String:
+	# Epoca 2 (voce J.1, 01/12/2026): le tappe dell'abitato vengono con il tempo e con la città.
+	if sim.epoca >= 2 and sim.tappa_epoca2 >= 0:
+		var prossima := sim.prossima_tappa_epoca2()
+		return "Tappa raggiunta: %s. %s Le tappe raggiunte restano." % [sim.nome_tappa(), ("La prossima, " + prossima) if prossima != "" else "Tutte le tappe dell'abitato sono raggiunte."]
 	var k := sim.tappa
 	if k + 1 >= SimVillaggio.TAPPE.size():
 		var soglia := sim.attesa_soglia()
@@ -1050,7 +1054,9 @@ func dati_focus(nome: String) -> Dictionary:
 			d["valore"] = str(roundi(sim.pop))
 			d["allarme"] = sim.pop < 20.0
 			var dopo: String = ("La prossima tappa, «%s», arriva a %d abitanti." % [SimVillaggio.TAPPE[sim.tappa + 1]["nome"], SimVillaggio.TAPPE[sim.tappa + 1]["abitanti"]]) if sim.tappa + 1 < SimVillaggio.TAPPE.size() else "Tutte le tappe del villaggio sono raggiunte."
-			d["descrizione"] = "%d case, %d campi. Tappa: %s. %s" % [sim.case.size(), sim.campi.size(), SimVillaggio.TAPPE[sim.tappa]["nome"], dopo]
+			if sim.epoca >= 2 and sim.tappa_epoca2 >= 0:
+				dopo = ("La prossima tappa, " + sim.prossima_tappa_epoca2()) if sim.prossima_tappa_epoca2() != "" else "Tutte le tappe dell'abitato sono raggiunte."
+			d["descrizione"] = "%d case, %d campi. Tappa: %s. %s" % [sim.case.size(), sim.campi.size(), sim.nome_tappa(), dopo]
 			d["serie"] = serie_di.call("pop", 1.0)
 			d["mappa"] = 6
 			d["testo_mappa"] = "Mostra abitato e contado"
@@ -1719,11 +1725,13 @@ func _salvataggio_automatico() -> void:
 		return
 	if _anno_salvato == -999999:
 		_anno_salvato = sim.anno
-		_tappa_salvata = sim.tappa
+		_tappa_salvata = sim.tappa + 100 * (sim.tappa_epoca2 + 1)
 		return
 	var ogni_50: bool = Impostazioni.valore("automatici") == "tappe_50"
-	if sim.tappa != _tappa_salvata or (ogni_50 and sim.anno - _anno_salvato >= ANNI_AUTOMATICO):
-		_tappa_salvata = sim.tappa
+	# Anche le tappe dell'epoca 2 (01/12/2026) danno un salvataggio automatico.
+	var tappa_ora := sim.tappa + 100 * (sim.tappa_epoca2 + 1)
+	if tappa_ora != _tappa_salvata or (ogni_50 and sim.anno - _anno_salvato >= ANNI_AUTOMATICO):
+		_tappa_salvata = tappa_ora
 		_anno_salvato = sim.anno
 		Salvataggio.salva(self, "", true)
 
@@ -1790,7 +1798,7 @@ func stato_salvato() -> Dictionary:
 ## Dopo il caricamento: stato della partita, interfaccia richiusa, vista ridisegnata, in pausa.
 func ripristina(d: Dictionary) -> void:
 	seme = int(d.get("seme", seme))
-	_tappa_salvata = sim.tappa
+	_tappa_salvata = sim.tappa + 100 * (sim.tappa_epoca2 + 1)
 	_anno_salvato = sim.anno
 	_zona_bloccata = d.get("zona_bloccata", {})
 	_celle_zona_bloccate = d.get("celle_zona_bloccate", {})

@@ -319,6 +319,23 @@ const TAPPE := [
 	{"nome": "Territorio", "abitanti": 250, "apre": ["casali", "strade"]},
 ]
 var tappa := 0
+## Tappe dell'epoca 2 (Fede, 01/12/2026: "ritmo dalle tappe" storiche; voce J.1 del todo; date,
+## nomi e testi proposti da Claude, `epoca2-proposte.md` § 5). Come le tappe di abitanti del
+## villaggio: una tappa arriva quando viene il suo anno e la città soddisfa la condizione (o
+## comunque `anni_comunque` anni dopo, perché l'epoca non si fermi), e resta. Aprono gli strumenti
+## dell'epoca a mano a mano che si costruiscono; finché una tappa non apre niente, racconta soltanto
+## (cronaca e notifica, nessuna pausa). La prima è l'evento del metallo.
+const TAPPE_EPOCA2 := [
+	{"nome": "Abitato", "anno": -3000, "condizione": "", "anni_comunque": 0, "apre": [],
+		"testo": ""},
+	{"nome": "Età del bronzo", "anno": -2300, "condizione": "", "anni_comunque": 0, "apre": [],
+		"testo": "Dalla valle arrivano bronzi migliori e mercanti più spesso; i villaggi vicini crescono e si cercano."},
+	{"nome": "Terramare", "anno": -1650, "condizione": "recinto", "anni_comunque": 300, "apre": [],
+		"testo": "Gli abitati della pianura si chiudono dentro terrapieni e fossati, con le case fitte sugli impalcati e i campi tutto attorno."},
+	{"nome": "Età del ferro", "anno": -950, "condizione": "", "anni_comunque": 0, "apre": [],
+		"testo": "Arriva il ferro, più duro e più facile da trovare del bronzo: armi nuove, e capi che si fanno seppellire con le loro."},
+]
+var tappa_epoca2 := -1
 ## Legna, rifatta alla maniera dei giochi di strategia classici il 27/11/2026 sera (Fede: "io
 ## semplificherei la legna; la legnaia come la segheria di Age of Empires"; "l'unico vero baco rimane la
 ## legna ed è tutto troppo angosciante e poco meditativo"). Unità: metri cubi.
@@ -1966,6 +1983,23 @@ func prova_scorreria() -> String:
 
 ## Prova dell'evento soglia (menù Prova): il tempo salta al 3000 a.C. (se è prima), a decenni, con
 ## i presagi già arrivati, e l'evento arriva subito anche se il territorio non è pieno.
+## Tappa dell'epoca 2 di prova (voce J.1, 01/12/2026): il calendario salta alla prossima tappa
+## dell'abitato, per vederla senza giocare secoli.
+func prova_tappa_epoca2() -> String:
+	if not fondato:
+		return "Prima bisogna fondare il villaggio."
+	if epoca < 2:
+		return "Le tappe dell'abitato vengono dopo l'evento del metallo (Prova, Metallo)."
+	if tappa_epoca2 + 1 >= TAPPE_EPOCA2.size():
+		return "Tutte le tappe dell'abitato sono raggiunte."
+	var t: Dictionary = TAPPE_EPOCA2[tappa_epoca2 + 1]
+	anno = maxi(anno, int(t["anno"]))
+	if not _condizione_tappa_epoca2(t):
+		anno = maxi(anno, int(t["anno"]) + int(t["anni_comunque"]))
+	_aggiorna_tappa_epoca2()
+	return "Tappa dell'abitato (prova): il tempo è saltato al %s." % anno_testo(anno)
+
+
 func prova_soglia() -> String:
 	if not fondato:
 		return "Prima bisogna fondare il villaggio."
@@ -4251,7 +4285,56 @@ func sbloccato(cosa: String) -> bool:
 	# Le zone dell'abitato si aprono con il recinto.
 	if cosa == "abitato":
 		return epoca >= 2 and (recinto_tracciato() or not zona_abitato.is_empty())
+	# Gli strumenti dell'epoca 2 aperti da una tappa dell'epoca (voce J.1, 01/12/2026).
+	for k in TAPPE_EPOCA2.size():
+		if cosa in TAPPE_EPOCA2[k]["apre"]:
+			return epoca >= 2 and tappa_epoca2 >= k
 	return tappa >= tappa_di(cosa)
+
+
+## Il nome della tappa di oggi: quella dell'epoca 2 dopo il metallo, altrimenti quella del villaggio.
+func nome_tappa() -> String:
+	if epoca >= 2 and tappa_epoca2 >= 0:
+		return String(TAPPE_EPOCA2[tappa_epoca2]["nome"])
+	return String(TAPPE[tappa]["nome"])
+
+
+## Quando arriva la prossima tappa dell'epoca 2 (per i pannelli): "" se non ce ne sono altre.
+func prossima_tappa_epoca2() -> String:
+	if epoca < 2 or tappa_epoca2 + 1 >= TAPPE_EPOCA2.size():
+		return ""
+	var t: Dictionary = TAPPE_EPOCA2[tappa_epoca2 + 1]
+	var quando := "dal %s" % anno_testo(int(t["anno"]))
+	if String(t["condizione"]) == "recinto":
+		quando += ", con il recinto finito"
+	return "«%s» arriva %s." % [t["nome"], quando]
+
+
+## La condizione di una tappa dell'epoca 2 è soddisfatta?
+func _condizione_tappa_epoca2(t: Dictionary) -> bool:
+	if anno < int(t["anno"]):
+		return false
+	if int(t["anni_comunque"]) > 0 and anno >= int(t["anno"]) + int(t["anni_comunque"]):
+		return true
+	match String(t["condizione"]):
+		"recinto":
+			return recinto_pronto()
+	return true
+
+
+func _aggiorna_tappa_epoca2() -> void:
+	if epoca < 2:
+		return
+	if tappa_epoca2 < 0:
+		tappa_epoca2 = 0  # l'abitato comincia con l'evento del metallo, che ha già la sua scena
+	while tappa_epoca2 + 1 < TAPPE_EPOCA2.size() and _condizione_tappa_epoca2(TAPPE_EPOCA2[tappa_epoca2 + 1]):
+		tappa_epoca2 += 1
+		var t: Dictionary = TAPPE_EPOCA2[tappa_epoca2]
+		var testo := "Nuova tappa: %s. %s" % [String(t["nome"]).to_lower(), t["testo"]]
+		_scrivi(testo, "buono")
+		_notifica("Nuova tappa: %s." % t["nome"], false, mondo_di_px(centro))
+		if not (t["apre"] as Array).is_empty():
+			tutorial(t["apre"], t["nome"])
 
 
 ## Il granaio funziona (costruito e finito).
@@ -4260,6 +4343,7 @@ func granaio_pronto() -> bool:
 
 
 func _aggiorna_tappa() -> void:
+	_aggiorna_tappa_epoca2()
 	while tappa + 1 < TAPPE.size() and pop >= TAPPE[tappa + 1]["abitanti"]:
 		tappa += 1
 		var t: Dictionary = TAPPE[tappa]

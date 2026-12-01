@@ -59,6 +59,7 @@ const PROVE := [
 	"Granaio, officina, capanno, posta su 2×2: posa e aspetto",
 	"Epoca 2: sentieri oltre il contado (linea tratteggiata)",
 	"Abitato: case girate a caso di un quarto lungo la via",
+	"Tappe dell'abitato accanto all'anno (Prova: Tappa)",
 ]
 
 var cartella := ""

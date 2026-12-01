@@ -146,6 +146,7 @@ Indicazione di Fede (01/12/2026): la concessione dei lotti è troppo contemporan
 - Casa del capo e tumulo restano, ma **senza concessione**: la famiglia eminente più alta si costruisce la casa del capo da sola, e il tumulo nasce alla morte di un capo (racconto e prestigio).
 
 ### La scaletta proposta (anni a.C.; le date sono tappe storiche, il resto in anni dall'evento soglia)
+**Fatto il 01/12/2026 (voce J.1):** il telaio delle tappe nel gioco, con Abitato, Età del bronzo (2300), Terramare (1650, con il recinto finito o comunque dal 1350) ed Età del ferro (950); per ora raccontano soltanto, e apriranno le voci sotto a mano a mano che si costruiscono. Le proiezioni con le sole tappe: stallo dell'abitato dal 70–83% al 53–67%.
 | Quando | Novità o decisione | Voce |
 |---|---|---|
 | evento soglia (dal 3000) | officina, risemina, recinto, zone dell'abitato, aratro | **fatte** |

@@ -533,6 +533,7 @@ func _verifica_soglia(d: MappaDati) -> void:
 	_verifica_fabbro(s, d)
 	_verifica_recinto(d, c)
 	_verifica_eminenti(d, c)
+	_verifica_tappe_epoca2(d, c)
 	s.identita["terra"] = -0.6
 	s.disuguaglianza = 0.1
 	s.consenso["anziani"] = 70.0
@@ -649,6 +650,40 @@ func _verifica_fabbro(s: SimVillaggio, d: MappaDati) -> void:
 
 ## Epoca 2, il recinto e le zone dell'abitato (decisioni di Fede del 27/11/2026).
 ## Epoca 2, famiglie eminenti e comuni (decisioni di Fede del 27/11/2026, era-origini.md § 6).
+## Tappe dell'epoca 2 (voce J.1, Fede 01/12/2026: il ritmo dalle tappe storiche).
+func _verifica_tappe_epoca2(d: MappaDati, sito: Vector2i) -> void:
+	var r := SimVillaggio.new(d, 43)
+	r.fonda(sito)
+	r.decisioni.clear()
+	r.anno = -2999
+	r._aggiorna_tappa()
+	controlla(r.tappa_epoca2 == -1 and r.nome_tappa() == String(SimVillaggio.TAPPE[r.tappa]["nome"]), "nel villaggio niente tappe dell'epoca 2")
+	r.epoca = 2
+	r._aggiorna_tappa()
+	controlla(r.tappa_epoca2 == 0 and r.nome_tappa() == "Abitato", "con il metallo la prima tappa dell'abitato (%s)" % r.nome_tappa())
+	r.anno = -2300
+	r._aggiorna_tappa()
+	var cronaca_ok := String(r.cronaca[0]["testo"]).begins_with("Nuova tappa: età del bronzo")
+	controlla(r.tappa_epoca2 == 1 and cronaca_ok and r.decisioni.is_empty(), "al 2300 a.C. l'età del bronzo, in cronaca e senza pause (non apre ancora niente)")
+	r.anno = -1650
+	r._aggiorna_tappa()
+	controlla(r.tappa_epoca2 == 1 and r.prossima_tappa_epoca2().find("recinto") >= 0, "le terramare aspettano il recinto finito (%s)" % r.prossima_tappa_epoca2())
+	r.anno = -1350
+	r._aggiorna_tappa()
+	controlla(r.tappa_epoca2 == 2, "senza recinto arrivano comunque 300 anni dopo")
+	r.anno = -950
+	r._aggiorna_tappa()
+	controlla(r.tappa_epoca2 == 3 and r.prossima_tappa_epoca2() == "", "al 950 a.C. l'età del ferro, l'ultima")
+	var q := SimVillaggio.new(d, 44)
+	q.fonda(sito)
+	q.decisioni.clear()
+	q.epoca = 2
+	q.anno = -2999
+	q._aggiorna_tappa()
+	var m := q.prova_tappa_epoca2()
+	controlla(q.tappa_epoca2 == 1 and q.anno == -2300, "Prova › Tappa salta alla prossima tappa dell'abitato (%s)" % m)
+
+
 func _verifica_eminenti(d: MappaDati, sito: Vector2i) -> void:
 	var r := SimVillaggio.new(d, 41)
 	r.fonda(sito)
