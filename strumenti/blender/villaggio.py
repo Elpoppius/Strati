@@ -1040,6 +1040,76 @@ def posta_cortile(nome, seme):
     return base.unisci(nome, parti)
 
 
+# ---------- luogo sacro e torre su due lotti per due (01/12/2026, regola di Fede: "per gli edifici
+# che non siano case rimani sempre con dimensioni più grandi") ----------
+
+def _palizzata_bassa(parti, m, rnd, lato, varco_lato="y-", varco=4.0):
+    """Recinto basso di pali con il graticcio, quadrato di lato `lato`, con un varco su un lato."""
+    h = lato / 2
+    angoli = [(-h, -h), (h, -h), (h, h), (-h, h)]
+    nomi = ["y-", "x+", "y+", "x-"]
+    for k in range(4):
+        a, b = angoli[k], angoli[(k + 1) % 4]
+        tratti = [(a, b)]
+        if nomi[k] == varco_lato:
+            mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+            dx, dy = (b[0] - a[0]) / lato, (b[1] - a[1]) / lato
+            tratti = [(a, (mx - dx * varco / 2, my - dy * varco / 2)), ((mx + dx * varco / 2, my + dy * varco / 2), b)]
+        for p0, p1 in tratti:
+            n = max(1, int(math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / 2.0))
+            pali = []
+            for j in range(n + 1):
+                t = j / n
+                x, y = p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t
+                pali.append((x, y))
+                parti.append(base.cilindro_tra("palo", (x, y, -0.1), (x, y, 1.0 + rnd.uniform(-0.05, 0.05)), 0.06, 0.05, m["corteccia"], lati=5))
+            for j in range(len(pali) - 1):
+                _graticcio_dritto(parti, m, rnd, pali[j], pali[j + 1], 0.15, 4)
+
+
+def luogo_sacro_cortile(nome, seme):
+    """Luogo sacro su due lotti per due: il cerchio di pali con la pietra al centro; attorno il
+    recinto basso con l'ingresso, il fuoco dei riti, le offerte (vasi e sassi deposti), tre pietre
+    minori e i ceppi per sedere."""
+    m = materiali()
+    rnd = random.Random(seme)
+    parti = [luogo_sacro(nome + "_base", 23)]
+    _palizzata_bassa(parti, m, rnd, 28.0, "y-", 4.0)
+    parti.append(_sposta(focolare(nome + "_fuoco", seme + 2), 0.0, -8.0))
+    for k in range(7):
+        a = 2 * math.pi * k / 7 + rnd.uniform(-0.2, 0.2)
+        x, y = 6.5 * math.cos(a), 6.5 * math.sin(a) + 1.0
+        parti.append(sasso("offerta", (0.35, 0.35, 0.45), (x, y, 0), m["argilla"] if k % 2 else m["pietra"], seme + 20 + k))
+    for k, (x, y) in enumerate(((-9.0, 7.0), (9.5, 8.0), (-10.0, -4.0))):
+        parti.append(sasso("stele", (0.5, 0.35, 1.6 + 0.2 * k), (x, y, 0), m["pietra"], seme + 40 + k))
+    for k in range(5):
+        a = -math.pi / 2 + (k - 2) * 0.35
+        parti.append(base.cilindro_tra("ceppo", (9.5 * math.cos(a), -8.0 + 2.5 * math.sin(a) + 3, 0.0), (9.5 * math.cos(a), -8.0 + 2.5 * math.sin(a) + 3, 0.45), 0.28, 0.26, m["corteccia"], lati=8))
+    return base.unisci(nome, parti)
+
+
+def torre_cortile(nome, seme):
+    """Torre di avvistamento su due lotti per due: la torre al centro; attorno la palizzata bassa con
+    l'ingresso, la catasta per i fuochi di segnalazione, il mucchio di frasche, il bivacco di chi fa
+    la guardia e una rastrelliera con le lance."""
+    m = materiali()
+    rnd = random.Random(seme)
+    parti = [torre_avvistamento(nome + "_base", 41)]
+    _palizzata_bassa(parti, m, rnd, 28.0, "y-", 4.0)
+    parti.append(_sposta(catasta_legna(nome + "_catasta", seme + 1), 7.0, 6.0))
+    parti.append(_sposta(catasta_legna(nome + "_catasta2", seme + 2), 7.0, 8.0, 0.0, 0.9))
+    parti.append(_sposta(focolare(nome + "_bivacco", seme + 3), -6.5, -6.0))
+    for k in range(3):
+        parti.append(base.cilindro_tra("tronco_sedile", (-9.0 + k * 1.2, -8.6, 0.2), (-8.4 + k * 1.2, -8.6, 0.2), 0.18, 0.18, m["corteccia"], lati=6))
+    for dy in (-0.8, 0.8):
+        parti.append(base.cilindro_tra("palo", (-9.0, 6.0 + dy, -0.1), (-9.0, 6.0 + dy, 1.6), 0.05, 0.05, m["corteccia"], lati=5))
+    parti.append(base.cilindro_tra("traversa", (-9.0, 5.0, 1.45), (-9.0, 7.0, 1.45), 0.04, 0.04, m["legno"], lati=5))
+    for k in range(4):
+        y = 5.3 + k * 0.45
+        parti.append(base.cilindro_tra("lancia", (-9.1, y, 0.0), (-8.9, y, 2.2), 0.025, 0.02, m["legno"], lati=4))
+    return base.unisci(nome, parti)
+
+
 ASSET = [
     ("casa_lunga_piccola", lambda n: base.casa_lunga(n, 9.0, 5.0, 11)),
     ("casa_lunga_media", lambda n: base.casa_lunga(n, 12.0, 6.0, 1)),
@@ -1049,7 +1119,7 @@ ASSET = [
     ("granaio_su_pali", lambda n: granaio_cortile(n, 3)),
     ("palizzata_tratto", lambda n: palizzata_tratto(n, 21)),
     ("palizzata_varco", lambda n: palizzata_varco(n, 22)),
-    ("luogo_sacro", lambda n: luogo_sacro(n, 23)),
+    ("luogo_sacro", lambda n: luogo_sacro_cortile(n, 23)),
     ("focolare", lambda n: focolare(n, 24)),
     ("fossa_silo", lambda n: fossa_silo(n, 25)),
     ("recinto_animali", lambda n: recinto_animali(n, 26)),
@@ -1063,7 +1133,7 @@ ASSET = [
     ("cantiere_posta_caccia", lambda n: cantiere_posta(n, 37)),
     ("cantiere_luogo_sacro", lambda n: cantiere_luogo_sacro(n, 38)),
     ("stabbio", lambda n: stabbio(n, 39)),
-    ("torre_avvistamento", lambda n: torre_avvistamento(n, 41)),
+    ("torre_avvistamento", lambda n: torre_cortile(n, 41)),
     ("cantiere_torre_avvistamento", lambda n: cantiere_torre(n, 42)),
     ("passerella", lambda n: passerella(n, 43)),
     ("casa_lunga_piccola_b", lambda n: casa_variante(n, "casa_lunga_piccola", 44)),

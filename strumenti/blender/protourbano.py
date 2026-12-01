@@ -553,6 +553,74 @@ def officina_cortile(nome, seme):
     return base.unisci(nome, parti)
 
 
+# ---------- gli edifici pronti dell'epoca 2 su due lotti per due (01/12/2026, regola di Fede: gli
+# edifici che non sono case occupano almeno due lotti per due). L'edificio di prima al centro, attorno
+# il cortile con ciò che serve al suo uso, fino ai paletti agli angoli (circa 30 m, scala 1). ----------
+
+def santuario_cortile(nome, seme):
+    m = villaggio.materiali()
+    rnd = random.Random(seme)
+    parti = [santuario(nome + "_base", 68)]
+    if nome + "_base" in CAMINI:
+        CAMINI[nome] = CAMINI.pop(nome + "_base")
+    for k in range(9):
+        a = 2 * math.pi * k / 9
+        parti.append(villaggio.sasso("offerta", (0.35, 0.35, 0.45), (10.0 * math.cos(a), 10.0 * math.sin(a), 0), m["argilla"] if k % 2 else m["pietra"], seme + 10 + k))
+    for k, (x, y) in enumerate(((-11.0, 9.0), (11.0, 9.5), (-11.5, -8.0), (11.0, -9.0))):
+        parti.append(villaggio.sasso("stele", (0.5, 0.35, 1.5 + 0.25 * k), (x, y, 0), m["pietra"], seme + 30 + k))
+    villaggio._catasta(parti, m, rnd, 0.0, -12.0, lungo=2.6)
+    villaggio._paletti_angoli(parti, m, rnd, -14.5, -14.5, 14.5, 14.5)
+    return base.unisci(nome, parti)
+
+
+def granaio_comune_cortile(nome, seme):
+    m = villaggio.materiali()
+    rnd = random.Random(seme)
+    parti = [granaio_comune(nome + "_base", 70)]
+    for k, (x, y) in enumerate(((-9.0, 8.0), (-6.0, 10.5), (-11.0, 4.5))):
+        parti.append(villaggio._sposta(villaggio.fossa_silo(nome + "_silo%d" % k, seme + k), x, y))
+    aia = base.materiale("aia", "argilla", tinta=(0.5, 0.42, 0.32))
+    parti.append(_disco("aia", (7.0, 7.0), 4.0, aia, rnd, lati=18, irregolare=0.05, z=0.03))
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        villaggio._covone(parti, m, rnd, 7.0 + 5.0 * math.cos(a), 7.0 + 5.0 * math.sin(a), rnd.uniform(1.3, 1.7), 0.6)
+    for k in range(6):
+        parti.append(villaggio.sasso("vaso", (0.45, 0.45, 0.55), (-3.0 + k * 0.6, -6.0, 0), m["argilla"], seme + 20 + k))
+    villaggio._catasta(parti, m, rnd, 8.0, -9.0, lungo=2.6)
+    villaggio._paletti_angoli(parti, m, rnd, -14.5, -14.5, 14.5, 14.5)
+    return base.unisci(nome, parti)
+
+
+def pozzo_cortile(nome, seme):
+    m = villaggio.materiali()
+    rnd = random.Random(seme)
+    parti = [pozzo(nome + "_base", 71)]
+    selciato = base.materiale("selciato", "pietra", tinta=(0.62, 0.6, 0.56))
+    parti.append(_disco("selciato_largo", (0.0, 0.0), 7.0, selciato, rnd, lati=20, irregolare=0.08, z=0.015))
+    # Abbeveratoio: un tronco scavato su due sassi; vasi e brocche, una panca.
+    parti.append(base.cilindro_tra("abbeveratoio", (5.0, -3.0, 0.45), (5.0, 3.0, 0.45), 0.42, 0.42, m["corteccia"], lati=8))
+    parti.append(base.scatola("acqua", (0.55, 5.6, 0.05), (5.0, 0.0, 0.84), base.materiale("acqua_vasca", "pietra", tinta=(0.22, 0.3, 0.32))))
+    for k in range(6):
+        parti.append(villaggio.sasso("brocca", (0.35, 0.35, 0.5), (-4.5 + k * 0.6, 4.5, 0), m["argilla"], seme + 10 + k))
+    parti.append(base.scatola("panca", (3.0, 0.5, 0.1), (-4.0, -5.0, 0.45), m["legno"]))
+    for dx in (-1.3, 1.3):
+        parti.append(base.cilindro_tra("gamba", (-4.0 + dx, -5.0, 0.0), (-4.0 + dx, -5.0, 0.42), 0.08, 0.08, m["corteccia"], lati=5))
+    villaggio._paletti_angoli(parti, m, rnd, -14.5, -14.5, 14.5, 14.5)
+    return base.unisci(nome, parti)
+
+
+def recinto_bestiame_cortile(nome, seme):
+    m = villaggio.materiali()
+    rnd = random.Random(seme)
+    parti = [recinto_bestiame(nome + "_base", 72)]
+    for k in range(5):
+        villaggio._covone(parti, m, rnd, -10.0 + k * 1.6, 10.5, 1.6, 0.65)
+    parti.append(base.cilindro_tra("abbeveratoio", (10.5, 8.0, 0.4), (10.5, 12.0, 0.4), 0.38, 0.38, m["corteccia"], lati=8))
+    villaggio._catasta(parti, m, rnd, 0.0, -11.5, lungo=2.6)
+    villaggio._paletti_angoli(parti, m, rnd, -14.5, -14.5, 14.5, 14.5)
+    return base.unisci(nome, parti)
+
+
 def cantiere_officina_fabbro(nome, seme):
     """Officina del fabbro in costruzione: pali sugli zoccoli, la trave davanti e metà dei correnti,
     niente paglia; il muretto a secco già su, la fornace col piede di pietre e il corpo a metà, senza
@@ -1003,11 +1071,11 @@ ASSET = [
     # Secondo lotto (27/11/2026).
     ("casa_impalcato_piccola_b", lambda n: casa(n, 7.5, 4.6, 61, annessi=annessi_piccola)),
     ("casa_impalcato_media_b", lambda n: casa(n, 10.5, 5.6, 62, annessi=annessi_media)),
-    ("santuario", lambda n: santuario(n, 68)),
+    ("santuario", lambda n: santuario_cortile(n, 68)),
     ("tumulo", lambda n: tumulo(n, 69)),
-    ("granaio_comune", lambda n: granaio_comune(n, 70)),
-    ("pozzo", lambda n: pozzo(n, 71)),
-    ("recinto_bestiame", lambda n: recinto_bestiame(n, 72)),
+    ("granaio_comune", lambda n: granaio_comune_cortile(n, 70)),
+    ("pozzo", lambda n: pozzo_cortile(n, 71)),
+    ("recinto_bestiame", lambda n: recinto_bestiame_cortile(n, 72)),
     ("ponte", lambda n: ponte(n, 73)),
     ("cantiere_casa_impalcato_piccola", lambda n: cantiere_casa(n, 7.5, 4.6, 74)),
     ("cantiere_casa_impalcato_media", lambda n: cantiere_casa(n, 10.5, 5.6, 75)),

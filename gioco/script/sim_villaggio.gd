@@ -1724,10 +1724,13 @@ func motivo_luogo_sacro(punto: Vector2) -> String:
 		return "Il luogo sacro si apre con la tappa \"%s\" (%d abitanti)." % [TAPPE[tappa_di("luogo_sacro")]["nome"], TAPPE[tappa_di("luogo_sacro")]["abitanti"]]
 	if legna < COSTO_LUOGO_SACRO:
 		return "Servono %d di legna per il luogo sacro (ora %d)." % [roundi(COSTO_LUOGO_SACRO), floori(legna)]
+	punto = angolo_legnaia(punto)
 	var p := px_da_mondo(punto.x, punto.y)
 	var i := px(p)
 	if not edificabile(i) or campi.has(i) or sentieri.has(i) or p == centro:
 		return "Il luogo sacro va su terra asciutta e libera, non su campi o sentieri."
+	if not _quattro_lotti_liberi(punto):
+		return "Il luogo sacro occupa quattro lotti, tutti su terra asciutta e libera."
 	if punto.distance_to(mondo_di_px(centro)) > DISTANZA_LUOGO_SACRO:
 		return "Il luogo sacro va vicino al villaggio, entro %d m dal centro." % roundi(DISTANZA_LUOGO_SACRO)
 	return ""
@@ -1737,9 +1740,10 @@ func costruisci_luogo_sacro(punto: Vector2) -> String:
 	var m := motivo_luogo_sacro(punto)
 	if m != "":
 		return m
-	var l := lotto_da_mondo(punto.x, punto.y)
-	case = case.filter(func(c: Vector2i) -> bool: return cheb(c, l) > 1)
-	luogo_sacro = centro_lotto(l)
+	# Due lotti per due dal 01/12/2026 (regola di Fede: gli edifici che non sono case sono più grandi).
+	var angolo := angolo_legnaia(punto)
+	case = case.filter(func(c: Vector2i) -> bool: return not _lotto_presso_legnaia(angolo, c))
+	luogo_sacro = angolo
 	legna -= COSTO_LUOGO_SACRO
 	cantiere_luogo_sacro = ANNI_CANTIERE_LUOGO_SACRO
 	_scrivi("Si comincia a erigere il luogo sacro: servono %d anni di lavoro." % ANNI_CANTIERE_LUOGO_SACRO)
@@ -2024,10 +2028,13 @@ func motivo_torre(punto: Vector2) -> String:
 		return "La torre di avvistamento si apre con i primi segni di pericolo."
 	if legna < COSTO_TORRE:
 		return "Servono %d di legna per la torre (ora %d)." % [roundi(COSTO_TORRE), floori(legna)]
+	punto = angolo_legnaia(punto)
 	var p := px_da_mondo(punto.x, punto.y)
 	var i := px(p)
 	if not edificabile(i) or campi.has(i) or sentieri.has(i) or p == centro:
 		return "La torre va su terra asciutta e libera, non su campi o sentieri."
+	if not _quattro_lotti_liberi(punto):
+		return "La torre occupa quattro lotti, tutti su terra asciutta e libera."
 	# Si può costruire ovunque (Fede, 27/11/2026 sera): prima andava solo su un dosso o un colle.
 	if punto.distance_to(mondo_di_px(centro)) > DISTANZA_TORRE:
 		return "La torre va entro %d m dal centro del villaggio." % roundi(DISTANZA_TORRE)
@@ -2038,9 +2045,9 @@ func costruisci_torre(punto: Vector2) -> String:
 	var m := motivo_torre(punto)
 	if m != "":
 		return m
-	var l := lotto_da_mondo(punto.x, punto.y)
-	case = case.filter(func(c: Vector2i) -> bool: return cheb(c, l) > 1)
-	torre = centro_lotto(l)
+	var angolo := angolo_legnaia(punto)
+	case = case.filter(func(c: Vector2i) -> bool: return not _lotto_presso_legnaia(angolo, c))
+	torre = angolo
 	legna -= COSTO_TORRE
 	cantiere_torre = ANNI_CANTIERE_TORRE
 	_scrivi("Si comincia a costruire la torre di avvistamento: servono %d anni di lavoro." % ANNI_CANTIERE_TORRE)
@@ -5676,8 +5683,9 @@ func _vicino_a_legnaia(l: Vector2i) -> bool:
 	for g in legnaie + officine:
 		if _lotto_presso_legnaia(g["punto"], l):
 			return true
-	if granaio.x >= 0 and _lotto_presso_legnaia(granaio, l):
-		return true
+	for e in [granaio, luogo_sacro, torre]:
+		if e.x >= 0 and _lotto_presso_legnaia(e, l):
+			return true
 	for g in poste + capanni:
 		var p := centro_cortile(g)
 		if cheb(lotto_da_mondo(p.x, p.y), l) <= 1:

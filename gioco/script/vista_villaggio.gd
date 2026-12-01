@@ -1091,11 +1091,11 @@ func _sincronizza_edifici() -> void:
 		# Due lotti per due dal 01/12/2026 (Fede): il cortile si gira solo di quarti di giro.
 		ora[sim.granaio] = ["granaio_su_pali", _quarto(sim.granaio), 16.0, "granaio", sim.cantiere_granaio, SimVillaggio.ANNI_CANTIERE_GRANAIO]
 	if sim.luogo_sacro.x >= 0:
-		ora[sim.luogo_sacro] = ["luogo_sacro", 0.0, 7.0, "luogo_sacro", sim.cantiere_luogo_sacro, SimVillaggio.ANNI_CANTIERE_LUOGO_SACRO]
+		ora[sim.luogo_sacro] = ["luogo_sacro", _quarto(sim.luogo_sacro), 16.0, "luogo_sacro", sim.cantiere_luogo_sacro, SimVillaggio.ANNI_CANTIERE_LUOGO_SACRO]
 	if sim.torre.x >= 0:
 		# La scala e la pira guardano verso il centro del villaggio.
 		var v := sim.mondo_di_px(sim.centro) - sim.torre
-		ora[sim.torre] = ["torre_avvistamento", rad_to_deg(atan2(-v.x, -v.y)), 6.0, "torre_avvistamento", sim.cantiere_torre, SimVillaggio.ANNI_CANTIERE_TORRE]
+		ora[sim.torre] = ["torre_avvistamento", roundf(rad_to_deg(atan2(-v.x, -v.y)) / 90.0) * 90.0, 16.0, "torre_avvistamento", sim.cantiere_torre, SimVillaggio.ANNI_CANTIERE_TORRE]
 	for l in sim.legnaie:
 		var p: Vector2 = l["punto"]
 		# Due lotti per due (28/11/2026): il cortile quadrato si gira solo di quarti di giro.

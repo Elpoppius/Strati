@@ -222,3 +222,9 @@ Richiesta di Fede: "aggiungiamo anche modelli 2x2 per gli edifici (granaio, post
 | officina_fabbro (`officina_cortile`, `protourbano.py`) | 30 × 30 | 1 | l'officina al centro con lo spiazzo davanti; la carbonaia coperta di terra, due mucchi di minerale, la tettoia del carbone con i cesti, tre cataste dietro. Il camino resta quello dell'officina (`CAMINI`) |
 
 Materiali nuovi: `aia`, `vimini`, `osso`, `terra_carbonaia`, `minerale`. I cantieri restano quelli di prima (solo l'edificio, senza cortile). `verifica_asset.gd` accetta ora fino a 34 m di lato (`LATO_MAX`).
+
+## Luogo sacro, torre e gli edifici pronti dell'epoca 2 su due lotti per due (01/12/2026, pomeriggio)
+Regola di Fede: gli edifici che non sono case occupano almeno due lotti per due ("sistema gli edifici"). Stesso schema degli altri: l'edificio di prima al centro, il cortile attorno (circa 28–30 m, scala 1). Foto `docs/immagini/edifici-2x2-sacro-torre-epoca2-01-12.jpg` (`test/foto_cantieri.gd -- uscita 100 0 finiti2`).
+- `luogo_sacro` (`luogo_sacro_cortile`, `villaggio.py`): il cerchio di pali con la pietra; recinto basso di pali e graticcio con l'ingresso (`_palizzata_bassa`), il fuoco dei riti, le offerte, tre pietre minori, i ceppi.
+- `torre_avvistamento` (`torre_cortile`): la torre; palizzata bassa, due cataste per i fuochi di segnalazione, il bivacco di guardia, la rastrelliera con le lance.
+- `santuario`, `granaio_comune`, `pozzo`, `recinto_bestiame` (`*_cortile`, `protourbano.py`): offerte e stele; fosse-silo, aia con i covoni; selciato largo, abbeveratoio, brocche e panca; covoni di fieno e abbeveratoio. Non ancora nel gioco (voce J.4 e J.7).

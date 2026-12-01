@@ -60,11 +60,14 @@ func _process(_d: float) -> bool:
 			# Gli edifici dell'epoca 2 già pronti e non ancora nel gioco (01/12/2026, Fede: "mi fai
 			# vedere anche i modelli già preparati"): solo i finiti, più vicini.
 			var p := "res://asset/protourbano"
-			u.costruisci(u.celle_nel_cerchio(c.x, c.z, 70.0), "capanna", false)
-			var fila := [["santuario", -30.0, -10.0], ["granaio_comune", -12.0, -10.0], ["pozzo", 2.0, -10.0], ["tumulo", 18.0, -10.0],
-				["casa_del_capo", -22.0, 14.0], ["ponte", 2.0, 14.0], ["recinto_bestiame", 24.0, 14.0]]
+			u.costruisci(u.celle_nel_cerchio(c.x, c.z, 90.0), "capanna", false)
+			# Dal 01/12/2026 pomeriggio su due lotti per due (regola di Fede): passo di 34 m.
+			var fila := [["santuario", -51.0, -17.0], ["granaio_comune", -17.0, -17.0], ["pozzo", 17.0, -17.0], ["recinto_bestiame", 51.0, -17.0]]
 			for e in fila:
 				_posa(e[0], c.x + float(e[1]), c.z + float(e[2]), p)
+			_posa("luogo_sacro", c.x - 34.0, c.z + 17.0, "res://asset/villaggio")
+			_posa("torre_avvistamento", c.x, c.z + 17.0, "res://asset/villaggio")
+			_posa("tumulo", c.x + 34.0, c.z + 17.0, p)
 		elif args.size() > 3 and args[3] == "lotto2":
 			# Secondo lotto dell'epoca 2 (27/11/2026): in alto gli edifici finiti, sotto i cantieri.
 			var p := "res://asset/protourbano"
@@ -83,7 +86,7 @@ func _process(_d: float) -> bool:
 			# le case si sviluppano sulla strada): la testata con la porta guarda la via; si alternano
 			# le case di base e le varianti _b (banco e telaio davanti, orto e cataste dietro).
 			var p := "res://asset/protourbano"
-			u.costruisci(u.celle_nel_cerchio(c.x, c.z, 70.0), "capanna", false)
+			u.costruisci(u.celle_nel_cerchio(c.x, c.z, 90.0), "capanna", false)
 			# La via: un nastro continuo di terra battuta largo 7 m che segue il terreno, un vertice
 			# ogni metro (nel gioco la disegna la vista delle strade).
 			var mat := StandardMaterial3D.new()
@@ -118,7 +121,7 @@ func _process(_d: float) -> bool:
 			u.costruisci(u.celle_nel_cerchio(c.x, c.z, 30.0), "capanna", false)
 			_posa("officina_fabbro", c.x + 1.0, c.z, "res://asset/protourbano")
 		elif args.size() > 3 and args[3] == "varianti":
-			u.costruisci(u.celle_nel_cerchio(c.x, c.z, 70.0), "capanna", false)
+			u.costruisci(u.celle_nel_cerchio(c.x, c.z, 90.0), "capanna", false)
 			var case := ["capanna_tonda_piccola", "capanna_tonda", "casa_lunga_piccola", "casa_lunga_media", "casa_lunga_grande"]
 			for k in case.size():
 				var x := c.x + (k - 2.0) * 22.0

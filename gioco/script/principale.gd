@@ -520,13 +520,13 @@ func _aggiorna_pennello() -> void:
 		"abitato":
 			# Lotti da 20 m: la zona dell'abitato si dipinge a lotti.
 			griglia = Vector3(LATO_LOTTO, 0.0, r * 1.15)
-		"granaio", "officina":
+		"granaio", "officina", "luogo_sacro", "torre":
 			# Due lotti per due (01/12/2026, come la legnaia): l'edificio si aggancia all'incrocio
 			# di quattro lotti.
 			if partita and partita.sim:
 				centro = partita.sim.angolo_legnaia(Vector2(p.x, p.z))
 			griglia = Vector3(LATO_LOTTO, 0.0, 70.0)
-		"luogo_sacro", "torre", "recinto":
+		"recinto":
 			# Lotti da 20 m: l'edificio si aggancia al centro del lotto sotto il puntatore.
 			centro = (Vector2(floorf(p.x / LATO_LOTTO), floorf(p.z / LATO_LOTTO)) + Vector2(0.5, 0.5)) * LATO_LOTTO
 			griglia = Vector3(LATO_LOTTO, 0.0, 70.0)
@@ -601,7 +601,7 @@ func _aggiorna_puntatore(pos_schermo: Vector2, p: Vector3) -> void:
 	var scegli := false
 	# La legnaia occupa due lotti per due (28/11/2026): lo strumento mostra i quattro lotti.
 	var lati := 1.0
-	if cmd in ["legnaia", "granaio", "officina"] and partita and partita.sim:
+	if cmd in ["legnaia", "granaio", "officina", "luogo_sacro", "torre"] and partita and partita.sim:
 		var a := partita.sim.angolo_legnaia(Vector2(p.x, p.z))
 		terreno.materiale.set_shader_parameter("lotto_evidenziato", Vector2(partita.sim.lotto_legnaia(a)))
 		lati = 2.0
