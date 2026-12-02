@@ -2,6 +2,16 @@
 
 Voci più recenti in cima.
 
+## 02/12/2026 (sera) — terramare (voce J.7)
+**Decisioni di Fede:** ok al riepilogo della J.7 (16:39).
+**Fatto** (Claude, numeri **P**):
+- **Recinto del bestiame** (dal menu, 60 di legna, 5 anni, due lotti per due): +30 capi di portata, eminenti +3, capi rubati a metà se sta dentro il recinto difeso. Modello di cantiere nuovo `cantiere_recinto_bestiame`, icona nuova.
+- **Campi a strisce**: dalle terramare i campi arati rendono ×1,1 (`resa_tecnica`). La terra che si stanca prima resta per la J.8 (ciclo della terra), perché stanchezza e maggese erano stati tolti il 28/11.
+- **Il suolo che sale**: ogni 50 anni, con il recinto finito, le case dentro si rifanno sulle vecchie (uno strato, 0,3 m, mezza legna per casa, una riga di cronaca, la riga nel pannello Identità); oltre 3 strati la salute scende un poco, meno con i pozzi. **Sulla mappa non si vede ancora**: alzare il terreno dentro il recinto va fatto insieme al sottosuolo.
+- La tappa delle terramare apre il recinto del bestiame, con l'avviso e la scheda del tutorial.
+**Prove:** 12 verifiche superate (nuove: recinto del bestiame dalle terramare, 30 capi in più, prestigio, strisce solo per i campi arati, strati ogni 50 anni, salute). Partite lunghe: abitanti su del 5–15% con le strisce (fede 3070, 2571, 2693, 1424, 1336, 2963; legge 2938, 2229, 2612, 1530, 1126, 2222); 18 strati (5,4 m) a fine partita; il casual non costruisce il recinto del bestiame.
+**Prossimo passo:** riepilogo della J.8 (il crollo: ciclo della terra al limite, leggibile, con i rimedi) e ok di Fede.
+
 ## 02/12/2026 (pomeriggio) — capo di guerra (voce J.6)
 **Decisioni di Fede:** ok al riepilogo della J.6 (11:51); "ok" (13:33) a proseguire.
 **Fatto** (Claude, numeri **P**):

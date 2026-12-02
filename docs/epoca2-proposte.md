@@ -145,6 +145,8 @@ Indicazione di Fede (01/12/2026): la concessione dei lotti è troppo contemporan
 - **Dove porta:** quando quasi tutti i casali sono entrati, è la strada verso l'**evento soglia 2** (la città si dà leggi): i villaggi vicini si uniscono, come a Bologna nell'VIII secolo.
 - Casa del capo e tumulo restano, ma **senza concessione**: la famiglia eminente più alta si costruisce la casa del capo da sola, e il tumulo nasce alla morte di un capo (racconto e prestigio).
 
+**Fatte il 02/12/2026 le terramare (voce J.7)**: recinto del bestiame, campi a strisce, suolo che sale (per ora solo nei conti). Regole in `prototipo0-godot.md`.
+
 **Fatto il 02/12/2026 il capo di guerra (voce J.6)**: oltre al capo, la scelta offre la difesa comune e il tributo ai predoni; i capi morti lasciano i tumuli. Regole in `prototipo0-godot.md`.
 
 **Fatti il 02/12/2026 ponte, approdo, scambio al guado e mercanti di passaggio (voce J.5)**: regole e numeri in `prototipo0-godot.md`.

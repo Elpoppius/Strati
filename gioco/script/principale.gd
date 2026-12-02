@@ -525,7 +525,7 @@ func _aggiorna_pennello() -> void:
 			if partita and partita.sim and partita.sim.luogo_sacro.x >= 0:
 				centro = partita.sim.luogo_sacro
 			griglia = Vector3(LATO_LOTTO, 0.0, 70.0)
-		"granaio", "officina", "luogo_sacro", "torre", "pozzo", "granaio_comune", "scambio":
+		"granaio", "officina", "luogo_sacro", "torre", "pozzo", "granaio_comune", "scambio", "recinto_bestiame":
 			# Due lotti per due (01/12/2026, come la legnaia): l'edificio si aggancia all'incrocio
 			# di quattro lotti.
 			if partita and partita.sim:
@@ -606,7 +606,7 @@ func _aggiorna_puntatore(pos_schermo: Vector2, p: Vector3) -> void:
 	var scegli := false
 	# La legnaia occupa due lotti per due (28/11/2026): lo strumento mostra i quattro lotti.
 	var lati := 1.0
-	if cmd in ["legnaia", "granaio", "officina", "luogo_sacro", "torre", "pozzo", "granaio_comune", "santuario", "scambio"] and partita and partita.sim:
+	if cmd in ["legnaia", "granaio", "officina", "luogo_sacro", "torre", "pozzo", "granaio_comune", "santuario", "scambio", "recinto_bestiame"] and partita and partita.sim:
 		var a := partita.sim.angolo_legnaia(Vector2(p.x, p.z))
 		if cmd == "santuario" and partita.sim.luogo_sacro.x >= 0:
 			a = partita.sim.luogo_sacro

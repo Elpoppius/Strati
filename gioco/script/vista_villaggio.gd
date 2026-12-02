@@ -564,7 +564,7 @@ const CARTELLA_EPOCA2 := "res://asset/protourbano/"
 const MODELLI_EPOCA2 := ["officina_fabbro", "cantiere_officina_fabbro", "casa_impalcato_piccola", "casa_impalcato_piccola_b",
 	"casa_impalcato_media", "casa_impalcato_media_b", "recinto_porta", "pozzo", "cantiere_pozzo", "granaio_comune",
 	"cantiere_granaio_comune", "santuario", "cantiere_santuario", "ponte", "cantiere_ponte", "approdo", "cantiere_approdo",
-	"scambio", "cantiere_scambio", "tumulo"]
+	"scambio", "cantiere_scambio", "tumulo", "recinto_bestiame", "cantiere_recinto_bestiame"]
 
 
 func _istanza(nome: String) -> Node3D:
@@ -1080,7 +1080,7 @@ const CANTIERI := {"granaio_su_pali": "cantiere_granaio", "legnaia": "cantiere_l
 	"capanno_pesca": "cantiere_capanno_pesca", "posta_caccia": "cantiere_posta_caccia", "luogo_sacro": "cantiere_luogo_sacro",
 	"torre_avvistamento": "cantiere_torre_avvistamento", "officina_fabbro": "cantiere_officina_fabbro",
 	"pozzo": "cantiere_pozzo", "granaio_comune": "cantiere_granaio_comune", "santuario": "cantiere_santuario",
-	"ponte": "cantiere_ponte", "approdo": "cantiere_approdo", "scambio": "cantiere_scambio"}
+	"ponte": "cantiere_ponte", "approdo": "cantiere_approdo", "scambio": "cantiere_scambio", "recinto_bestiame": "cantiere_recinto_bestiame"}
 const ALTEZZA_BARRA := 6.5
 var _edifici := {}  # punto -> {nodo, modello, raggio, barra}
 ## Cantieri aperti per le barre: punto -> [anni fatti, anni totali].
@@ -1137,6 +1137,9 @@ func _sincronizza_edifici() -> void:
 	for e in sim.ponti:
 		var dp := _dove_ponte(e)
 		ora[dp[0]] = ["ponte", dp[1], 4.0, "capanna", int(e["cantiere"]), SimVillaggio.ANNI_CANTIERE_PONTE, dp[0], dp[2], dp[3]]
+	# Recinto del bestiame (voce J.7): due lotti per due.
+	if sim.recinto_bestiame.x >= 0:
+		ora[sim.recinto_bestiame] = ["recinto_bestiame", _quarto(sim.recinto_bestiame), 20.0, "stabbio", sim.cantiere_recinto_bestiame, SimVillaggio.ANNI_CANTIERE_RECINTO_BESTIAME]
 	# Tumuli dei capi di guerra (voce J.6): si alzano in un anno, senza cantiere.
 	for t: Vector2 in sim.tumuli:
 		ora[t] = ["tumulo", _quarto(t), 8.0, "tumulo", 0, 1]

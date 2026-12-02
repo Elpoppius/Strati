@@ -273,6 +273,14 @@ const SCHEDE := {
 		"dettaglio": "Edifici › Scambio al guado: a meno di 200 m da un ponte o da un approdo finito, su quattro lotti. Costa 50 di legna e cinque anni di lavoro. Il metallo arriva tre volte tanto (un secondo fabbro avrà di che lavorare), le eminenti si arricchiscono e l'abitato attira di più. Ma la ricchezza si vede: un terzo di scorrerie in più, e ogni tanto una febbre portata da fuori.",
 		"avviso": "Scambio al guado: metallo e ricchezza, ma razzie e febbri.",
 	},
+	# Terramare (voce J.7, 02/12/2026; ok di Fede, testi di Claude).
+	"recinto_bestiame": {
+		"titolo": "Il recinto del bestiame",
+		"testo": "Nelle terramare le mandrie sono la ricchezza dei clan: un recinto grande le tiene insieme e le mostra a tutti.",
+		"domanda": "Cosa dà il recinto del bestiame?",
+		"dettaglio": "Edifici › Recinto del bestiame: su quattro lotti, 60 di legna e cinque anni. La mandria può crescere di 30 capi e le famiglie eminenti ne traggono prestigio. Le razzie cercano le mandrie grandi; se il recinto sta dentro il recinto difeso, i capi rubati sono la metà. Dalle terramare, anche i campi arati a strisce rendono un decimo in più, e il suolo dell'abitato comincia a salire: le case si rifanno sulle vecchie.",
+		"avviso": "Recinto del bestiame: le mandrie dei clan.",
+	},
 	"mercanti": {
 		"titolo": "I mercanti di passaggio",
 		"testo": "Il villaggio è rimasto isolato: niente luogo di scambio. Ma ogni tanto al guado si fermano dei mercanti con il loro metallo.",

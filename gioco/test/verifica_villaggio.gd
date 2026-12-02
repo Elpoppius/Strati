@@ -539,6 +539,7 @@ func _verifica_soglia(d: MappaDati) -> void:
 	_verifica_opere_abitato(d, c)
 	_verifica_vie_bronzo(d, c)
 	_verifica_capo_guerra(d, c)
+	_verifica_terramare(d, c)
 	s.identita["terra"] = -0.6
 	s.disuguaglianza = 0.1
 	s.consenso["anziani"] = 70.0
@@ -656,6 +657,59 @@ func _verifica_fabbro(s: SimVillaggio, d: MappaDati) -> void:
 ## Epoca 2, il recinto e le zone dell'abitato (decisioni di Fede del 27/11/2026).
 ## Epoca 2, famiglie eminenti e comuni (decisioni di Fede del 27/11/2026, era-origini.md § 6).
 ## Il governo conta e cambia (voce J.2, Fede 01/12/2026).
+## Terramare: recinto del bestiame, campi a strisce, suolo che sale (voce J.7).
+func _verifica_terramare(d: MappaDati, sito: Vector2i) -> void:
+	var g := SimVillaggio.new(d, 53)
+	g.fonda(sito)
+	g.decisioni.clear()
+	g.epoca = 2
+	g.tappa = SimVillaggio.TAPPE.size() - 1
+	g.anno = SimVillaggio.ANNO_INIZIO + 1000
+	g.legna = 1000.0
+	var c := g.mondo_di_px(g.centro)
+	var dove := Vector2(-1, -1)
+	for r in [200.0, 300.0, 400.0]:
+		for k in 12:
+			if dove.x < 0 and g.motivo_recinto_bestiame(c + Vector2.from_angle(k * TAU / 12.0) * r) == "Il recinto del bestiame arriva con le terramare.":
+				dove = c + Vector2.from_angle(k * TAU / 12.0) * r
+	controlla(dove.x >= 0, "il recinto del bestiame aspetta le terramare")
+	var resa_prima := g.resa_tecnica(1)
+	g.tappa_epoca2 = 2
+	controlla(g.resa_tecnica(1) > resa_prima and g.resa_tecnica(0) == SimVillaggio.RESA_TECNICA[0], "dalle terramare i campi arati a strisce rendono di più (la zappa no)")
+	var messo := false
+	for r in [200.0, 300.0, 400.0, 500.0]:
+		for k in 12:
+			if not messo:
+				messo = g.costruisci_recinto_bestiame(c + Vector2.from_angle(k * TAU / 12.0) * r) == ""
+	controlla(messo, "il recinto del bestiame si costruisce su quattro lotti")
+	var umore_e := g.obiettivo_eminenti()
+	for t in SimVillaggio.ANNI_CANTIERE_RECINTO_BESTIAME:
+		g._lavora_terramare()
+	g.capi = 10.0
+	g._pascola({})
+	var portata := g.portata_capi
+	g.recinto_bestiame = Vector2(-1, -1)
+	g._pascola({})
+	controlla(g.recinto_bestiame.x < 0 and portata >= g.portata_capi + SimVillaggio.CAPI_RECINTO_BESTIAME - 0.1, "il recinto del bestiame fa posto a 30 capi in più")
+	g.recinto_bestiame = c + Vector2(400, 400)
+	controlla(g.obiettivo_eminenti() > umore_e, "le eminenti ne traggono prestigio")
+	# Il suolo che sale: serve il recinto finito con le case dentro.
+	var anello: Array = []
+	for k in 12:
+		anello.append(c + Vector2(260, 0).rotated(TAU * k / 12.0))
+	g.scorrerie_epoca2 = 1
+	g.traccia_recinto(anello)
+	g.recinto_fatti = g.recinto_tratti
+	g.pop = 400.0
+	g.disponi_case(true)
+	g.legna = 1000.0
+	for t in SimVillaggio.ANNI_STRATO * 6 + 1:
+		g.anno += 1
+		g._lavora_terramare()
+	controlla(g.strati_abitato >= 5 and g.legna < 1000.0, "il suolo dell'abitato sale di uno strato ogni %d anni (%d strati)" % [SimVillaggio.ANNI_STRATO, g.strati_abitato])
+	controlla(g.malus_strati() > 0.0, "troppi strati senza pozzi: le case si ammalano di più")
+
+
 ## Capo di guerra (voce J.6).
 func _verifica_capo_guerra(d: MappaDati, sito: Vector2i) -> void:
 	var g := SimVillaggio.new(d, 51)

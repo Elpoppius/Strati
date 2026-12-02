@@ -5,7 +5,7 @@ extends Node
 ## Tempo continuo con pausa e tre velocità; si ferma da solo nei momenti decisivi
 ## (decisione di Fede del 23/11/2026).
 
-const STRUMENTI := ["fonda", "zona", "campi", "pascolo", "sentiero", "granaio", "legnaia", "capanno", "posta", "luogo_sacro", "torre", "officina", "recinto", "abitato", "bosco_sacro", "pozzo", "granaio_comune", "santuario", "ponte", "approdo", "scambio", "demolisci"]
+const STRUMENTI := ["fonda", "zona", "campi", "pascolo", "sentiero", "granaio", "legnaia", "capanno", "posta", "luogo_sacro", "torre", "officina", "recinto", "abitato", "bosco_sacro", "pozzo", "granaio_comune", "santuario", "ponte", "approdo", "scambio", "recinto_bestiame", "demolisci"]
 ## Tempo massimo di calcolo della simulazione per fotogramma (ms), a decenni.
 const TEMPO_ANNI_MS := 12.0
 var _anni_da_fare := 0
@@ -136,6 +136,9 @@ func avvia(s: Node, seme_voluto: int = -1) -> void:
 		 "descrizione": "Un pontile per le barche a un capanno da pesca sul fiume: un clic sul capanno. Costa 30 di legna e quattro anni di lavoro. Pesca fino a metà in più; i mercanti portano un quarto di metallo in più."},
 		{"id": "scambio", "icona": "scambio", "testo": "Scambio al guado (50 di legna)", "breve": "Scambio", "tasto": "",
 		 "descrizione": "Solo per chi si è aperto alle vie: la piazza dei mercanti, a meno di 200 m da un ponte o da un approdo finito, su quattro lotti. Costa 50 di legna e cinque anni. Tre volte il metallo, ricchezza alle eminenti; un terzo di scorrerie in più e qualche febbre portata da fuori."},
+		# Recinto del bestiame dei clan (voce J.7, 02/12/2026): dal menu.
+		{"id": "recinto_bestiame", "icona": "recinto_bestiame", "testo": "Recinto del bestiame (60 di legna)", "breve": "Bestiame", "tasto": "",
+		 "descrizione": "Il recinto grande delle mandrie dei clan, su quattro lotti. Costa 60 di legna e cinque anni. La mandria può crescere di 30 capi e le eminenti ne traggono prestigio; una mandria grande attira le razzie, ma dentro il recinto difeso i capi rubati sono la metà."},
 		{"id": "capanno", "icona": "capanno_pesca", "testo": "Capanno da pesca (5 di legna)", "breve": "Capanno", "tasto": "K",
 		 "descrizione": "Costa 5 di legna. Senza capanno le famiglie pescano come capita e rendono un terzo. Va sulla riva di un fiume o di un torrente: si aggancia da solo alla riva più vicina. Il fiume dà più pesce dei torrenti; più capanni vicini si dividono il pesce di quel tratto, e troppi lo fanno calare."},
 		{"id": "posta", "icona": "posta_caccia", "testo": "Posta di caccia (5 di legna)", "breve": "Posta", "tasto": "T",
@@ -650,6 +653,8 @@ func _applica_dentro(comando: String, punto: Vector3, raggio: float) -> void:
 				parti.append("il ponte")
 			if esito.get("scambio", false):
 				parti.append("lo scambio al guado")
+			if esito.get("recinto_bestiame", false):
+				parti.append("il recinto del bestiame")
 			if esito.get("recinto", false):
 				parti.append("il recinto")
 			if esito.get("bosco_sacro", 0) > 0:
@@ -687,6 +692,9 @@ func _applica_dentro(comando: String, punto: Vector3, raggio: float) -> void:
 				return
 			var m := sim.costruisci_officina(Vector2(punto.x, punto.z))
 			hud.imposta_messaggio(("Officina del fabbro in costruzione: tra %d anni si accende la fornace." % SimVillaggio.ANNI_CANTIERE_OFFICINA) if m == "" else m)
+		"recinto_bestiame":
+			var m := sim.costruisci_recinto_bestiame(Vector2(punto.x, punto.z))
+			hud.imposta_messaggio(("Si pianta il recinto del bestiame: tra %d anni le mandrie dei clan avranno il loro posto." % SimVillaggio.ANNI_CANTIERE_RECINTO_BESTIAME) if m == "" else m)
 		"ponte":
 			var m := sim.costruisci_ponte(Vector2(punto.x, punto.z))
 			hud.imposta_messaggio(("Si piantano i pali del ponte: tra %d anni al guado non ci si bagna più." % SimVillaggio.ANNI_CANTIERE_PONTE) if m == "" else m)
@@ -841,7 +849,7 @@ func raggio_strumento(comando: String, raggio: float) -> float:
 			return 6.0
 		"torre":
 			return 5.0
-		"officina", "pozzo", "granaio_comune", "scambio":
+		"officina", "pozzo", "granaio_comune", "scambio", "recinto_bestiame":
 			return 8.0
 		"ponte", "approdo":
 			return 6.0
@@ -934,8 +942,13 @@ func aggiorna_hud() -> void:
 	hud.segna("togli_pascolo", togli_pascolo)
 	hud.abilita("pascolo", on and not sim.finito and sim.sbloccato("pascolo"))
 	# Ciò che una tappa non ha ancora aperto non si vede: quando si apre, compare (Fede, 26/11/2026).
-	for id in ["pascolo", "granaio", "luogo_sacro", "bosco_sacro", "torre", "officina", "recinto", "abitato", "pozzo", "granaio_comune", "santuario", "ponte", "approdo"]:
+	for id in ["pascolo", "granaio", "luogo_sacro", "bosco_sacro", "torre", "officina", "recinto", "abitato", "pozzo", "granaio_comune", "santuario", "ponte", "approdo", "recinto_bestiame"]:
 		hud.mostra(id, sim.sbloccato(id))
+	hud.abilita("recinto_bestiame", on and not sim.finito and sim.sbloccato("recinto_bestiame") and sim.recinto_bestiame.x < 0)
+	var testo_rb := "Recinto del bestiame (%d di legna, %d anni di lavoro)" % [roundi(SimVillaggio.COSTO_RECINTO_BESTIAME), SimVillaggio.ANNI_CANTIERE_RECINTO_BESTIAME]
+	if sim.recinto_bestiame.x >= 0:
+		testo_rb = ("Recinto del bestiame (in costruzione: ancora %d anni)" % sim.cantiere_recinto_bestiame) if sim.cantiere_recinto_bestiame > 0 else "Recinto del bestiame (c'è già)"
+	hud.cambia_testo("recinto_bestiame", testo_rb, "Bestiame")
 	# Ponte, approdo, scambio (voce J.5): lo scambio solo per chi si è aperto alle vie.
 	hud.mostra("scambio", sim.sbloccato("scambio") and sim.soglia_scelta == "aprirsi")
 	hud.abilita("ponte", on and not sim.finito and sim.sbloccato("ponte"))
@@ -1428,6 +1441,9 @@ func dati_identita() -> Dictionary:
 		t += "\nDifesa: si pagano i predoni (ancora %d anni)." % maxi(0, sim.tributo_fino - sim.anno)
 	if not sim.tumuli.is_empty():
 		t += " Tumuli dei capi: %d." % sim.tumuli.size()
+	# Il suolo che sale (voce J.7).
+	if sim.strati_abitato > 0:
+		t += "\nIl suolo dell'abitato è salito di %d strati (%.1f m)." % [sim.strati_abitato, sim.strati_abitato * SimVillaggio.ALTEZZA_STRATO]
 	var parti: Array = []
 	for k in ["terra", "apertura", "decide", "governo"]:
 		var v := float(sim.identita[k])
@@ -1589,6 +1605,13 @@ func conseguenze(cmd: String, punto: Vector2, raggio: float) -> Dictionary:
 				"territorio": ("case a meno di %d m: rischio d'incendio" % roundi(SimVillaggio.DISTANZA_FUOCO)) if not vicine.is_empty() else "fumo della fornace · scarti di legna",
 				"costo": "%d di legna · %d anni · poi una famiglia%s" % [roundi(c_o), SimVillaggio.ANNI_CANTIERE_OFFICINA, "" if sim.legna + sim.ultima_legna >= c_o else " (legna: %d)" % floori(sim.legna + sim.ultima_legna)],
 				"resta": "la famiglia del fabbro, più ricca"}
+		"recinto_bestiame":
+			var c_rb := SimVillaggio.COSTO_RECINTO_BESTIAME
+			return {"titolo": "Recinto del bestiame", "guadagna": "Eminenti ▲  (mandrie, prestigio)",
+				"perde": "tutti ▼  (una mandria grande attira le razzie)",
+				"territorio": "30 capi in più; dentro il recinto più al sicuro",
+				"costo": "%d di legna · %d anni di lavoro%s" % [roundi(c_rb), SimVillaggio.ANNI_CANTIERE_RECINTO_BESTIAME, "" if sim.legna >= c_rb else " (ne hai %d)" % floori(sim.legna)],
+				"resta": "la ricchezza dei clan, in capi"}
 		"ponte":
 			var c_pt := SimVillaggio.COSTO_PONTE
 			return {"titolo": "Ponte", "guadagna": "Comuni ▲  (campi oltre il torrente)",
@@ -2261,6 +2284,8 @@ func motivo_strumento(cmd: String, punto: Vector2) -> String:
 			return sim.motivo_pozzo(punto)
 		"ponte":
 			return sim.motivo_ponte(punto)
+		"recinto_bestiame":
+			return sim.motivo_recinto_bestiame(punto)
 		"approdo":
 			return sim.motivo_approdo(punto)
 		"scambio":

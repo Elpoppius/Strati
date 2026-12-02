@@ -154,6 +154,22 @@ static func costruisci_pozzo(sim: SimVillaggio, caso: RandomNumberGenerator, qua
 	return migliore.x >= 0 and meglio > 0 and sim.costruisci_pozzo(migliore) == ""
 
 
+## Recinto del bestiame (voce J.7): dentro il recinto se c'è posto, altrimenti vicino al centro.
+static func costruisci_recinto_bestiame(sim: SimVillaggio, caso: RandomNumberGenerator) -> bool:
+	var c := sim.mondo_di_px(sim.centro)
+	var giro := caso.randf() * TAU
+	var fuori := Vector2(-1, -1)
+	for r: float in [100.0, 160.0, 220.0, 300.0, 400.0]:
+		for k in 12:
+			var w := c + Vector2.from_angle(giro + k * TAU / 12.0) * r
+			if sim.motivo_recinto_bestiame(w) == "":
+				if sim.dentro_recinto(sim.angolo_legnaia(w)):
+					return sim.costruisci_recinto_bestiame(w) == ""
+				if fuori.x < 0:
+					fuori = w
+	return fuori.x >= 0 and sim.costruisci_recinto_bestiame(fuori) == ""
+
+
 ## Scambio al guado (voce J.5): il primo posto che va bene attorno a un ponte o a un approdo.
 static func costruisci_scambio(sim: SimVillaggio, caso: RandomNumberGenerator) -> bool:
 	var giro := caso.randf() * TAU

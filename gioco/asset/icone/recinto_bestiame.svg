@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter">
+<!-- Recinto del bestiame: la staccionata e una testa di bue con le corna -->
+<line x1="3" y1="20" x2="29" y2="20"/>
+<line x1="3" y1="26" x2="29" y2="26"/>
+<line x1="6" y1="17" x2="6" y2="29"/>
+<line x1="16" y1="17" x2="16" y2="29"/>
+<line x1="26" y1="17" x2="26" y2="29"/>
+<path d="M12 8 L20 8 L19 14 L13 14 Z" fill="#ffffff" stroke="none"/>
+<polyline points="12,8 9,5"/>
+<polyline points="20,8 23,5"/>
+</svg>

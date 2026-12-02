@@ -330,7 +330,7 @@ const TAPPE_EPOCA2 := [
 		"testo": ""},
 	{"nome": "Età del bronzo", "anno": -2300, "condizione": "", "anni_comunque": 0, "apre": ["santuario", "ponte", "approdo", "scambio"],
 		"testo": "Dalla valle arrivano bronzi migliori e mercanti più spesso; i villaggi vicini crescono e si cercano."},
-	{"nome": "Terramare", "anno": -1650, "condizione": "recinto", "anni_comunque": 300, "apre": [],
+	{"nome": "Terramare", "anno": -1650, "condizione": "recinto", "anni_comunque": 300, "apre": ["recinto_bestiame"],
 		"testo": "Gli abitati della pianura si chiudono dentro terrapieni e fossati, con le case fitte sugli impalcati e i campi tutto attorno."},
 	{"nome": "Età del ferro", "anno": -950, "condizione": "", "anni_comunque": 0, "apre": [],
 		"testo": "Arriva il ferro, più duro e più facile da trovare del bronzo: armi nuove, e capi che si fanno seppellire con le loro."},
@@ -1345,7 +1345,7 @@ func _resa_attesa(i: int) -> float:
 	# Le famiglie sanno quanto rende un campo al margine del bosco (la selvaggina lo rovina).
 	_aggiorna_campi_serviti()
 	var danni := 1.0 - 0.25 * selvaggina if _campi_al_bosco.has(i) else 1.0
-	return RESA_CAMPO * fert(i) * 0.95 * (0.85 + 0.15 * acqua_qualsiasi(i)) * RESA_TECNICA[tecnica_corrente] * danni * (1.0 + concime) / AREA_CELLA
+	return RESA_CAMPO * fert(i) * 0.95 * (0.85 + 0.15 * acqua_qualsiasi(i)) * resa_tecnica(tecnica_corrente) * danni * (1.0 + concime) / AREA_CELLA
 
 
 ## Le famiglie dissodano nella zona agricola i campi che mancano per sfamarsi: tanti quanti ne
@@ -1364,7 +1364,7 @@ func _dissoda_zona() -> int:
 	# (01/12/2026, voce I.9: stesse moltiplicazioni nello stesso ordine, stessi risultati).
 	var fe := dati.fertilita
 	var aq := dati.acqua_stagionale
-	var tec_a: float = RESA_TECNICA[tecnica_corrente]
+	var tec_a: float = resa_tecnica(tecnica_corrente)
 	var danno_bosco := 1.0 - 0.25 * selvaggina
 	var conc := 1.0 + concime
 	for i in campi:
@@ -1681,7 +1681,7 @@ func _pascola(lavorati: Dictionary) -> void:
 	if capi <= 0.0 and portata_capi <= 0.0:
 		capi = CAPI_INIZIALI
 		_scrivi("Le famiglie tengono una decina di animali attorno alle case.")
-	portata_capi = CAPI_ATTORNO_CASE
+	portata_capi = CAPI_ATTORNO_CASE + (CAPI_RECINTO_BESTIAME if recinto_bestiame_pronto() else 0.0)
 	var in_pendio := 0
 	for i in pascolo:
 		if campi.has(i):
@@ -1930,6 +1930,101 @@ func costruisci_santuario(punto: Vector2) -> String:
 	legna -= COSTO_SANTUARIO
 	_scrivi("Sul luogo sacro si comincia ad alzare un santuario: servono %d anni di lavoro." % ANNI_CANTIERE_SANTUARIO)
 	return ""
+
+
+# ---------- terramare: recinto del bestiame, campi a strisce, suolo che sale (voce J.7, 02/12/2026) ----------
+# Ok di Fede del 02/12/2026 (16:39) al riepilogo di Claude; numeri di Claude (P).
+## Recinto del bestiame dei clan (dalla tappa delle terramare, due lotti per due): la mandria può
+## crescere di CAPI_RECINTO_BESTIAME capi, le eminenti ne traggono prestigio; le scorrerie lo puntano
+## (ricchezza), ma se sta dentro il recinto difeso i capi rubati sono la metà.
+const COSTO_RECINTO_BESTIAME := 60.0
+const ANNI_CANTIERE_RECINTO_BESTIAME := 5
+const CAPI_RECINTO_BESTIAME := 30.0
+## Campi a strisce: dalle terramare i campi arati rendono un decimo in più (la terra che si stanca
+## prima entra con il ciclo della terra, voce J.8).
+const STRISCE_TERRAMARE := 1.1
+## Il suolo che sale: ogni ANNI_STRATO anni, dalle terramare, le case dentro il recinto si rifanno sul
+## posto e il suolo sale di ALTEZZA_STRATO (il primo strato del sottosuolo). Costa un po' di legna;
+## oltre STRATI_SANI strati, senza pozzi, le case fitte su strati di rifiuti si ammalano un po' di più.
+const ANNI_STRATO := 50
+const ALTEZZA_STRATO := 0.3
+const LEGNA_STRATO_CASA := 0.5
+const STRATI_SANI := 3
+var recinto_bestiame := Vector2(-1, -1)
+var cantiere_recinto_bestiame := 0
+var strati_abitato := 0
+var anno_strato := 0
+
+
+func recinto_bestiame_pronto() -> bool:
+	return recinto_bestiame.x >= 0 and cantiere_recinto_bestiame <= 0
+
+
+func motivo_recinto_bestiame(punto: Vector2) -> String:
+	if not fondato:
+		return "Prima bisogna fondare il villaggio."
+	if recinto_bestiame.x >= 0:
+		return "Il recinto del bestiame c'è già."
+	if not sbloccato("recinto_bestiame"):
+		return "Il recinto del bestiame arriva con le terramare."
+	if legna < COSTO_RECINTO_BESTIAME:
+		return "Servono %d di legna per il recinto del bestiame (ora %d)." % [roundi(COSTO_RECINTO_BESTIAME), floori(legna)]
+	punto = angolo_legnaia(punto)
+	var p := px_da_mondo(punto.x, punto.y)
+	if p.x < 0 or p.y < 0 or p.x >= n or p.y >= n or not edificabile(px(p)) or sentieri.has(px(p)) or p == centro:
+		return "Il recinto del bestiame va su terra asciutta e libera, non su un sentiero."
+	if not a_portata(p):
+		return "Il recinto del bestiame va dentro il contado."
+	if not _quattro_lotti_liberi(punto, true):
+		return "Il recinto del bestiame occupa quattro lotti, tutti su terra asciutta e senza altri edifici."
+	return ""
+
+
+func costruisci_recinto_bestiame(punto: Vector2) -> String:
+	var m := motivo_recinto_bestiame(punto)
+	if m != "":
+		return m
+	var angolo := angolo_legnaia(punto)
+	case = case.filter(func(c: Vector2i) -> bool: return not _lotto_presso_legnaia(angolo, c))
+	_togli_campi_sotto(angolo)
+	recinto_bestiame = angolo
+	cantiere_recinto_bestiame = ANNI_CANTIERE_RECINTO_BESTIAME
+	legna -= COSTO_RECINTO_BESTIAME
+	_scrivi("Si piantano i pali del recinto grande del bestiame: servono %d anni di lavoro." % ANNI_CANTIERE_RECINTO_BESTIAME)
+	disponi_case()
+	return ""
+
+
+## La resa di una tecnica dei campi: dalle terramare l'aratro fa campi a strisce che rendono di più.
+func resa_tecnica(t: int) -> float:
+	return RESA_TECNICA[t] * (STRISCE_TERRAMARE if t >= 1 and epoca >= 2 and tappa_epoca2 >= 2 else 1.0)
+
+
+func _lavora_terramare() -> void:
+	if cantiere_recinto_bestiame > 0:
+		cantiere_recinto_bestiame -= 1
+		if cantiere_recinto_bestiame <= 0:
+			_scrivi("Il recinto del bestiame è finito: le mandrie dei clan hanno un posto loro.", "buono")
+	# Il suolo che sale.
+	if epoca < 2 or tappa_epoca2 < 2 or not recinto_pronto():
+		return
+	if anno_strato == 0:
+		anno_strato = anno + ANNI_STRATO
+		return
+	if anno < anno_strato:
+		return
+	anno_strato = anno + ANNI_STRATO
+	var dentro := case_dentro()
+	if dentro <= 0:
+		return
+	strati_abitato += 1
+	legna = maxf(0.0, legna - LEGNA_STRATO_CASA * dentro)
+	_scrivi("Le case dentro il recinto si rifanno sulle vecchie: il suolo dell'abitato è salito di nuovo (%d strati, %.1f m)." % [strati_abitato, strati_abitato * ALTEZZA_STRATO])
+
+
+## Il danno alla salute degli strati: oltre STRATI_SANI, un punto per strato, meno con i pozzi.
+func malus_strati() -> float:
+	return minf(5.0, maxf(0.0, strati_abitato - STRATI_SANI)) * (1.0 - copertura_pozzi())
 
 
 # ---------- capo di guerra (voce J.6, 02/12/2026) ----------
@@ -2409,6 +2504,10 @@ func _azzera_scorrerie() -> void:
 	# Una rifondazione riparte senza officina e senza recinto (il metallo e il livello di attrezzi e
 	# armi restano).
 	officine = []
+	recinto_bestiame = Vector2(-1, -1)
+	cantiere_recinto_bestiame = 0
+	strati_abitato = 0
+	anno_strato = 0
 	difesa_scelta = ""
 	capo_dal = 0
 	capo_vivo_dal = 0
@@ -2586,7 +2685,7 @@ func _scorreria() -> void:
 	var f_politica: float = {"avanti": 1.0, "raccogliere": 0.5, "vegliare": 0.6}.get(politica("pericolo"), 1.0)
 	var f := lerpf(1.0, f_politica, efficacia_usanze()) * (PERDITE_TORRE if torre_pronta() else 1.0) * (1.0 - RIDUZIONE_ARMI * armi * fattore_armi_governo() * (ARMI_CAPO if capo_al_comando() else 1.0)) * fattore_difesa()
 	var quota_capi := clampf((0.1 + 0.3 * float(r["pascolo_lontano"]) * rng_scorrerie.randf_range(0.5, 1.0)) * f, 0.0, 0.4)
-	var capi_persi := floori(capi * quota_capi)
+	var capi_persi := floori(capi * quota_capi * (0.5 if recinto_bestiame_pronto() and dentro_recinto(recinto_bestiame) else 1.0))
 	var cibo_perso := cibo * rng_scorrerie.randf_range(0.1, 0.25) * f * (0.7 if granaio_pronto() else 1.0)
 	# Il granaio dentro il recinto: le scorte sono al sicuro (epoca 2).
 	if (granaio_pronto() and dentro_recinto(granaio)) or granaio_comune_pronto():
@@ -3811,7 +3910,7 @@ func angoli_edifici() -> Array:
 		out.append(e["punto"])
 	for v in tumuli:
 		out.append(v)
-	for v in [granaio, luogo_sacro, torre, granaio_comune, scambio]:
+	for v in [granaio, luogo_sacro, torre, granaio_comune, scambio, recinto_bestiame]:
 		if v.x >= 0:
 			out.append(v)
 	return out
@@ -4881,6 +4980,11 @@ func demolisci(punto: Vector2, raggio: float) -> Dictionary:
 	if n_ponti > ponti.size():
 		esito["ponti"] = n_ponti - ponti.size()
 		_scrivi("Demolito il ponte: al torrente si torna a guadare.")
+	if recinto_bestiame.x >= 0 and recinto_bestiame.distance_to(punto) <= raggio:
+		recinto_bestiame = Vector2(-1, -1)
+		cantiere_recinto_bestiame = 0
+		esito["recinto_bestiame"] = true
+		_scrivi("Il recinto del bestiame è stato demolito.")
 	if scambio.x >= 0 and scambio.distance_to(punto) <= raggio:
 		scambio = Vector2(-1, -1)
 		cantiere_scambio = 0
@@ -5551,6 +5655,7 @@ func passo() -> void:
 	_lavora_opere_abitato()
 	_lavora_vie_bronzo()
 	_lavora_capo()
+	_lavora_terramare()
 	if cantiere_torre > 0:
 		cantiere_torre -= 1
 		if cantiere_torre == 0:
@@ -5619,7 +5724,7 @@ func passo() -> void:
 			var vie := 1.0 + (BONUS_STRADA if _campi_strada.has(i) else (BONUS_SENTIERO if _campi_serviti.has(i) else 0.0))
 			var danni := danno_b if _campi_al_bosco.has(i) else 1.0
 			r = RESA_CAMPO * (fe_r[i] / 255.0 * 1.2) * fattore * fam * (BONUS_LIMO if limo.has(i) else 1.0) * conc_r \
-				* sapere * RESA_TECNICA[_tecnica_campi.get(i, 0)] * vie * danni / AREA_CELLA
+				* sapere * resa_tecnica(_tecnica_campi.get(i, 0)) * vie * danni / AREA_CELLA
 		raccolto_potenziale += r
 		var fatica: float = BRACCIA_TECNICA[tecnica_campo(i)]
 		if lavoro_campi >= fatica:
@@ -5746,7 +5851,7 @@ func passo() -> void:
 	var dm := _d_palude[px(centro)]
 	var obiettivo := 72.0 + 15.0 * acqua_qualsiasi(px(centro)) - (25.0 if dm <= 3.0 else (10.0 if dm <= 6.0 else 0.0)) \
 		- affollamento * 25.0 - (5.0 if razionamento > 0 else 0.0) - (8.0 if cibo < pop * 0.1 else 0.0) \
-		- 6.0 * clampf(float(case_dentro()) / 80.0, 0.0, 1.0) * (1.0 - 0.5 * copertura_pozzi())  # le case fitte dentro il recinto (epoca 2), meno con i pozzi
+		- 6.0 * clampf(float(case_dentro()) / 80.0, 0.0, 1.0) * (1.0 - 0.5 * copertura_pozzi()) - malus_strati()  # le case fitte dentro il recinto (epoca 2), meno con i pozzi
 	salute += (clampf(obiettivo, 5.0, 95.0) - salute) * 0.15
 	# Febbri (decisione di Fede del 25/11/2026): estati di febbri vicino alle paludi e nelle case affollate.
 	# In una città sana una febbre è solo una flessione; si scrive in cronaca solo se è grave.
@@ -5974,7 +6079,7 @@ func obiettivo_eminenti() -> float:
 	return 52.0 + (8.0 if alle_famiglie else -6.0) + (4.0 if cibo > pop * 0.5 else -6.0) \
 		+ 8.0 * armi + (4.0 if recinto_pronto() else 0.0) + 6.0 * clampf(identita["apertura"], -1.0, 1.0) \
 		+ (3.0 if santuario_pronto() else 0.0) + (_umore_chiavi("eminenti") if granaio_comune_pronto() else 0.0) + (4.0 if scambio_pronto() else 0.0) \
-		+ (4.0 if capo_al_comando() else 0.0) + minf(2.0 * tumuli.size(), 6.0)
+		+ (4.0 if capo_al_comando() else 0.0) + minf(2.0 * tumuli.size(), 6.0) + (3.0 if recinto_bestiame_pronto() else 0.0)
 
 
 ## Cosa vogliono le famiglie comuni: terra, cibo e protezione; il raccolto in comune con il granaio,
@@ -6054,7 +6159,7 @@ func _resa(i: int) -> float:
 	var danni := 1.0 - 0.25 * selvaggina if _campi_al_bosco.has(i) else 1.0
 	var famiglie := 1.0 + 0.12 * efficacia_usanze() if politica("raccolto") == "famiglie" else 1.0
 	return RESA_CAMPO * fert(i) * fattore * famiglie * (BONUS_LIMO if limo.has(i) else 1.0) * (1.0 + concime) \
-		* (1.08 if anni_sapere > 0 else 1.0) * RESA_TECNICA[tecnica_campo(i)] * vie * danni / AREA_CELLA
+		* (1.08 if anni_sapere > 0 else 1.0) * resa_tecnica(tecnica_campo(i)) * vie * danni / AREA_CELLA
 
 
 ## Piene (decisione di Fede del 24/11/2026). Di stagione (disastrosa = false): frequenti, arrivano

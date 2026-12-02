@@ -894,6 +894,21 @@ def pozzo(nome, seme, cantiere=False):
     return base.unisci(nome, parti)
 
 
+def cantiere_recinto_bestiame(nome, seme):
+    """Cantiere del recinto del bestiame (voce J.7): i pali piantati lungo il perimetro, senza
+    traverse, e i materiali a terra, con i paletti agli angoli dei quattro lotti."""
+    m = _materiali_lotto2()
+    rnd = random.Random(seme)
+    parti = []
+    for k in range(12):
+        x = -9.0 + 18.0 * k / 11.0
+        for y in (-7.0, 7.0):
+            parti.append(base.cilindro_tra("palo", (x, y, 0), (x, y, 1.4 + rnd.uniform(-0.1, 0.1)), 0.09, 0.08, m["corteccia"], lati=6))
+    villaggio.materiali_a_terra(parti, m, rnd, 0.0, 0.0, seme, pali=8, lungo=4.0)
+    villaggio._paletti_angoli(parti, m, rnd, -14.5, -14.5, 14.5, 14.5)
+    return base.unisci(nome, parti)
+
+
 def recinto_bestiame(nome, seme):
     """Recinto del bestiame (proposta di Claude): 16 × 10 m di pali e graticcio alto 1,3 m, il cancello
     di traverse verso +x, una tettoia di paglia lungo il lato di fondo, l'abbeveratoio, il fieno e il
@@ -1166,6 +1181,7 @@ ASSET = [
     ("granaio_comune", lambda n: granaio_comune_cortile(n, 70)),
     ("pozzo", lambda n: pozzo_cortile(n, 71)),
     ("recinto_bestiame", lambda n: recinto_bestiame_cortile(n, 72)),
+    ("cantiere_recinto_bestiame", lambda n: cantiere_recinto_bestiame(n, 86)),
     ("ponte", lambda n: ponte(n, 73)),
     ("cantiere_casa_impalcato_piccola", lambda n: cantiere_casa(n, 7.5, 4.6, 74)),
     ("cantiere_casa_impalcato_media", lambda n: cantiere_casa(n, 10.5, 5.6, 75)),
