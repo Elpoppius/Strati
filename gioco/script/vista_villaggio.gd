@@ -564,7 +564,7 @@ const CARTELLA_EPOCA2 := "res://asset/protourbano/"
 const MODELLI_EPOCA2 := ["officina_fabbro", "cantiere_officina_fabbro", "casa_impalcato_piccola", "casa_impalcato_piccola_b",
 	"casa_impalcato_media", "casa_impalcato_media_b", "recinto_porta", "pozzo", "cantiere_pozzo", "granaio_comune",
 	"cantiere_granaio_comune", "santuario", "cantiere_santuario", "ponte", "cantiere_ponte", "approdo", "cantiere_approdo",
-	"scambio", "cantiere_scambio"]
+	"scambio", "cantiere_scambio", "tumulo"]
 
 
 func _istanza(nome: String) -> Node3D:
@@ -1137,6 +1137,9 @@ func _sincronizza_edifici() -> void:
 	for e in sim.ponti:
 		var dp := _dove_ponte(e)
 		ora[dp[0]] = ["ponte", dp[1], 4.0, "capanna", int(e["cantiere"]), SimVillaggio.ANNI_CANTIERE_PONTE, dp[0], dp[2], dp[3]]
+	# Tumuli dei capi di guerra (voce J.6): si alzano in un anno, senza cantiere.
+	for t: Vector2 in sim.tumuli:
+		ora[t] = ["tumulo", _quarto(t), 8.0, "tumulo", 0, 1]
 	# Scambio al guado (voce J.5): due lotti per due.
 	if sim.scambio.x >= 0:
 		ora[sim.scambio] = ["scambio", _quarto(sim.scambio), 20.0, "granaio_comune", sim.cantiere_scambio, SimVillaggio.ANNI_CANTIERE_SCAMBIO]

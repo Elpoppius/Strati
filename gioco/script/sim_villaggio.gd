@@ -1932,6 +1932,141 @@ func costruisci_santuario(punto: Vector2) -> String:
 	return ""
 
 
+# ---------- capo di guerra (voce J.6, 02/12/2026) ----------
+# Ok di Fede del 02/12/2026 (11:51) al riepilogo di Claude; numeri di Claude (P).
+## Dalla seconda scorreria dell'epoca 2 le famiglie chiedono un capo (02/12/2026: le scorrerie arrivano
+## al più una ogni 250 anni, decisione di Fede del 27/11, quindi "due in 30 anni" non capitava mai): una scelta
+## che ferma il gioco. "capo": le scorrerie portano via la metà, le armi contano una volta e mezza;
+## finché comanda le eminenti sono più contente e le comuni meno, e dopo ANNI_CAPO_POCHI anni di
+## comando l'identità scivola verso "decidono in pochi" (e il governo verso la Casa dominante).
+## "insieme": turni di guardia, un ventesimo di raccolto in meno, scorrerie un quarto meno dannose,
+## finché dura la guerra (anche loro finiscono dopo ANNI_PACE_CAPO anni senza scorrerie).
+## "tributo": si paga un quinto delle scorte e per ANNI_TRIBUTO anni le scorrerie quasi si fermano.
+## Il capo depone il comando dopo ANNI_PACE_CAPO anni senza scorrerie (più del tempo fra due scorrerie); ogni ANNI_VITA_CAPO anni di
+## comando un capo muore e fuori dal recinto nasce il suo tumulo (prestigio alle eminenti).
+const ANNI_TRA_RICHIESTE := 100
+const PERDITE_CAPO := 0.5
+const ARMI_CAPO := 1.5
+const PERDITE_INSIEME := 0.75
+const RACCOLTO_INSIEME := 0.95
+const TRIBUTO := 0.2
+const ANNI_TRIBUTO := 40
+const ANNI_CAPO_POCHI := 80
+const ANNI_PACE_CAPO := 300
+const ANNI_VITA_CAPO := 40
+const TUMULI_MASSIMI := 5
+var difesa_scelta := ""        # "", "capo", "insieme", "tributo"
+var capo_dal := 0              # anno in cui il comando è passato a un capo (0: nessun capo)
+var capo_vivo_dal := 0         # anno in cui ha preso il comando il capo di oggi
+var tributo_fino := -100000
+var anno_richiesta_capo := -100000
+var anni_scorrerie_recenti: Array = []
+var tumuli: Array = []         # angoli dei tumuli (due lotti per due)
+var capi_morti := 0
+
+
+func capo_al_comando() -> bool:
+	return difesa_scelta == "capo" and capo_dal != 0
+
+
+func anni_di_comando() -> int:
+	return anno - capo_dal if capo_al_comando() else 0
+
+
+## Il fattore delle perdite di una scorreria per la difesa scelta.
+func fattore_difesa() -> float:
+	if capo_al_comando():
+		return PERDITE_CAPO
+	if difesa_scelta == "insieme":
+		return PERDITE_INSIEME
+	return 1.0
+
+
+## Dopo una scorreria: due in pochi anni e le famiglie chiedono un capo.
+func _chiedi_capo() -> void:
+	if epoca < 2:
+		return
+	anni_scorrerie_recenti.append(anno)
+	if scorrerie_epoca2 < 2 or capo_al_comando() or difesa_scelta == "insieme" or anno < tributo_fino:
+		return
+	if anno - anno_richiesta_capo < ANNI_TRA_RICHIESTE:
+		return
+	anno_richiesta_capo = anno
+	var chi := "la famiglia eminente più forte" if famiglie_divise else "il guerriero più forte"
+	_decidi("capo_guerra", "Un capo per la guerra?",
+		"Ancora una scorreria. Le famiglie si radunano: qualcuno chiede che uno solo comandi la difesa, altri vogliono fare la guardia tutti insieme, altri ancora pagare i predoni perché stiano lontani.",
+		[{"id": "capo", "testo": "Affidare il comando", "nota": "Comanda %s: le scorrerie portano via la metà e le armi contano di più. Ma il comando, se la guerra dura, resta: il potere va ai pochi." % chi},
+		 {"id": "insieme", "testo": "Difendersi insieme", "nota": "Turni di guardia per tutti: un ventesimo di raccolto in meno, scorrerie un quarto meno dannose. Il potere resta a tutti."},
+		 {"id": "tributo", "testo": "Pagare i predoni", "nota": "Un quinto delle scorte subito, e per %d anni le scorrerie quasi si fermano. Poi si vedrà." % ANNI_TRIBUTO}])
+
+
+func _applica_capo(o: String) -> void:
+	match o:
+		"capo":
+			difesa_scelta = "capo"
+			capo_dal = anno
+			capo_vivo_dal = anno
+			_scrivi("Il comando della difesa passa a un capo di guerra: le famiglie gli giurano obbedienza finché durano le scorrerie.", "allarme")
+		"insieme":
+			difesa_scelta = "insieme"
+			_scrivi("Si decide di difendersi insieme: ogni famiglia dà i suoi uomini ai turni di guardia.")
+		"tributo":
+			difesa_scelta = "tributo"
+			var pagato := cibo * TRIBUTO
+			cibo -= pagato
+			tributo_fino = anno + ANNI_TRIBUTO
+			_scrivi("Si pagano i predoni: %d di cibo, e per un po' staranno lontani." % roundi(pagato))
+
+
+## Ogni anno: il capo che depone il comando o che muore (e il suo tumulo), il tributo che scade.
+func _lavora_capo() -> void:
+	if difesa_scelta == "tributo" and anno >= tributo_fino:
+		difesa_scelta = ""
+		_scrivi("Il tributo ai predoni è finito: nessuno sa se torneranno.")
+	# Anche i turni di guardia finiscono, dopo una lunga pace.
+	if difesa_scelta == "insieme" and anno - int(ultima_scorreria.get("anno", anno)) >= ANNI_PACE_CAPO:
+		difesa_scelta = ""
+		_scrivi("Dopo tanti anni senza scorrerie si smettono i turni di guardia: le braccia tornano ai campi.", "buono")
+	if not capo_al_comando():
+		return
+	var ultima := int(ultima_scorreria.get("anno", capo_dal))
+	if anno - maxi(ultima, capo_dal) >= ANNI_PACE_CAPO:
+		var anni := anni_di_comando()
+		var pace := anno - maxi(ultima, capo_dal)
+		difesa_scelta = ""
+		capo_dal = 0
+		_scrivi(("Dopo %d anni senza scorrerie il capo di guerra depone il comando: le famiglie tornano a decidere insieme." % pace) if anni < ANNI_CAPO_POCHI else "Dopo tanti anni di pace il capo di guerra depone il comando. Ma la sua famiglia resta la più forte.", "buono")
+		return
+	if anno - capo_vivo_dal >= ANNI_VITA_CAPO:
+		capi_morti += 1
+		capo_vivo_dal = anno
+		var dove := _posto_tumulo()
+		if dove.x >= 0:
+			tumuli.append(dove)
+			_scrivi("È morto il capo di guerra. Fuori dal recinto gli alzano un tumulo, con le sue armi; il comando passa a un uomo della sua famiglia.", "allarme")
+			_notifica("È morto il capo di guerra: gli alzano un tumulo.", false, dove)
+		else:
+			_scrivi("È morto il capo di guerra; il comando passa a un uomo della sua famiglia.")
+
+
+## Dove va il tumulo: due lotti per due, fuori dal recinto, lungo le vie, a 250–600 m dal centro.
+func _posto_tumulo() -> Vector2:
+	if tumuli.size() >= TUMULI_MASSIMI:
+		return Vector2(-1, -1)
+	var c := mondo_di_px(centro)
+	var giro := rng.randf() * TAU
+	for r in [300.0, 400.0, 500.0, 600.0, 250.0, 750.0, 900.0]:
+		for k in 16:
+			var w := angolo_legnaia(c + Vector2.from_angle(giro + k * TAU / 16.0) * r)
+			var p := px_da_mondo(w.x, w.y)
+			if p.x < 0 or p.y < 0 or p.x >= n or p.y >= n or not edificabile(px(p)) or sentieri.has(px(p)):
+				continue
+			if dentro_recinto(w) or not _quattro_lotti_liberi(w):
+				continue
+			return w
+	return Vector2(-1, -1)
+
+
 # ---------- Età del bronzo: ponte, approdo, scambio al guado, mercanti (voce J.5, 02/12/2026) ----------
 # Ok di Fede del 02/12/2026 (08:56) al riepilogo di Claude; numeri di Claude (P).
 ## Guado: dove la rete dei sentieri attraversa un torrente. Senza ponte si passa male: i campi e le
@@ -2274,6 +2409,14 @@ func _azzera_scorrerie() -> void:
 	# Una rifondazione riparte senza officina e senza recinto (il metallo e il livello di attrezzi e
 	# armi restano).
 	officine = []
+	difesa_scelta = ""
+	capo_dal = 0
+	capo_vivo_dal = 0
+	tributo_fino = -100000
+	anno_richiesta_capo = -100000
+	anni_scorrerie_recenti = []
+	tumuli = []
+	capi_morti = 0
 	ponti = []
 	scambio = Vector2(-1, -1)
 	cantiere_scambio = 0
@@ -2354,7 +2497,7 @@ func calcola_rischio_scorrerie() -> Dictionary:
 	var compatto := clampf(1.0 - (distanza - 60.0) / 140.0, 0.0, 1.0)
 	var difesa := clampf(0.55 * _difesa_sito + 0.45 * compatto, 0.0, 1.0)
 	var tempo := 2.0 if anno >= ANNO_SCORRERIE_FREQUENTI else 1.0
-	return {"p": PROB_SCORRERIA * ricchezza * esposizione * (1.0 - 0.7 * difesa) * tempo * (SCORRERIE_SCAMBIO if scambio_pronto() else 1.0),
+	return {"p": PROB_SCORRERIA * ricchezza * esposizione * (1.0 - 0.7 * difesa) * tempo * (SCORRERIE_SCAMBIO if scambio_pronto() else 1.0) * (0.2 if anno < tributo_fino else 1.0),
 		"ricchezza": ricchezza, "esposizione": esposizione, "difesa": difesa, "pascolo_lontano": pascolo_lontano,
 		"margini_vuoti": margini_vuoti, "compatto": compatto, "sito": _difesa_sito}
 
@@ -2441,7 +2584,7 @@ func _reagisci_ai_segni() -> void:
 func _scorreria() -> void:
 	var r := calcola_rischio_scorrerie()
 	var f_politica: float = {"avanti": 1.0, "raccogliere": 0.5, "vegliare": 0.6}.get(politica("pericolo"), 1.0)
-	var f := lerpf(1.0, f_politica, efficacia_usanze()) * (PERDITE_TORRE if torre_pronta() else 1.0) * (1.0 - RIDUZIONE_ARMI * armi * fattore_armi_governo())
+	var f := lerpf(1.0, f_politica, efficacia_usanze()) * (PERDITE_TORRE if torre_pronta() else 1.0) * (1.0 - RIDUZIONE_ARMI * armi * fattore_armi_governo() * (ARMI_CAPO if capo_al_comando() else 1.0)) * fattore_difesa()
 	var quota_capi := clampf((0.1 + 0.3 * float(r["pascolo_lontano"]) * rng_scorrerie.randf_range(0.5, 1.0)) * f, 0.0, 0.4)
 	var capi_persi := floori(capi * quota_capi)
 	var cibo_perso := cibo * rng_scorrerie.randf_range(0.1, 0.25) * f * (0.7 if granaio_pronto() else 1.0)
@@ -2450,6 +2593,7 @@ func _scorreria() -> void:
 		cibo_perso *= SCORTE_DENTRO
 	if epoca >= 2:
 		scorrerie_epoca2 += 1
+		_chiedi_capo()
 	capi -= capi_persi
 	cibo -= cibo_perso
 	# Case: i casali e le case del nucleo ai margini, le più vicine a dove colpiscono.
@@ -2458,7 +2602,7 @@ func _scorreria() -> void:
 	var esposte: Array = case.filter(func(l: Vector2i) -> bool: return (case_casale.has(l) or centro_lotto(l).distance_to(c) > MARGINE_ABITATO) and not dentro_recinto(centro_lotto(l)))
 	esposte.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return centro_lotto(a).distance_to(segni_punto) < centro_lotto(b).distance_to(segni_punto))
 	var bruciate := 0
-	var p_case := 0.35 * (1.0 - float(r["difesa"])) * (0.5 if politica("pericolo") == "vegliare" else 1.0) * (PERDITE_TORRE if torre_pronta() else 1.0) * (1.0 - RIDUZIONE_ARMI * armi * fattore_armi_governo())
+	var p_case := 0.35 * (1.0 - float(r["difesa"])) * (0.5 if politica("pericolo") == "vegliare" else 1.0) * (PERDITE_TORRE if torre_pronta() else 1.0) * (1.0 - RIDUZIONE_ARMI * armi * fattore_armi_governo()) * fattore_difesa()
 	if not esposte.is_empty() and rng_scorrerie.randf() < p_case:
 		bruciate = mini(esposte.size(), 2 if rng_scorrerie.randf() < 0.3 else 1)
 		for k in bruciate:
@@ -3665,6 +3809,8 @@ func angoli_edifici() -> Array:
 		out.append(e["punto"])
 	for e in pozzi:
 		out.append(e["punto"])
+	for v in tumuli:
+		out.append(v)
 	for v in [granaio, luogo_sacro, torre, granaio_comune, scambio]:
 		if v.x >= 0:
 			out.append(v)
@@ -5209,6 +5355,8 @@ func scegli(id_decisione: int, opzione: String) -> void:
 
 func _applica_scelta(tipo: String, o: String, d := {}) -> void:
 	match tipo:
+		"capo_guerra":
+			_applica_capo(o)
 		"mercanti":
 			if o == "scambiare":
 				var costo := cibo * CIBO_MERCANTI
@@ -5402,6 +5550,7 @@ func passo() -> void:
 			_scrivi("Il luogo sacro è finito: il sacerdote è soddisfatto.", "buono")
 	_lavora_opere_abitato()
 	_lavora_vie_bronzo()
+	_lavora_capo()
 	if cantiere_torre > 0:
 		cantiere_torre -= 1
 		if cantiere_torre == 0:
@@ -5481,6 +5630,8 @@ func passo() -> void:
 	_serviti_fermi = false
 	# Gli attrezzi del fabbro: falcetti e zappe di metallo (epoca 2).
 	raccolto *= 1.0 + BONUS_CAMPI * attrezzi
+	if difesa_scelta == "insieme":
+		raccolto *= RACCOLTO_INSIEME  # i turni di guardia (voce J.6)
 	ultimo_raccolto = raccolto
 	ultimi_lavorati = n_lavorati
 	if misura_tempi:
@@ -5822,7 +5973,8 @@ func obiettivo_eminenti() -> float:
 	var alle_famiglie := politica("raccolto") == "famiglie"
 	return 52.0 + (8.0 if alle_famiglie else -6.0) + (4.0 if cibo > pop * 0.5 else -6.0) \
 		+ 8.0 * armi + (4.0 if recinto_pronto() else 0.0) + 6.0 * clampf(identita["apertura"], -1.0, 1.0) \
-		+ (3.0 if santuario_pronto() else 0.0) + (_umore_chiavi("eminenti") if granaio_comune_pronto() else 0.0) + (4.0 if scambio_pronto() else 0.0)
+		+ (3.0 if santuario_pronto() else 0.0) + (_umore_chiavi("eminenti") if granaio_comune_pronto() else 0.0) + (4.0 if scambio_pronto() else 0.0) \
+		+ (4.0 if capo_al_comando() else 0.0) + minf(2.0 * tumuli.size(), 6.0)
 
 
 ## Cosa vogliono le famiglie comuni: terra, cibo e protezione; il raccolto in comune con il granaio,
@@ -5832,7 +5984,7 @@ func obiettivo_comuni() -> float:
 	return 50.0 + (8.0 if affollamento < 0.15 else -8.0) + (8.0 if comune else -4.0) \
 		+ (4.0 if comune and granaio_pronto() else 0.0) + (6.0 if abbondanza > 0.75 else 0.0) \
 		+ 6.0 * attrezzi + (4.0 if recinto_pronto() else 0.0) + umore_comuni_governo() + (UMORE_CASALE_IN_ATTESA if casale_in_attesa >= 0 else 0.0) \
-		+ (_umore_chiavi("comuni") if granaio_comune_pronto() else 0.0)
+		+ (_umore_chiavi("comuni") if granaio_comune_pronto() else 0.0) + (-2.0 if capo_al_comando() else (2.0 if difesa_scelta == "insieme" else 0.0))
 
 
 ## Chi tiene le chiavi del granaio comune è contento (+4), l'altro gruppo un po' meno (−3).
@@ -5847,7 +5999,7 @@ func _aggiorna_identita() -> void:
 	identita_verso = {
 		"terra": clampf((-0.5 if comune else 0.5) + 0.5 * indice_disuguaglianza(), -1.0, 1.0),
 		"apertura": clampf(apertura + clampf(stranieri_accolti / 200.0, 0.0, 0.3), -1.0, 1.0),
-		"decide": clampf((0.3 if comune else -0.1) - 0.8 * indice_disuguaglianza() + (0.0 if not granaio_comune_pronto() else (0.2 if chiavi_granaio == "comuni" else -0.3)), -1.0, 1.0),
+		"decide": clampf((0.3 if comune else -0.1) - 0.8 * indice_disuguaglianza() + (0.0 if not granaio_comune_pronto() else (0.2 if chiavi_granaio == "comuni" else -0.3)) - (0.0 if not capo_al_comando() else (0.4 if anni_di_comando() >= ANNI_CAPO_POCHI else 0.1)), -1.0, 1.0),
 		"governo": clampf((0.3 if comune else -0.3) + (0.2 if granaio_pronto() else 0.0), -1.0, 1.0),
 	}
 	for k in identita:

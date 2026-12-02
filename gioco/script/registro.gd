@@ -65,6 +65,7 @@ const PROVE := [
 	"Casali che entrano nell'abitato: avviso, macerie, Persone",
 	"Pozzo (W), granaio comune (A) con le chiavi, santuario (S)",
 	"Ponte (D) sul guado, approdo, scambio o mercanti",
+	"Capo di guerra: la scelta, il tumulo, Identità (R)",
 ]
 
 var cartella := ""

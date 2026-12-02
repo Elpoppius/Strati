@@ -538,6 +538,7 @@ func _verifica_soglia(d: MappaDati) -> void:
 	_verifica_attrazione(d, c)
 	_verifica_opere_abitato(d, c)
 	_verifica_vie_bronzo(d, c)
+	_verifica_capo_guerra(d, c)
 	s.identita["terra"] = -0.6
 	s.disuguaglianza = 0.1
 	s.consenso["anziani"] = 70.0
@@ -655,6 +656,75 @@ func _verifica_fabbro(s: SimVillaggio, d: MappaDati) -> void:
 ## Epoca 2, il recinto e le zone dell'abitato (decisioni di Fede del 27/11/2026).
 ## Epoca 2, famiglie eminenti e comuni (decisioni di Fede del 27/11/2026, era-origini.md § 6).
 ## Il governo conta e cambia (voce J.2, Fede 01/12/2026).
+## Capo di guerra (voce J.6).
+func _verifica_capo_guerra(d: MappaDati, sito: Vector2i) -> void:
+	var g := SimVillaggio.new(d, 51)
+	g.fonda(sito)
+	g.decisioni.clear()
+	g.epoca = 2
+	g.anno = SimVillaggio.ANNO_INIZIO + 1000
+	g.cibo = 1000.0
+	g.capi = 40
+	g.pop = 300.0
+	g.disponi_case(true)
+	g.segni_punto = g.mondo_di_px(g.centro) + Vector2(500, 0)
+	g._scorreria()
+	controlla(g.decisioni.filter(func(x: Dictionary) -> bool: return x["tipo"] == "capo_guerra").is_empty(), "una scorreria sola non basta per chiedere un capo")
+	g.anno += 10
+	g.segni_punto = g.mondo_di_px(g.centro) + Vector2(500, 0)
+	var cibo_prima := g.cibo
+	g._scorreria()
+	var perso_senza := cibo_prima - g.cibo
+	var dec: Array = g.decisioni.filter(func(x: Dictionary) -> bool: return x["tipo"] == "capo_guerra")
+	controlla(dec.size() == 1 and dec[0]["opzioni"].size() == 3, "alla seconda scorreria dell'abitato le famiglie chiedono un capo (tre risposte)")
+	var umore_e := g.obiettivo_eminenti()
+	var umore_c := g.obiettivo_comuni()
+	g.scegli(dec[0]["id"], "capo")
+	controlla(g.capo_al_comando() and g.fattore_difesa() < 1.0, "affidato il comando: le scorrerie fanno meno danno")
+	controlla(g.obiettivo_eminenti() > umore_e and g.obiettivo_comuni() < umore_c, "con il capo le eminenti sono più contente, le comuni meno")
+	g.anno += 5
+	g.segni_punto = g.mondo_di_px(g.centro) + Vector2(500, 0)
+	cibo_prima = g.cibo
+	g.rng_scorrerie.seed = 3
+	g._scorreria()
+	controlla(g.decisioni.filter(func(x: Dictionary) -> bool: return x["tipo"] == "capo_guerra").is_empty(), "con il capo al comando non si chiede di nuovo")
+	g._aggiorna_identita()
+	var decide_presto := float(g.identita_verso["decide"])
+	# Comando lungo: le scorrerie continuano, il capo muore e lascia il tumulo, il potere scivola.
+	for t in SimVillaggio.ANNI_CAPO_POCHI + 5:
+		g.anno += 1
+		if t % 30 == 0:
+			g.ultima_scorreria = {"anno": g.anno}
+		g._lavora_capo()
+	g._aggiorna_identita()
+	controlla(g.capo_al_comando() and g.capi_morti >= 2 and not g.tumuli.is_empty(), "un comando lungo: i capi muoiono e lasciano i tumuli (%d)" % g.tumuli.size())
+	controlla(not g.dentro_recinto(g.tumuli[0]) if not g.tumuli.is_empty() else false, "il tumulo sta fuori dal recinto")
+	controlla(float(g.identita_verso["decide"]) < decide_presto, "dopo tanti anni di comando il potere va ai pochi")
+	# La pace: il capo depone il comando.
+	g.ultima_scorreria = {"anno": g.anno}
+	for t in SimVillaggio.ANNI_PACE_CAPO + 1:
+		g.anno += 1
+		g._lavora_capo()
+	controlla(not g.capo_al_comando(), "dopo cinquant'anni di pace il capo depone il comando")
+	# Difendersi insieme e pagare i predoni.
+	var h := SimVillaggio.new(d, 52)
+	h.fonda(sito)
+	h.epoca = 2
+	h.cibo = 1000.0
+	h._applica_capo("insieme")
+	controlla(h.fattore_difesa() < 1.0 and not h.capo_al_comando(), "difendersi insieme: meno danni, nessun capo")
+	h.ultima_scorreria = {"anno": h.anno}
+	h.anno += SimVillaggio.ANNI_PACE_CAPO
+	h._lavora_capo()
+	controlla(h.difesa_scelta == "", "dopo una lunga pace finiscono anche i turni di guardia")
+	var p_prima := float(h.calcola_rischio_scorrerie()["p"])
+	h._applica_capo("tributo")
+	controlla(h.cibo < 1000.0 and float(h.calcola_rischio_scorrerie()["p"]) < p_prima * 0.5, "pagare i predoni: scorte in meno, scorrerie quasi ferme")
+	h.anno += SimVillaggio.ANNI_TRIBUTO
+	h._lavora_capo()
+	controlla(h.difesa_scelta == "", "il tributo finisce")
+
+
 ## Ponte, approdo, scambio al guado e mercanti (voce J.5).
 func _verifica_vie_bronzo(d: MappaDati, sito: Vector2i) -> void:
 	var g := SimVillaggio.new(d, 49)

@@ -2,6 +2,17 @@
 
 Voci più recenti in cima.
 
+## 02/12/2026 (pomeriggio) — capo di guerra (voce J.6)
+**Decisioni di Fede:** ok al riepilogo della J.6 (11:51); "ok" (13:33) a proseguire.
+**Fatto** (Claude, numeri **P**):
+- **Capo di guerra**: nell'epoca 2 le famiglie chiedono un capo con una scelta che ferma il gioco. **Affidare il comando**: scorrerie a metà danno, armi ×1,5, eminenti +4 e comuni −2, dopo 80 anni di comando l'identità va verso "decidono in pochi" (governo verso la Casa dominante); ogni 40 anni di comando un capo muore e fuori dal recinto nasce il suo **tumulo** (al più 5, prestigio alle eminenti). **Difendersi insieme**: raccolto −5%, scorrerie −25%, comuni +2. **Pagare i predoni**: un quinto delle scorte, 40 anni di scorrerie quasi ferme. Capo e turni di guardia finiscono dopo 300 anni senza scorrerie. Riga nel pannello Identità.
+- **Cambiato rispetto al riepilogo** (Claude): la richiesta arriva dalla seconda scorreria dell'abitato, non da "due scorrerie in 30 anni". Le scorrerie arrivano al più una ogni 250 anni (decisione di Fede del 27/11), quindi la regola proposta non scattava mai; per lo stesso motivo il capo depone il comando dopo 300 anni di pace, non 50.
+- **Corretto:** il tributo partiva "in corso" negli anni avanti Cristo (anno negativo contro 0): ora parte spento.
+- Foto del tumulo nel gioco: `docs/immagini/tumulo-capo-j6-02-12.jpg`.
+**Prove:** 12 verifiche superate (nuove: richiesta alla seconda scorreria, tre risposte, umori, nessuna nuova richiesta con il capo, morte dei capi e tumuli fuori dal recinto, potere ai pochi, fine del comando e dei turni dopo la pace, tributo). Partite lunghe: la scelta arriva in quasi tutte; abitanti come con la J.5 (fede 3012, 2258, 2391, 1139, 1143, 2613; il Dosso perde il 15% con i turni di guardia); comandi lunghi fino a 27 capi (1000 anni) dove le scorrerie non smettono.
+**Da guardare con Fede:** i comandi lunghissimi (se vanno accorciati, il capo può deporre anche quando le comuni sono scontente).
+**Prossimo passo:** riepilogo della J.7 (terramare) e ok di Fede.
+
 ## 02/12/2026 (mattina, 2) — Età del bronzo: ponte, approdo, scambio, mercanti (voce J.5)
 **Decisioni di Fede:** ok al riepilogo della J.5 (08:56, mercanti con la pausa come proposto); "vai" (09:27).
 **Fatto** (Claude, numeri **P**):

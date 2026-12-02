@@ -180,7 +180,14 @@ func _process(_d: float) -> bool:
 				for k in p.vista._edifici:
 					if String(p.vista._edifici[k]["modello"]) in ["pozzo", "granaio_comune", "santuario"]:
 						print("   modello %s in %s" % [p.vista._edifici[k]["modello"], str(k)])
-				if sim.granaio_comune.x >= 0:
+				# Un tumulo di capo di guerra (voce J.6), per vederlo.
+				var t_c := sim._posto_tumulo()
+				if t_c.x >= 0:
+					sim.tumuli.append(t_c)
+					p.vista.sincronizza()
+				if args.size() > 5 and args[5] == "tumulo" and t_c.x >= 0:
+					c = t_c
+				elif sim.granaio_comune.x >= 0:
 					c = sim.granaio_comune
 			# "recinto:bronzo" (voce J.5): un sentiero che guada un torrente, il ponte, lo scambio vicino.
 			if args[4] == "recinto:bronzo":

@@ -1419,6 +1419,15 @@ func dati_identita() -> Dictionary:
 		t += "\nSi scivola verso: %s (tra circa %d anni, se le regole non cambiano)." % [sim.governo_verso.to_lower(), sim.anni_al_cambio_governo()]
 	else:
 		t += "\nLe regole di oggi tengono questo governo."
+	# Capo di guerra (voce J.6).
+	if sim.capo_al_comando():
+		t += "\nCapo di guerra: comanda da %d anni%s." % [sim.anni_di_comando(), (" (il potere scivola ai pochi)" if sim.anni_di_comando() >= SimVillaggio.ANNI_CAPO_POCHI else "")]
+	elif sim.difesa_scelta == "insieme":
+		t += "\nDifesa: tutti insieme, a turni di guardia."
+	elif sim.difesa_scelta == "tributo":
+		t += "\nDifesa: si pagano i predoni (ancora %d anni)." % maxi(0, sim.tributo_fino - sim.anno)
+	if not sim.tumuli.is_empty():
+		t += " Tumuli dei capi: %d." % sim.tumuli.size()
 	var parti: Array = []
 	for k in ["terra", "apertura", "decide", "governo"]:
 		var v := float(sim.identita[k])
