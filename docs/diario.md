@@ -2,6 +2,17 @@
 
 Voci più recenti in cima.
 
+## 02/12/2026 (mattina) — chiusa la voce J.4
+**Decisioni di Fede:** "prosegui" (riprendere dalla J.4 interrotta).
+**Fatto** (Claude):
+- Partite lunghe fino al 700 a.C. con le colonne nuove: chi legge e il profilo di Fede costruiscono pozzi, granaio comune e santuario; abitanti come con la J.3 (fede: 3007, 2296, 2453, 1196, 1077, 2612; legge: 2494, 1964, 2323, 1421, 916, 2241). Partite brevi (6 per profilo): 949 / 1008 / 1488 / 483, come prima.
+- **Corretto:** due edifici su due lotti per due potevano sovrapporsi (un luogo sacro sopra un pozzo, nella foto). Ora `angoli_edifici` li tiene separati per tutti (legnaia compresa), con una verifica nuova.
+- Cronaca dei casali che entrano: con più di due direzioni dice "Le famiglie di N casali, da ogni parte, entrano nell'abitato" invece dell'elenco di otto direzioni.
+- Foto nel gioco (`recinto:opere`): granaio comune, santuario con il fumo, pozzo (`docs/immagini/opere-abitato-j4-02-12.jpg`). Documenti: `prototipo0-godot.md`, `epoca2-proposte.md`, todo, specchietto, CLAUDE.md, `Registro.PROVE`.
+- Proiezioni (`divertimento.py`): invariate, lo stallo dell'epoca 2 resta fuori fascia finché non arrivano le voci J.5–J.9.
+**Da guardare con Fede:** il pozzo, visto da lontano, è piccolo nel suo cortile di due lotti per due.
+**Prossimo passo:** riepilogo della J.5 (ponte, approdo, scambio al guado) e ok di Fede.
+
 ## 01/12/2026 (pomeriggio, 2) — pozzo, granaio comune e santuario (voce J.4), interrotta
 **Decisioni di Fede:** ok al riepilogo della J.4 (15:46); alle 16:11 "interrompi momentaneamente", poi "carica tutto e segna dove ti sei interrotto".
 **Fatto** (Claude, numeri **P**):

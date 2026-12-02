@@ -688,6 +688,8 @@ func _verifica_opere_abitato(d: MappaDati, sito: Vector2i) -> void:
 	controlla(messo and g.pozzi.size() == 1 and g.legna == 1000.0 - SimVillaggio.COSTO_POZZO, "il pozzo si costruisce su quattro lotti (%d case dentro) %s" % [dentro, m])
 	var vicino: Vector2 = g.pozzi[0]["punto"] + Vector2(40, 0)
 	controlla(g.motivo_pozzo(vicino) != "", "due pozzi non stanno troppo vicini")
+	var sopra: Vector2 = g.pozzi[0]["punto"] + Vector2(20, 20)
+	controlla(g.motivo_granaio_comune(sopra) != "" and g.motivo_luogo_sacro(sopra) != "" and g.motivo_legnaia(sopra) != "", "due edifici non si sovrappongono")
 	controlla(g.copertura_pozzi() == 0.0, "il pozzo in cantiere non serve ancora")
 	for t in SimVillaggio.ANNI_CANTIERE_POZZO:
 		g._lavora_opere_abitato()

@@ -159,6 +159,29 @@ func _process(_d: float) -> bool:
 			if not sim.porte.is_empty():
 				c = sim.porte[0]["punto"]
 				su_edificio = true
+			# "recinto:opere" (voce J.4): pozzo, granaio comune e santuario finiti, vista sul granaio comune.
+			if args[4] == "recinto:opere":
+				sim.legna = 2000.0
+				var gen := RandomNumberGenerator.new()
+				gen.seed = 5
+				AiutiGiocatori.costruisci_pozzo(sim, gen, 1.0)
+				AiutiGiocatori.costruisci_granaio_comune(sim, gen)
+				if sim.luogo_sacro.x < 0:
+					AiutiGiocatori.costruisci_luogo_sacro(sim)
+				sim.cantiere_luogo_sacro = 0
+				sim.tappa_epoca2 = maxi(sim.tappa_epoca2, 1)
+				print("   santuario: %s" % sim.costruisci_santuario(sim.luogo_sacro))
+				for e in sim.pozzi:
+					e["cantiere"] = 0
+				sim.cantiere_granaio_comune = 0
+				sim.cantiere_santuario = 0
+				p.vista.sincronizza()
+				print("   pozzi %d, granaio comune %s, luogo sacro %s" % [sim.pozzi.size(), str(sim.granaio_comune), str(sim.luogo_sacro)])
+				for k in p.vista._edifici:
+					if String(p.vista._edifici[k]["modello"]) in ["pozzo", "granaio_comune", "santuario"]:
+						print("   modello %s in %s" % [p.vista._edifici[k]["modello"], str(k)])
+				if sim.granaio_comune.x >= 0:
+					c = sim.granaio_comune
 			# "recinto:case": la vista sulla casa dentro il recinto più vicina alla porta.
 			if args[4] == "recinto:case":
 				var meglio := INF
@@ -292,7 +315,7 @@ func _process(_d: float) -> bool:
 		elif args.size() > 4 and args[4] == "legnaia":
 			_s.hud.seleziona_comando("legnaia")
 			_s.aggiorna_zone_taglio()
-		elif su_edificio and (args[4] == "cantiere" or args[4].begins_with("strade") or args[4] in ["recinto", "recinto:cantiere", "recinto:case"]):
+		elif su_edificio and (args[4] == "cantiere" or args[4].begins_with("strade") or args[4] in ["recinto", "recinto:cantiere", "recinto:case", "recinto:opere"]):
 			pass
 		elif su_edificio and args[4] == "recinto:abitato":
 			_s.hud.seleziona_comando("abitato")

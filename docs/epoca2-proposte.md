@@ -145,6 +145,8 @@ Indicazione di Fede (01/12/2026): la concessione dei lotti è troppo contemporan
 - **Dove porta:** quando quasi tutti i casali sono entrati, è la strada verso l'**evento soglia 2** (la città si dà leggi): i villaggi vicini si uniscono, come a Bologna nell'VIII secolo.
 - Casa del capo e tumulo restano, ma **senza concessione**: la famiglia eminente più alta si costruisce la casa del capo da sola, e il tumulo nasce alla morte di un capo (racconto e prestigio).
 
+**Fatti il 01/12/2026 pozzo, granaio comune (con le chiavi a comuni o eminenti) e santuario (voce J.4)**: regole e numeri in `prototipo0-godot.md`.
+
 **Fatto il 01/12/2026 (voce J.3)**, come sopra salvo: per ora la spinta la alzano recinto, paura delle scorrerie, luogo sacro, granaio e Consiglio dei clan (torre, armi, santuario, granaio comune e scambio arriveranno con le loro voci); il rango delle famiglie che entrano e i campi del casale che passano al centro restano da fare. Regole e numeri in `prototipo0-godot.md`.
 
 ### La scaletta proposta (anni a.C.; le date sono tappe storiche, il resto in anni dall'evento soglia)

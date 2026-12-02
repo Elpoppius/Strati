@@ -1813,7 +1813,7 @@ func motivo_pozzo(punto: Vector2) -> String:
 	if not a_portata(p):
 		return "Il pozzo va dentro il contado, vicino alle case."
 	if not _quattro_lotti_liberi(punto, true):
-		return "Il pozzo occupa quattro lotti, tutti su terra asciutta."
+		return "Il pozzo occupa quattro lotti, tutti su terra asciutta e senza altri edifici."
 	for e in pozzi:
 		if (e["punto"] as Vector2).distance_to(punto) < RAGGIO_POZZO:
 			return "C'è già un pozzo qui vicino (a meno di %d m)." % roundi(RAGGIO_POZZO)
@@ -1874,7 +1874,7 @@ func motivo_granaio_comune(punto: Vector2) -> String:
 	if not dentro_recinto(punto) or distanza_recinto(punto) < 30.0:
 		return "Il granaio comune va dentro il recinto, lontano dal terrapieno."
 	if not _quattro_lotti_liberi(punto, true):
-		return "Il granaio comune occupa quattro lotti, tutti su terra asciutta."
+		return "Il granaio comune occupa quattro lotti, tutti su terra asciutta e senza altri edifici."
 	return ""
 
 
@@ -2570,6 +2570,7 @@ func _attira_casali() -> void:
 	chiedono.sort_custom(func(a: int, b: int) -> bool: return spinta_casale(a) > spinta_casale(b))
 	var entrati: Array[String] = []
 	var aspetta := -1
+	var n_entrati := 0
 	for k in chiedono:
 		var abitanti := case_del_casale(k) * ABITANTI_PER_CASA
 		if capienza - posti_attratti < abitanti:
@@ -2577,13 +2578,14 @@ func _attira_casali() -> void:
 			break
 		posti_attratti += abitanti
 		casali_entrati[k] = posti_attratti
+		n_entrati += 1
 		var dove := direzione(centro_lotto(casali[k]) - mondo_di_px(centro))
 		if not entrati.has(dove):
 			entrati.append(dove)
 	richieste_casali += chiedono.size()
 	if not entrati.is_empty():
 		var perche := "l'unione fa la forza" if not ultima_scorreria.is_empty() and anno - int(ultima_scorreria["anno"]) < 50 else "dentro si sta più sicuri"
-		var chi := ("Le famiglie del casale a %s entrano" % entrati[0]) if entrati.size() == 1 else ("Le famiglie dei casali a %s entrano" % (", ".join(entrati.slice(0, -1)) + " e " + entrati[-1]))
+		var chi := ("Le famiglie del casale a %s entrano" % entrati[0]) if entrati.size() == 1 else (("Le famiglie dei casali a %s entrano" % (entrati[0] + " e " + entrati[1])) if entrati.size() == 2 else "Le famiglie di %d casali, da ogni parte, entrano" % n_entrati)
 		_scrivi("%s nell'abitato: %s. Le loro case restano vuote nel contado." % [chi, perche], "buono")
 		_notifica("%s nell'abitato." % chi, false, centro_lotto(casali[int(casali_entrati.keys()[-1])]))
 	if aspetta >= 0 and aspetta != casale_in_attesa:
@@ -3334,7 +3336,25 @@ func _lotto_presso_legnaia(p: Vector2, l: Vector2i) -> bool:
 
 
 ## I quattro lotti di un edificio due per due sono tutti su terra asciutta e libera?
+## Gli angoli degli edifici su due lotti per due (02/12/2026: due edifici non si sovrappongono).
+func angoli_edifici() -> Array:
+	var out: Array = []
+	for e in legnaie:
+		out.append(e["punto"])
+	for e in officine:
+		out.append(e["punto"])
+	for e in pozzi:
+		out.append(e["punto"])
+	for v in [granaio, luogo_sacro, torre, granaio_comune]:
+		if v.x >= 0:
+			out.append(v)
+	return out
+
+
 func _quattro_lotti_liberi(angolo: Vector2, sui_campi := false) -> bool:
+	for v in angoli_edifici():
+		if absf(v.x - angolo.x) < 2.0 * LOTTO - 0.5 and absf(v.y - angolo.y) < 2.0 * LOTTO - 0.5:
+			return false
 	var a := lotto_legnaia(angolo)
 	for d in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
 		var w := centro_lotto(a + d)
@@ -3381,10 +3401,9 @@ func motivo_legnaia(punto: Vector2) -> String:
 		return "Troppo lontano dal villaggio: la legnaia va entro %d m dal centro." % roundi(DISTANZA_MASSIMA_LEGNAIA)
 	# Nessuna distanza minima tra legnaie (Fede, 25/11/2026): chi ne mette tante nello stesso
 	# bosco lo esaurisce prima, ed è una scelta sua. Solo non una sopra l'altra.
-	for l in legnaie:
-		var q: Vector2 = l["punto"]
-		if absf(q.x - punto.x) < 2.0 * LOTTO and absf(q.y - punto.y) < 2.0 * LOTTO:
-			return "C'è già una legnaia qui."
+	for q: Vector2 in angoli_edifici():
+		if absf(q.x - punto.x) < 2.0 * LOTTO - 0.5 and absf(q.y - punto.y) < 2.0 * LOTTO - 0.5:
+			return "C'è già una legnaia qui." if legnaie.any(func(l: Dictionary) -> bool: return l["punto"] == q) else "C'è già un edificio qui."
 	# La legnaia non costa legna, solo braccia: senza legna si deve poterne fare una (altrimenti un
 	# villaggio rimasto senza legna non ne uscirebbe più).
 	return ""
