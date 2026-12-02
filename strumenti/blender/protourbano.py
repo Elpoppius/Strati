@@ -987,6 +987,96 @@ def ponte(nome, seme, cantiere=False):
 
 
 # ---------- cantieri del secondo lotto ----------
+def _barca(parti, m, rnd, x, y, z, lungo=6.0, angolo=0.0):
+    """Piroga monossile (alle terramare e sui laghi dell'età del bronzo): un tronco scavato, con
+    due pagaie dentro."""
+    ca, sa = math.cos(angolo), math.sin(angolo)
+    def pt(dx, dy, dz):
+        return (x + dx * ca - dy * sa, y + dx * sa + dy * ca, z + dz)
+    parti.append(base.cilindro_tra("scafo", pt(-lungo / 2, 0, 0), pt(lungo / 2, 0, 0), 0.38, 0.3, m["corteccia"], lati=8))
+    parti.append(base.cilindro_tra("vano_barca", pt(-lungo / 2 + 0.4, 0, 0.2), pt(lungo / 2 - 0.4, 0, 0.2), 0.27, 0.22, m["legno"], lati=8))
+    for k in (-1, 1):
+        parti.append(base.cilindro_tra("pagaia", pt(-0.8 * k, -0.15, 0.42), pt(0.9 * k, 0.15, 0.45), 0.035, 0.035, m["legno"], lati=4))
+
+
+def approdo(nome, seme, cantiere=False):
+    """Approdo sul fiume (voce J.5, proposta di Claude, 02/12/2026): un pontile di tavole lungo 12 m
+    (verso +x, l'acqua) e largo 2,4, a 0,7 m sulla riva, su coppie di pali; due piroghe legate, una
+    tirata in secco; ceste e giare a terra. L'origine è la riva: nel gioco si posa al capanno,
+    girato verso l'acqua."""
+    m = _materiali_lotto2()
+    rnd = random.Random(seme)
+    parti = []
+    lungo, W, z = 12.0, 1.2, 0.7
+    for i in range(5):
+        x = 0.5 + i * (lungo - 1.0) / 4
+        for y in (-W + 0.1, W - 0.1):
+            parti.append(base.cilindro_tra("palo", (x + rnd.uniform(-0.05, 0.05), y, -0.15), (x, y, z + (0.5 if i == 4 else -0.05)), 0.15, 0.13, m["corteccia"], lati=7))
+        parti.append(base.cilindro_tra("traverso", (x, -W - 0.15, z - 0.12), (x, W + 0.15, z - 0.12), 0.11, 0.11, m["corteccia"], lati=6))
+    if cantiere:
+        villaggio.materiali_a_terra(parti, m, rnd, -3.0, 2.5, seme, pali=6, lungo=4.0)
+        return base.unisci(nome, parti)
+    parti.append(base.scatola("tavolato", (lungo, 2 * W + 0.2, 0.1), (lungo / 2, 0, z), m["assi"], tagli=6))
+    # Rampa di terra verso la riva.
+    parti.append(base.scatola("rampa", (2.0, 2 * W, 0.35), (-0.6, 0, z - 0.3), base.materiale("terra_rampa", "argilla", tinta=(0.45, 0.38, 0.3))))
+    _barca(parti, m, rnd, 7.5, W + 0.75, 0.2, 6.0, 0.03)
+    _barca(parti, m, rnd, 4.5, -W - 0.75, 0.2, 5.0, -0.05)
+    _barca(parti, m, rnd, -4.0, 3.5, 0.35, 5.5, 0.6)
+    for k in range(4):
+        parti.append(villaggio.sasso("cesta", (0.55, 0.55, 0.45), (-3.0 - 0.7 * k, -2.5 + rnd.uniform(-0.2, 0.2), 0), m["paglia"] if "paglia" in m else m["legno"], seme + k))
+    for k in range(3):
+        parti.append(base.cilindro_tra("giara", (-5.5, -1.0 + 0.6 * k, 0), (-5.5, -1.0 + 0.6 * k, 0.8), 0.28, 0.18, m["argilla"], lati=10))
+    return base.unisci(nome, parti)
+
+
+def scambio_cortile(nome, seme, cantiere=False):
+    """Scambio al guado (voce J.5, proposta di Claude, 02/12/2026), su due lotti per due: una tettoia
+    lunga di paglia su pali con i banchi dei mercanti (pani di rame, giare, rotoli di stoffa tinta,
+    ceste d'ambra), un carro a due ruote, un recinto per gli animali da soma e i paletti agli angoli."""
+    m = _materiali_lotto2()
+    rnd = random.Random(seme)
+    parti = []
+    lungo, largo, alto = 10.0, 4.5, 2.4
+    pali = [(x, y) for x in (-lungo / 2, 0.0, lungo / 2) for y in (-largo / 2, largo / 2)]
+    for (x, y) in pali:
+        parti.append(base.cilindro_tra("palo", (x, y, 0), (x, y, alto + (0.0 if cantiere else 0.1)), 0.13, 0.11, m["corteccia"], lati=7))
+    if cantiere:
+        villaggio.materiali_a_terra(parti, m, rnd, 0.0, -largo / 2 - 2.5, seme, pali=6, lungo=4.0)
+        villaggio.materiali_a_terra(parti, m, rnd, 4.0, largo / 2 + 2.5, seme + 1)
+        villaggio._paletti_angoli(parti, m, rnd, -14.5, -14.5, 14.5, 14.5)
+        return base.unisci(nome, parti)
+    for y in (-largo / 2, largo / 2):
+        parti.append(base.cilindro_tra("trave", (-lungo / 2 - 0.3, y, alto), (lungo / 2 + 0.3, y, alto), 0.1, 0.1, m["corteccia"], lati=6))
+    parti.append(tetto_a_capanna("tetto", lungo, largo, alto, alto + largo * 0.45, 0.5, 0.6, 0.3, m["paglia"], seme))
+    rame = base.materiale("rame", "pietra", tinta=(0.62, 0.38, 0.22))
+    stoffe = [base.materiale("stoffa_rossa", "intonaco", tinta=(0.62, 0.2, 0.15)), base.materiale("stoffa_gialla", "intonaco", tinta=(0.78, 0.66, 0.25)),
+              base.materiale("stoffa_blu", "intonaco", tinta=(0.25, 0.32, 0.52))]
+    ambra = base.materiale("ambra", "pietra", tinta=(0.85, 0.55, 0.18))
+    for bx in (-2.8, 2.8):
+        parti.append(base.scatola("banco", (3.6, 1.0, 0.1), (bx, 0, 0.85), m["legno"]))
+        for dx in (-1.6, 1.6):
+            for dy in (-0.4, 0.4):
+                parti.append(base.cilindro_tra("gamba", (bx + dx, dy, 0), (bx + dx, dy, 0.8), 0.05, 0.05, m["corteccia"], lati=5))
+    for k in range(5):
+        parti.append(_disco("pane_rame", (-4.2 + k * 0.55, 0.1), 0.22, rame, rnd, lati=10, irregolare=0.1, z=0.93))
+    for k in range(3):
+        parti.append(base.cilindro_tra("rotolo", (1.6 + k * 0.7, -0.3, 1.0), (1.6 + k * 0.7, 0.3, 1.0), 0.14, 0.14, stoffe[k], lati=8))
+    parti.append(villaggio.sasso("ambra", (0.5, 0.5, 0.25), (4.0, 0.0, 0.9), ambra, seme + 5))
+    for k in range(4):
+        parti.append(base.cilindro_tra("giara", (-6.5, -1.6 + 1.0 * k, 0), (-6.5, -1.6 + 1.0 * k, 0.9), 0.3, 0.2, m["argilla"], lati=10))
+    # Carro a due ruote, timone a terra.
+    for dy in (-0.9, 0.9):
+        parti.append(base.cilindro_tra("ruota", (6.0, -6.0 + dy, 0.55), (6.0, -6.0 + dy * 1.12, 0.55), 0.55, 0.55, m["legno"], lati=12))
+    parti.append(base.scatola("cassa", (2.2, 1.6, 0.4), (6.0, -6.0, 0.85), m["assi"]))
+    parti.append(base.cilindro_tra("timone", (7.1, -6.0, 0.75), (9.5, -6.0, 0.05), 0.06, 0.06, m["legno"], lati=5))
+    # Recinto degli animali da soma.
+    _recinto_pali(parti, m, rnd, [(-12.0, 5.0), (-6.0, 5.0), (-6.0, 11.0), (-12.0, 11.0)], 1.0, varco_lato=1, graticcio=False)
+    for k in range(5):
+        parti.append(villaggio.sasso("sacco", (0.45, 0.4, 0.5), (3.0 + 0.55 * k, 6.0, 0), base.materiale("sacco", "intonaco", tinta=(0.82, 0.74, 0.6)), seme + 10 + k))
+    villaggio._paletti_angoli(parti, m, rnd, -14.5, -14.5, 14.5, 14.5)
+    return base.unisci(nome, parti)
+
+
 def cantiere_casa(nome, lungo, largo, seme, capo=False):
     """Casa su impalcato in costruzione: l'impalcato finito, i pali delle pareti, metà dei correnti del
     tetto; accanto i pali stesi, i fasci di paglia e l'argilla per l'intonaco."""
@@ -1085,6 +1175,10 @@ ASSET = [
     ("cantiere_granaio_comune", lambda n: granaio_comune(n, 79, cantiere=True)),
     ("cantiere_pozzo", lambda n: pozzo(n, 80, cantiere=True)),
     ("cantiere_ponte", lambda n: ponte(n, 81, cantiere=True)),
+    ("approdo", lambda n: approdo(n, 82)),
+    ("cantiere_approdo", lambda n: approdo(n, 83, cantiere=True)),
+    ("scambio", lambda n: scambio_cortile(n, 84)),
+    ("cantiere_scambio", lambda n: scambio_cortile(n, 85, cantiere=True)),
 ]
 
 

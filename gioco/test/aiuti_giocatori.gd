@@ -154,6 +154,18 @@ static func costruisci_pozzo(sim: SimVillaggio, caso: RandomNumberGenerator, qua
 	return migliore.x >= 0 and meglio > 0 and sim.costruisci_pozzo(migliore) == ""
 
 
+## Scambio al guado (voce J.5): il primo posto che va bene attorno a un ponte o a un approdo.
+static func costruisci_scambio(sim: SimVillaggio, caso: RandomNumberGenerator) -> bool:
+	var giro := caso.randf() * TAU
+	for q: Vector2 in sim.porte_dello_scambio():
+		for r: float in [50.0, 90.0, 130.0, 170.0]:
+			for k in 12:
+				var w := q + Vector2.from_angle(giro + k * TAU / 12.0) * r
+				if sim.motivo_scambio(w) == "":
+					return sim.costruisci_scambio(w) == ""
+	return false
+
+
 ## Granaio comune (voce J.4): dentro il recinto, il primo posto che va bene dal centro in fuori.
 static func costruisci_granaio_comune(sim: SimVillaggio, caso: RandomNumberGenerator) -> bool:
 	var c := sim.mondo_di_px(sim.centro)

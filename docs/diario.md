@@ -2,6 +2,19 @@
 
 Voci più recenti in cima.
 
+## 02/12/2026 (mattina, 2) — Età del bronzo: ponte, approdo, scambio, mercanti (voce J.5)
+**Decisioni di Fede:** ok al riepilogo della J.5 (08:56, mercanti con la pausa come proposto); "vai" (09:27).
+**Fatto** (Claude, numeri **P**):
+- **Guado**: dove la rete dei sentieri passa un torrente (i punti che si toccano sono un guado solo). Senza ponte, i campi raggiunti solo passando il guado perdono il vantaggio di sentieri e strade: è la regola a vista del 26/11 ("la strada si ferma al guado") resa vera nella simulazione.
+- **Ponte** (D, 40 di legna, 5 anni): serve tutto il guado; sulla mappa lungo quanto l'acqua, sulla linea del sentiero.
+- **Approdo** (dal menu, 30 di legna, 4 anni): al capanno sul fiume; pesca ×1,5, metallo +25%. Modello nuovo `approdo` (pontile con le piroghe).
+- **Scambio al guado** (dal menu, 50 di legna, 5 anni, due lotti per due; solo per chi si è aperto, vicino a ponte o approdo): metallo ×3, eminenti +4, attrattiva +10; scorrerie ×1,33, febbre da fuori al 2% l'anno. Modello nuovo `scambio` (tettoia dei mercanti, carro, recinto delle bestie da soma).
+- **Mercanti di passaggio** per chi è isolato: ogni 30–50 anni una scelta (15% delle scorte per 8 di metallo, o mandarli via).
+- Tutto si apre con la tappa dell'Età del bronzo, nello stesso avviso del santuario (agli isolati l'avviso dice mercanti invece di scambio). Icone, schede del tutorial, conseguenze, Demolisci, giocatori automatici.
+**Prove:** 12 verifiche superate (nuove: guado e terre oltre, ponte solo sul guado e dall'Età del bronzo, ponte che serve tutto il guado, approdo solo sul fiume, scambio solo per chi si è aperto e vicino a ponte o approdo, tre volte il metallo, più scorrerie, mercanti). Partite brevi come prima (944 / 1007 / 1477 / 483). Partite lunghe: fede 3011, 2340, 2398, 1349, 1145, 2613 (ponti dove c'è un guado, un approdo sullo Sbocco); legge apre lo scambio su due siti e prende 23–26 febbri in 1300 anni, con abitanti come prima. Proiezioni invariate: lo stallo dell'epoca 2 resta fuori fascia (voci J.6–J.9).
+**Da guardare con Fede:** le febbri dello scambio (una ogni 50 anni circa) e il ponte sulla mappa (foto `docs/immagini/ponte-scambio-j5-02-12.jpg`).
+**Prossimo passo:** riepilogo della J.6 (capo di guerra) e ok di Fede.
+
 ## 02/12/2026 (mattina) — chiusa la voce J.4
 **Decisioni di Fede:** "prosegui" (riprendere dalla J.4 interrotta).
 **Fatto** (Claude):

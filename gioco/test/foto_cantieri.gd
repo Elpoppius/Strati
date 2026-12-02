@@ -68,6 +68,16 @@ func _process(_d: float) -> bool:
 			_posa("luogo_sacro", c.x - 34.0, c.z + 17.0, "res://asset/villaggio")
 			_posa("torre_avvistamento", c.x, c.z + 17.0, "res://asset/villaggio")
 			_posa("tumulo", c.x + 34.0, c.z + 17.0, p)
+		elif args.size() > 3 and args[3] == "bronzo":
+			# Voce J.5 (02/12/2026): scambio e approdo, finiti in alto e cantieri sotto; il ponte.
+			var p := "res://asset/protourbano"
+			u.costruisci(u.celle_nel_cerchio(c.x, c.z, 90.0), "capanna", false)
+			_posa("scambio", c.x - 17.0, c.z - 17.0, p)
+			_posa("cantiere_scambio", c.x - 17.0, c.z + 17.0, p)
+			_posa("approdo", c.x + 14.0, c.z - 22.0, p)
+			_posa("cantiere_approdo", c.x + 14.0, c.z - 8.0, p)
+			_posa("ponte", c.x + 18.0, c.z + 14.0, p)
+			_posa("cantiere_ponte", c.x + 18.0, c.z + 24.0, p)
 		elif args.size() > 3 and args[3] == "lotto2":
 			# Secondo lotto dell'epoca 2 (27/11/2026): in alto gli edifici finiti, sotto i cantieri.
 			var p := "res://asset/protourbano"

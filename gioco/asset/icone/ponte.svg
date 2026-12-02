@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter">
+<!-- Ponte: il tavolato sui pali, l'acqua sotto -->
+<line x1="2" y1="12" x2="30" y2="12"/>
+<line x1="7" y1="12" x2="7" y2="24"/>
+<line x1="16" y1="12" x2="16" y2="24"/>
+<line x1="25" y1="12" x2="25" y2="24"/>
+<polyline points="2,26 8,24 14,26 20,24 26,26 30,25"/>
+</svg>

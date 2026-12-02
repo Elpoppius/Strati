@@ -537,6 +537,7 @@ func _verifica_soglia(d: MappaDati) -> void:
 	_verifica_governo(d, c)
 	_verifica_attrazione(d, c)
 	_verifica_opere_abitato(d, c)
+	_verifica_vie_bronzo(d, c)
 	s.identita["terra"] = -0.6
 	s.disuguaglianza = 0.1
 	s.consenso["anziani"] = 70.0
@@ -654,6 +655,124 @@ func _verifica_fabbro(s: SimVillaggio, d: MappaDati) -> void:
 ## Epoca 2, il recinto e le zone dell'abitato (decisioni di Fede del 27/11/2026).
 ## Epoca 2, famiglie eminenti e comuni (decisioni di Fede del 27/11/2026, era-origini.md § 6).
 ## Il governo conta e cambia (voce J.2, Fede 01/12/2026).
+## Ponte, approdo, scambio al guado e mercanti (voce J.5).
+func _verifica_vie_bronzo(d: MappaDati, sito: Vector2i) -> void:
+	var g := SimVillaggio.new(d, 49)
+	g.fonda(sito)
+	g.decisioni.clear()
+	g.epoca = 2
+	g.soglia_scelta = "aprirsi"
+	g.tappa = SimVillaggio.TAPPE.size() - 1
+	g.anno = SimVillaggio.ANNO_INIZIO + 1000
+	g.legna = 1000.0
+	# Un sentiero dal centro che passa un torrente: il primo dritto che ne trova uno.
+	var guado := -1
+	var fine := Vector2i(-1, -1)
+	for r in [6, 8, 10, 12, 14]:
+		for k in 16:
+			var f := g.centro + Vector2i(roundi(cos(k * TAU / 16.0) * r), roundi(sin(k * TAU / 16.0) * r))
+			if g.motivo_sentiero(g.centro, f) != "":
+				continue
+			for q in g.punti_tratto(g.centro, f):
+				if g.e_torrente(g.px(q)) and SimVillaggio.cheb(q, g.centro) > 1 and q != f:
+					guado = g.px(q)
+					break
+			if guado >= 0:
+				fine = f
+				break
+		if guado >= 0:
+			break
+	if guado < 0:
+		print("(nessun torrente vicino al centro su questo sito: prova del ponte saltata)")
+	else:
+		g.traccia_sentiero_da(g.centro, fine)
+		controlla(g.guadi().has(guado) and g.oltre_guado().has(g.px(fine)), "il sentiero passa un guado: il tratto oltre è oltre il guado")
+		var punto := g.mondo_di_px(g.px_di(guado))
+		controlla(g.motivo_ponte(punto) != "", "il ponte aspetta l'età del bronzo")
+		g.tappa_epoca2 = 1
+		controlla(g.motivo_ponte(punto + Vector2(400, 400)) != "", "il ponte va solo sul guado di un sentiero")
+		controlla(g.costruisci_ponte(punto) == "" and g.legna == 1000.0 - SimVillaggio.COSTO_PONTE, "il ponte si costruisce sul guado")
+		controlla(g.oltre_guado().has(g.px(fine)), "il ponte in cantiere non serve ancora")
+		for t in SimVillaggio.ANNI_CANTIERE_PONTE:
+			g._lavora_vie_bronzo()
+		controlla(not g.guadi().has(guado) and not g.oltre_guado().has(g.px(fine)), "finito il ponte, le terre oltre il torrente sono vicine")
+	g.tappa_epoca2 = 1
+	# Approdo: solo da un capanno sul fiume.
+	var sul_fiume := {}
+	var sul_torrente := {}
+	var c0 := g.mondo_di_px(g.centro)
+	for r in [200.0, 400.0, 600.0, 800.0, 1000.0]:
+		for k in 24:
+			var w: Vector2 = c0 + Vector2.from_angle(k * TAU / 24.0) * r
+			var posa := g.posa_capanno(w)
+			if String(posa.get("motivo", "x")) != "":
+				continue
+			if posa["acqua"] == "fiume" and sul_fiume.is_empty():
+				sul_fiume = posa
+			elif posa["acqua"] == "torrente" and sul_torrente.is_empty():
+				sul_torrente = posa
+	if sul_fiume.is_empty():
+		# Nessun capanno possibile sul fiume vicino al centro: un capanno finto sulla riva del fiume.
+		for y in range(0, g.n, 2):
+			for x in range(1, g.n - 1):
+				if sul_fiume.is_empty() and g.dati.tipo[g.px(Vector2i(x, y))] == MappaDati.FIUME and g.dati.tipo[g.px(Vector2i(x - 1, y))] == MappaDati.TERRA:
+					sul_fiume = {"punto": g.mondo_di_px(Vector2i(x - 1, y)), "verso": Vector2.RIGHT, "acqua": "fiume"}
+	if sul_fiume.is_empty():
+		print("(nessun fiume sulla mappa: prova dell'approdo saltata)")
+	else:
+		g.capanni.append({"punto": sul_fiume["punto"], "verso": sul_fiume["verso"], "acqua": "fiume", "cantiere": 0})
+		if not sul_torrente.is_empty():
+			g.capanni.append({"punto": sul_torrente["punto"], "verso": sul_torrente["verso"], "acqua": "torrente", "cantiere": 0})
+			controlla(g.motivo_approdo(sul_torrente["punto"]) != "", "niente approdo sui torrenti")
+		var metallo_prima := g.fattore_metallo_vie()
+		controlla(g.costruisci_approdo(sul_fiume["punto"]) == "", "l'approdo si fa al capanno sul fiume")
+		for t in SimVillaggio.ANNI_CANTIERE_APPRODO:
+			g._lavora_vie_bronzo()
+		controlla(g.approdi_pronti() == 1 and g.fattore_metallo_vie() > metallo_prima, "l'approdo finito porta più metallo")
+	# Scambio: vicino a un ponte o a un approdo, solo per chi si è aperto.
+	var porte_s := g.porte_dello_scambio()
+	if porte_s.is_empty():
+		print("(né ponte né approdo: prova dello scambio saltata)")
+	else:
+		var q: Vector2 = porte_s[0]
+		var messo := false
+		var rischio := float(g.calcola_rischio_scorrerie()["p"])
+		var att := g.attrattiva()
+		for r in [60.0, 100.0, 140.0, 180.0]:
+			for k in 12:
+				if not messo and g.motivo_scambio(q + Vector2.from_angle(k * TAU / 12.0) * r) == "":
+					g.soglia_scelta = "isolarsi"
+					controlla(g.motivo_scambio(q + Vector2.from_angle(k * TAU / 12.0) * r) != "", "chi è rimasto isolato non fa lo scambio")
+					g.soglia_scelta = "aprirsi"
+					messo = g.costruisci_scambio(q + Vector2.from_angle(k * TAU / 12.0) * r) == ""
+		controlla(messo, "lo scambio si costruisce vicino al ponte o all'approdo")
+		if messo:
+			var f_prima := g.fattore_metallo_vie()
+			for t in SimVillaggio.ANNI_CANTIERE_SCAMBIO:
+				g._lavora_vie_bronzo()
+			controlla(g.scambio_pronto() and g.fattore_metallo_vie() >= f_prima * SimVillaggio.METALLO_SCAMBIO - 0.01, "lo scambio porta tre volte il metallo")
+			controlla(float(g.calcola_rischio_scorrerie()["p"]) > rischio and g.attrattiva() > att, "e più scorrerie, ma attira i casali")
+	# Mercanti di passaggio per chi è rimasto isolato.
+	var m := SimVillaggio.new(d, 50)
+	m.fonda(sito)
+	m.decisioni.clear()
+	m.epoca = 2
+	m.soglia_scelta = "isolarsi"
+	m.tappa_epoca2 = 1
+	m.cibo = 1000.0
+	m.metallo = 0.0
+	for t in 60:
+		m.anno += 1
+		m._lavora_vie_bronzo()
+		if m.in_attesa():
+			break
+	var dec: Dictionary = m.decisioni[0] if not m.decisioni.is_empty() else {}
+	controlla(not dec.is_empty() and dec["tipo"] == "mercanti", "chi è isolato riceve i mercanti di passaggio entro 60 anni")
+	if not dec.is_empty():
+		m.scegli(dec["id"], "scambiare")
+		controlla(m.metallo > 0.0 and m.cibo < 1000.0, "scambiare: cibo per metallo")
+
+
 ## Pozzo, granaio comune e santuario (voce J.4).
 func _verifica_opere_abitato(d: MappaDati, sito: Vector2i) -> void:
 	var g := SimVillaggio.new(d, 48)

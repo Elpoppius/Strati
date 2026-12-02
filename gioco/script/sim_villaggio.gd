@@ -328,7 +328,7 @@ var tappa := 0
 const TAPPE_EPOCA2 := [
 	{"nome": "Abitato", "anno": -3000, "condizione": "", "anni_comunque": 0, "apre": [],
 		"testo": ""},
-	{"nome": "Età del bronzo", "anno": -2300, "condizione": "", "anni_comunque": 0, "apre": ["santuario"],
+	{"nome": "Età del bronzo", "anno": -2300, "condizione": "", "anni_comunque": 0, "apre": ["santuario", "ponte", "approdo", "scambio"],
 		"testo": "Dalla valle arrivano bronzi migliori e mercanti più spesso; i villaggi vicini crescono e si cercano."},
 	{"nome": "Terramare", "anno": -1650, "condizione": "recinto", "anni_comunque": 300, "apre": [],
 		"testo": "Gli abitati della pianura si chiudono dentro terrapieni e fossati, con le case fitte sugli impalcati e i campi tutto attorno."},
@@ -1932,6 +1932,319 @@ func costruisci_santuario(punto: Vector2) -> String:
 	return ""
 
 
+# ---------- Età del bronzo: ponte, approdo, scambio al guado, mercanti (voce J.5, 02/12/2026) ----------
+# Ok di Fede del 02/12/2026 (08:56) al riepilogo di Claude; numeri di Claude (P).
+## Guado: dove la rete dei sentieri attraversa un torrente. Senza ponte si passa male: i campi e le
+## strade che si raggiungono solo passando un guado non hanno il vantaggio di sentieri e strade
+## (`oltre_guado`). Il ponte (dalla tappa dell'Età del bronzo) si posa su un guado.
+const COSTO_PONTE := 40.0
+const ANNI_CANTIERE_PONTE := 5
+## Approdo: un capanno sul fiume diventa approdo. Pesca fino a metà in più, e i mercanti portano un
+## quarto di metallo in più.
+const COSTO_APPRODO := 30.0
+const ANNI_CANTIERE_APPRODO := 4
+const PESCA_APPRODO := 1.5
+const METALLO_APPRODO := 1.25
+## Scambio al guado: solo per chi all'evento soglia si è aperto, vicino a un ponte o a un approdo
+## finito. Tre volte il metallo, beni di prestigio alle eminenti; ma un terzo di scorrerie in più e
+## ogni tanto una febbre portata da fuori.
+const COSTO_SCAMBIO := 50.0
+const ANNI_CANTIERE_SCAMBIO := 5
+const DISTANZA_SCAMBIO := 200.0
+const METALLO_SCAMBIO := 3.0
+const SCORRERIE_SCAMBIO := 1.33
+const PROB_FEBBRE_SCAMBIO := 0.02
+## Mercanti di passaggio (per chi è rimasto isolato, dalla tappa dell'Età del bronzo): ogni 30–50
+## anni un'offerta che ferma il gioco, cibo in cambio di metallo.
+const METALLO_MERCANTI := 8.0
+const CIBO_MERCANTI := 0.15  # parte delle scorte
+var ponti: Array = []  # {"px": int, "punto": Vector2, "cantiere": int}
+var scambio := Vector2(-1, -1)
+var cantiere_scambio := 0
+var anno_mercanti := 0
+var febbri_scambio := 0
+var _oltre_guado := {}
+var _firma_guadi := 0
+
+
+func e_torrente(i: int) -> bool:
+	var t := dati.tipo[i]
+	return t == MappaDati.TORRENTE or t == MappaDati.TORRENTE_EST
+
+
+func ponte_su(i: int) -> int:
+	for k in ponti.size():
+		if int(ponti[k]["px"]) == i:
+			return k
+	return -1
+
+
+## I guadi a gruppi: i punti di torrente della rete che si toccano sono un guado solo (un torrente
+## largo, o un sentiero che lo segue, prende più di un punto della mappa da 40 m).
+var _gruppi_guado := {}
+var _firma_gruppi := 0
+
+func gruppi_guado() -> Dictionary:
+	var firma := hash([sentieri.hash(), centro])
+	if firma == _firma_gruppi:
+		return _gruppi_guado
+	_firma_gruppi = firma
+	_gruppi_guado = {}
+	var collegati := sentieri_collegati()
+	var gruppo := 0
+	for i in collegati:
+		if not e_torrente(i) or _gruppi_guado.has(i):
+			continue
+		var coda: Array[int] = [i]
+		_gruppi_guado[i] = gruppo
+		while not coda.is_empty():
+			var q := px_di(coda.pop_back())
+			for oy in [-1, 0, 1]:
+				for ox in [-1, 0, 1]:
+					var v := q + Vector2i(ox, oy)
+					if v.x < 0 or v.y < 0 or v.x >= n or v.y >= n:
+						continue
+					var j := px(v)
+					if collegati.has(j) and e_torrente(j) and not _gruppi_guado.has(j):
+						_gruppi_guado[j] = gruppo
+						coda.append(j)
+		gruppo += 1
+	return _gruppi_guado
+
+
+## Un ponte finito serve tutto il suo guado.
+func ponte_pronto_su(i: int) -> bool:
+	var gruppi := gruppi_guado()
+	var g := int(gruppi.get(i, -1))
+	for e in ponti:
+		if int(e["cantiere"]) <= 0 and (int(e["px"]) == i or (g >= 0 and int(gruppi.get(int(e["px"]), -2)) == g)):
+			return true
+	return false
+
+
+## I guadi senza ponte finito: un punto per guado.
+func guadi() -> Array:
+	var out: Array = []
+	var visti := {}
+	var gruppi := gruppi_guado()
+	for i in gruppi:
+		var g := int(gruppi[i])
+		if visti.has(g):
+			continue
+		visti[g] = true
+		if not ponte_pronto_su(i):
+			out.append(i)
+	return out
+
+
+## I punti della rete che dal centro si raggiungono solo passando un guado senza ponte.
+func oltre_guado() -> Dictionary:
+	var firma := hash([sentieri.hash(), centro, ponti.map(func(e: Dictionary) -> int: return int(e["px"]) * 100 + mini(int(e["cantiere"]), 1))])
+	if firma == _firma_guadi:
+		return _oltre_guado
+	_firma_guadi = firma
+	var collegati := sentieri_collegati()
+	var asciutti := {}
+	var coda: Array[int] = []
+	for i in collegati:
+		if cheb(px_di(i), centro) <= 1 and not (e_torrente(i) and not ponte_pronto_su(i)):
+			asciutti[i] = true
+			coda.append(i)
+	while not coda.is_empty():
+		var i: int = coda.pop_back()
+		var p := px_di(i)
+		for oy in [-1, 0, 1]:
+			for ox in [-1, 0, 1]:
+				var v := p + Vector2i(ox, oy)
+				if v.x < 0 or v.y < 0 or v.x >= n or v.y >= n:
+					continue
+				var j := px(v)
+				if collegati.has(j) and not asciutti.has(j) and not (e_torrente(j) and not ponte_pronto_su(j)):
+					asciutti[j] = true
+					coda.append(j)
+	_oltre_guado = {}
+	for i in collegati:
+		if not asciutti.has(i):
+			_oltre_guado[i] = true
+	return _oltre_guado
+
+
+func motivo_ponte(punto: Vector2) -> String:
+	if not fondato:
+		return "Prima bisogna fondare il villaggio."
+	if not sbloccato("ponte"):
+		return "Il ponte arriva con l'Età del bronzo."
+	var i := px(px_da_mondo(punto.x, punto.y))
+	if not sentieri.has(i) or not e_torrente(i):
+		return "Il ponte va dove un sentiero o una strada guada un torrente."
+	if not sentieri_collegati().has(i):
+		return "Il sentiero del guado non è collegato al villaggio."
+	if ponte_su(i) >= 0:
+		return "Qui c'è già un ponte."
+	var g_i := int(gruppi_guado().get(i, -1))
+	for e in ponti:
+		if int(gruppi_guado().get(int(e["px"]), -2)) == g_i:
+			return "Questo guado ha già il suo ponte."
+	if legna < COSTO_PONTE:
+		return "Servono %d di legna per il ponte (ora %d)." % [roundi(COSTO_PONTE), floori(legna)]
+	return ""
+
+
+func costruisci_ponte(punto: Vector2) -> String:
+	var m := motivo_ponte(punto)
+	if m != "":
+		return m
+	var i := px(px_da_mondo(punto.x, punto.y))
+	ponti.append({"px": i, "punto": mondo_di_px(px_di(i)), "cantiere": ANNI_CANTIERE_PONTE})
+	legna -= COSTO_PONTE
+	_scrivi("Al guado si piantano i pali di un ponte: servono %d anni di lavoro." % ANNI_CANTIERE_PONTE)
+	return ""
+
+
+func approdo_pronto(e: Dictionary) -> bool:
+	return e.has("approdo") and int(e["approdo"]) <= 0
+
+
+func approdi_pronti() -> int:
+	return capanni.filter(func(e: Dictionary) -> bool: return approdo_pronto(e)).size()
+
+
+func motivo_approdo(punto: Vector2) -> String:
+	if not fondato:
+		return "Prima bisogna fondare il villaggio."
+	if not sbloccato("approdo"):
+		return "L'approdo arriva con l'Età del bronzo."
+	var k := edificio_vicino(capanni, punto, 40.0)
+	if k < 0:
+		return "L'approdo nasce da un capanno da pesca sul fiume: fai clic su un capanno."
+	var e: Dictionary = capanni[k]
+	if String(e.get("acqua", "")) != "fiume":
+		return "L'approdo si fa solo sul fiume, non sui torrenti."
+	if int(e["cantiere"]) > 0:
+		return "Il capanno è ancora in costruzione."
+	if e.has("approdo"):
+		return "Questo capanno è già un approdo."
+	if legna < COSTO_APPRODO:
+		return "Servono %d di legna per l'approdo (ora %d)." % [roundi(COSTO_APPRODO), floori(legna)]
+	return ""
+
+
+func costruisci_approdo(punto: Vector2) -> String:
+	var m := motivo_approdo(punto)
+	if m != "":
+		return m
+	var k := edificio_vicino(capanni, punto, 40.0)
+	capanni[k]["approdo"] = ANNI_CANTIERE_APPRODO
+	legna -= COSTO_APPRODO
+	_scrivi("Al capanno sul fiume si costruisce un approdo per le barche: servono %d anni di lavoro." % ANNI_CANTIERE_APPRODO)
+	return ""
+
+
+func scambio_pronto() -> bool:
+	return scambio.x >= 0 and cantiere_scambio <= 0
+
+
+## I punti da cui partono le vie dello scambio: ponti e approdi finiti.
+func porte_dello_scambio() -> Array:
+	var out: Array = []
+	for e in ponti:
+		if int(e["cantiere"]) <= 0:
+			out.append(e["punto"])
+	for e in capanni:
+		if approdo_pronto(e):
+			out.append(e["punto"])
+	return out
+
+
+func motivo_scambio(punto: Vector2) -> String:
+	if not fondato:
+		return "Prima bisogna fondare il villaggio."
+	if scambio.x >= 0:
+		return "Lo scambio al guado c'è già."
+	if soglia_scelta != "aprirsi":
+		return "Chi è rimasto isolato non tiene un luogo di scambio: passano solo i mercanti."
+	if not sbloccato("scambio"):
+		return "Lo scambio al guado arriva con l'Età del bronzo."
+	var porte_s := porte_dello_scambio()
+	if porte_s.is_empty():
+		return "Lo scambio si tiene vicino a un ponte o a un approdo finito."
+	if legna < COSTO_SCAMBIO:
+		return "Servono %d di legna per lo scambio (ora %d)." % [roundi(COSTO_SCAMBIO), floori(legna)]
+	punto = angolo_legnaia(punto)
+	var vicino := false
+	for q: Vector2 in porte_s:
+		if q.distance_to(punto) <= DISTANZA_SCAMBIO:
+			vicino = true
+	if not vicino:
+		return "Lo scambio va a meno di %d m da un ponte o da un approdo." % roundi(DISTANZA_SCAMBIO)
+	var p := px_da_mondo(punto.x, punto.y)
+	if p.x < 0 or p.y < 0 or p.x >= n or p.y >= n or not edificabile(px(p)) or sentieri.has(px(p)):
+		return "Lo scambio va su terra asciutta e libera, non su un sentiero."
+	if not _quattro_lotti_liberi(punto, true):
+		return "Lo scambio occupa quattro lotti, tutti su terra asciutta e senza altri edifici."
+	return ""
+
+
+func costruisci_scambio(punto: Vector2) -> String:
+	var m := motivo_scambio(punto)
+	if m != "":
+		return m
+	var angolo := angolo_legnaia(punto)
+	case = case.filter(func(c: Vector2i) -> bool: return not _lotto_presso_legnaia(angolo, c))
+	_togli_campi_sotto(angolo)
+	scambio = angolo
+	cantiere_scambio = ANNI_CANTIERE_SCAMBIO
+	legna -= COSTO_SCAMBIO
+	_scrivi("Presso il guado si prepara la piazza dello scambio: servono %d anni di lavoro." % ANNI_CANTIERE_SCAMBIO)
+	disponi_case()
+	return ""
+
+
+## Il metallo che arriva ogni anno, oltre a quello delle vie o dei mercanti di passaggio.
+func fattore_metallo_vie() -> float:
+	var f := 1.0
+	if approdi_pronti() > 0:
+		f *= METALLO_APPRODO
+	if scambio_pronto():
+		f *= METALLO_SCAMBIO
+	return f
+
+
+func _lavora_vie_bronzo() -> void:
+	for e in ponti:
+		if int(e["cantiere"]) > 0:
+			e["cantiere"] = int(e["cantiere"]) - 1
+			if int(e["cantiere"]) <= 0:
+				_scrivi("Il ponte è finito: al guado non ci si bagna più, e le terre oltre il torrente sono vicine.", "buono")
+	for e in capanni:
+		if e.has("approdo") and int(e["approdo"]) > 0:
+			e["approdo"] = int(e["approdo"]) - 1
+			if int(e["approdo"]) <= 0:
+				_scrivi("L'approdo è finito: le barche dei pescatori e dei mercanti attraccano al fiume.", "buono")
+	if scambio.x >= 0 and cantiere_scambio > 0:
+		cantiere_scambio -= 1
+		if cantiere_scambio <= 0:
+			_scrivi("Lo scambio al guado è aperto: arrivano metallo, ambra e stoffe, e gente da lontano.", "buono")
+	# Una febbre portata da fuori.
+	if scambio_pronto() and rng.randf() < PROB_FEBBRE_SCAMBIO:
+		febbri_scambio += 1
+		salute -= 15.0
+		pop -= pop * 0.03
+		_scrivi("Una febbre arriva con i mercanti dello scambio: molti si ammalano.", "brutto")
+		_notifica("Febbre portata dai mercanti dello scambio.", true, scambio)
+	# I mercanti di passaggio, per chi è rimasto isolato.
+	if epoca >= 2 and soglia_scelta != "aprirsi" and tappa_epoca2 >= 1:
+		if anno_mercanti == 0:
+			anno_mercanti = anno + 30 + rng.randi() % 21
+		elif anno >= anno_mercanti:
+			anno_mercanti = anno + 30 + rng.randi() % 21
+			var costo := roundi(cibo * CIBO_MERCANTI)
+			_decidi("mercanti", "Mercanti di passaggio",
+				"Al guado si fermano dei mercanti con lingotti di metallo. In cambio chiedono %d di cibo." % costo,
+				[{"id": "scambiare", "testo": "Scambiare", "nota": "%d di cibo per %d di metallo: il fabbro avrà di che lavorare." % [costo, roundi(METALLO_MERCANTI)]},
+				 {"id": "mandarli", "testo": "Mandarli via", "nota": "Le scorte restano intere; il metallo resta poco."}])
+
+
 func _lavora_opere_abitato() -> void:
 	var rapide := opere_rapide("comune")
 	for e in pozzi:
@@ -1961,6 +2274,11 @@ func _azzera_scorrerie() -> void:
 	# Una rifondazione riparte senza officina e senza recinto (il metallo e il livello di attrezzi e
 	# armi restano).
 	officine = []
+	ponti = []
+	scambio = Vector2(-1, -1)
+	cantiere_scambio = 0
+	anno_mercanti = 0
+	febbri_scambio = 0
 	pozzi = []
 	granaio_comune = Vector2(-1, -1)
 	cantiere_granaio_comune = 0
@@ -2036,7 +2354,7 @@ func calcola_rischio_scorrerie() -> Dictionary:
 	var compatto := clampf(1.0 - (distanza - 60.0) / 140.0, 0.0, 1.0)
 	var difesa := clampf(0.55 * _difesa_sito + 0.45 * compatto, 0.0, 1.0)
 	var tempo := 2.0 if anno >= ANNO_SCORRERIE_FREQUENTI else 1.0
-	return {"p": PROB_SCORRERIA * ricchezza * esposizione * (1.0 - 0.7 * difesa) * tempo,
+	return {"p": PROB_SCORRERIA * ricchezza * esposizione * (1.0 - 0.7 * difesa) * tempo * (SCORRERIE_SCAMBIO if scambio_pronto() else 1.0),
 		"ricchezza": ricchezza, "esposizione": esposizione, "difesa": difesa, "pascolo_lontano": pascolo_lontano,
 		"margini_vuoti": margini_vuoti, "compatto": compatto, "sito": _difesa_sito}
 
@@ -2395,7 +2713,7 @@ func _lavora_officine() -> void:
 	carbone_anno = 0.0
 	var verso := [0.0, 0.0]
 	if epoca >= 2:
-		metallo_arrivato = (METALLO_APERTI if soglia_scelta == "aprirsi" else METALLO_ISOLATI) * (METALLO_CASA_DOMINANTE if primo_governo == "Casa dominante" else 1.0)
+		metallo_arrivato = (METALLO_APERTI if soglia_scelta == "aprirsi" else METALLO_ISOLATI) * (METALLO_CASA_DOMINANTE if primo_governo == "Casa dominante" else 1.0) * fattore_metallo_vie()
 		metallo = minf(metallo + metallo_arrivato, METALLO_MASSIMO)
 	for e in officine:
 		# La Casa dominante fa prima l'officina (voce J.2).
@@ -2511,6 +2829,8 @@ func attrattiva() -> float:
 	if granaio_pronto():
 		v += 10.0
 	if granaio_comune_pronto():
+		v += 10.0
+	if scambio_pronto():
 		v += 10.0
 	if primo_governo == "Consiglio dei clan":
 		v += 10.0
@@ -3345,7 +3665,7 @@ func angoli_edifici() -> Array:
 		out.append(e["punto"])
 	for e in pozzi:
 		out.append(e["punto"])
-	for v in [granaio, luogo_sacro, torre, granaio_comune]:
+	for v in [granaio, luogo_sacro, torre, granaio_comune, scambio]:
 		if v.x >= 0:
 			out.append(v)
 	return out
@@ -4283,8 +4603,9 @@ func _caccia_o_pesca(caccia: bool, domanda: float) -> Array:
 		for c in pesi[k]:
 			a += float(offerta[c]) * float(pesi[k][c]) / maxf(1.0, float(pressione[c]))
 		disponibile.append(a)
-		edifici[k]["offerta"] = minf(a, capacita)
-		dagli_edifici += minf(a, capacita)
+		var cap_k := capacita * (PESCA_APPRODO if not caccia and approdo_pronto(edifici[k]) else 1.0)
+		edifici[k]["offerta"] = minf(a, cap_k)
+		dagli_edifici += minf(a, cap_k)
 	var quota := minf(1.0, domanda / dagli_edifici) if dagli_edifici > 0.0 else 0.0
 	var presi := {}
 	var preso := 0.0
@@ -4409,6 +4730,16 @@ func demolisci(punto: Vector2, raggio: float) -> Dictionary:
 	if n_pozzi > pozzi.size():
 		esito["pozzi"] = n_pozzi - pozzi.size()
 		_scrivi("Demolito il pozzo.")
+	var n_ponti := ponti.size()
+	ponti = ponti.filter(fuori)
+	if n_ponti > ponti.size():
+		esito["ponti"] = n_ponti - ponti.size()
+		_scrivi("Demolito il ponte: al torrente si torna a guadare.")
+	if scambio.x >= 0 and scambio.distance_to(punto) <= raggio:
+		scambio = Vector2(-1, -1)
+		cantiere_scambio = 0
+		esito["scambio"] = true
+		_scrivi("La piazza dello scambio è stata demolita.")
 	if granaio_comune.x >= 0 and granaio_comune.distance_to(punto) <= raggio:
 		granaio_comune = Vector2(-1, -1)
 		cantiere_granaio_comune = 0
@@ -4483,7 +4814,7 @@ var _serviti_fermi := false
 func _aggiorna_campi_serviti() -> void:
 	if _serviti_fermi:
 		return
-	var firma := hash([campi.hash(), sentieri.hash(), centro, _anni_risorse, pixel_strada.size()])
+	var firma := hash([campi.hash(), sentieri.hash(), centro, _anni_risorse, pixel_strada.size(), oltre_guado().size(), _firma_guadi])
 	if firma == _firma_serviti:
 		return
 	_firma_serviti = firma
@@ -4491,12 +4822,15 @@ func _aggiorna_campi_serviti() -> void:
 	_campi_strada = {}
 	if not pixel_strada.is_empty():
 		# La fascia attorno alle strade si ricalcola solo quando cambiano le strade.
-		var firma_s := pixel_strada.hash()
+		var firma_s := hash([pixel_strada.hash(), _firma_guadi])
 		if firma_s != _firma_fascia:
 			_firma_fascia = firma_s
 			_fascia_strade = {}
 			var r := DISTANZA_CAMPI_STRADA
+			var oltre_s := oltre_guado()
 			for ip in pixel_strada:
+				if oltre_s.has(ip):
+					continue
 				var ps := px_di(ip)
 				for dy in range(-r, r + 1):
 					for dx in range(-r, r + 1):
@@ -4507,13 +4841,17 @@ func _aggiorna_campi_serviti() -> void:
 			if _fascia_strade.has(i):
 				_campi_strada[i] = true
 	var collegati := sentieri_collegati()
+	# Al guado si passa male (voce J.5): i sentieri oltre un guado senza ponte non servono i campi.
+	var oltre := oltre_guado()
 	# La fascia di 120 m attorno ai sentieri collegati si ricalcola solo quando cambiano i sentieri
 	# (prima si guardavano 49 punti per ogni campo ogni anno: troppo lento con mille campi).
-	var firma_c := hash([sentieri.hash(), centro])
+	var firma_c := hash([sentieri.hash(), centro, _firma_guadi])
 	if firma_c != _firma_fascia_sentieri:
 		_firma_fascia_sentieri = firma_c
 		_fascia_sentieri = {}
 		for ic in collegati:
+			if oltre.has(ic):
+				continue
 			var pc := px_di(ic)
 			for dy in range(-3, 4):
 				for dx in range(-3, 4):
@@ -4715,7 +5053,11 @@ func _aggiorna_tappa_epoca2() -> void:
 		_scrivi(testo, "buono")
 		_notifica("Nuova tappa: %s." % t["nome"], false, mondo_di_px(centro))
 		if not (t["apre"] as Array).is_empty():
-			annuncia_tecnologie(t["apre"], String(t["nome"]), String(t["testo"]))
+			# Lo scambio al guado solo per chi si è aperto; chi è rimasto isolato avrà i mercanti (J.5).
+			var apre: Array = (t["apre"] as Array).duplicate()
+			if apre.has("scambio") and soglia_scelta != "aprirsi":
+				apre[apre.find("scambio")] = "mercanti"
+			annuncia_tecnologie(apre, String(t["nome"]), String(t["testo"]))
 
 
 ## Quando una tappa apre strumenti nuovi (Fede, 01/12/2026: "quando si sblocca lo strumento serve un
@@ -4867,6 +5209,14 @@ func scegli(id_decisione: int, opzione: String) -> void:
 
 func _applica_scelta(tipo: String, o: String, d := {}) -> void:
 	match tipo:
+		"mercanti":
+			if o == "scambiare":
+				var costo := cibo * CIBO_MERCANTI
+				cibo -= costo
+				metallo = minf(metallo + METALLO_MERCANTI, METALLO_MASSIMO)
+				_scrivi("Si scambiano %d di cibo con il metallo dei mercanti di passaggio." % roundi(costo))
+			else:
+				_scrivi("I mercanti di passaggio ripartono con il loro metallo.")
 		"tutorial":
 			if o == "salta":
 				salta_tutorial()
@@ -5051,6 +5401,7 @@ func passo() -> void:
 		if cantiere_luogo_sacro == 0:
 			_scrivi("Il luogo sacro è finito: il sacerdote è soddisfatto.", "buono")
 	_lavora_opere_abitato()
+	_lavora_vie_bronzo()
 	if cantiere_torre > 0:
 		cantiere_torre -= 1
 		if cantiere_torre == 0:
@@ -5471,7 +5822,7 @@ func obiettivo_eminenti() -> float:
 	var alle_famiglie := politica("raccolto") == "famiglie"
 	return 52.0 + (8.0 if alle_famiglie else -6.0) + (4.0 if cibo > pop * 0.5 else -6.0) \
 		+ 8.0 * armi + (4.0 if recinto_pronto() else 0.0) + 6.0 * clampf(identita["apertura"], -1.0, 1.0) \
-		+ (3.0 if santuario_pronto() else 0.0) + (_umore_chiavi("eminenti") if granaio_comune_pronto() else 0.0)
+		+ (3.0 if santuario_pronto() else 0.0) + (_umore_chiavi("eminenti") if granaio_comune_pronto() else 0.0) + (4.0 if scambio_pronto() else 0.0)
 
 
 ## Cosa vogliono le famiglie comuni: terra, cibo e protezione; il raccolto in comune con il granaio,

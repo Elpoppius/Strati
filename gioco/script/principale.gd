@@ -333,8 +333,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 				imposta_modo((ev as InputEventKey).keycode - KEY_1)
 			KEY_HOME:
 				torna_al_sito()
-			KEY_X, KEY_F, KEY_C, KEY_Z, KEY_V, KEY_H, KEY_L, KEY_K, KEY_T, KEY_O, KEY_U, KEY_M, KEY_J, KEY_B, KEY_N, KEY_W, KEY_A, KEY_S:
-				var id: String = {KEY_X: "demolisci", KEY_F: "fonda", KEY_C: "campi", KEY_Z: "zona", KEY_V: "sentiero", KEY_H: "granaio", KEY_L: "legnaia", KEY_K: "capanno", KEY_T: "posta", KEY_O: "luogo_sacro", KEY_U: "torre", KEY_M: "officina", KEY_J: "recinto", KEY_B: "bosco_sacro", KEY_N: "pascolo", KEY_W: "pozzo", KEY_A: "granaio_comune", KEY_S: "santuario"}[(ev as InputEventKey).keycode]
+			KEY_X, KEY_F, KEY_C, KEY_Z, KEY_V, KEY_H, KEY_L, KEY_K, KEY_T, KEY_O, KEY_U, KEY_M, KEY_J, KEY_B, KEY_N, KEY_W, KEY_A, KEY_S, KEY_D:
+				var id: String = {KEY_X: "demolisci", KEY_F: "fonda", KEY_C: "campi", KEY_Z: "zona", KEY_V: "sentiero", KEY_H: "granaio", KEY_L: "legnaia", KEY_K: "capanno", KEY_T: "posta", KEY_O: "luogo_sacro", KEY_U: "torre", KEY_M: "officina", KEY_J: "recinto", KEY_B: "bosco_sacro", KEY_N: "pascolo", KEY_W: "pozzo", KEY_A: "granaio_comune", KEY_S: "santuario", KEY_D: "ponte"}[(ev as InputEventKey).keycode]
 				hud.seleziona_comando("" if hud.comando() == id else id)
 				_aggiorna_pennello()
 			KEY_P:
@@ -525,7 +525,7 @@ func _aggiorna_pennello() -> void:
 			if partita and partita.sim and partita.sim.luogo_sacro.x >= 0:
 				centro = partita.sim.luogo_sacro
 			griglia = Vector3(LATO_LOTTO, 0.0, 70.0)
-		"granaio", "officina", "luogo_sacro", "torre", "pozzo", "granaio_comune":
+		"granaio", "officina", "luogo_sacro", "torre", "pozzo", "granaio_comune", "scambio":
 			# Due lotti per due (01/12/2026, come la legnaia): l'edificio si aggancia all'incrocio
 			# di quattro lotti.
 			if partita and partita.sim:
@@ -606,7 +606,7 @@ func _aggiorna_puntatore(pos_schermo: Vector2, p: Vector3) -> void:
 	var scegli := false
 	# La legnaia occupa due lotti per due (28/11/2026): lo strumento mostra i quattro lotti.
 	var lati := 1.0
-	if cmd in ["legnaia", "granaio", "officina", "luogo_sacro", "torre", "pozzo", "granaio_comune", "santuario"] and partita and partita.sim:
+	if cmd in ["legnaia", "granaio", "officina", "luogo_sacro", "torre", "pozzo", "granaio_comune", "santuario", "scambio"] and partita and partita.sim:
 		var a := partita.sim.angolo_legnaia(Vector2(p.x, p.z))
 		if cmd == "santuario" and partita.sim.luogo_sacro.x >= 0:
 			a = partita.sim.luogo_sacro

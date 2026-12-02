@@ -5,7 +5,7 @@ extends Node
 ## Tempo continuo con pausa e tre velocità; si ferma da solo nei momenti decisivi
 ## (decisione di Fede del 23/11/2026).
 
-const STRUMENTI := ["fonda", "zona", "campi", "pascolo", "sentiero", "granaio", "legnaia", "capanno", "posta", "luogo_sacro", "torre", "officina", "recinto", "abitato", "bosco_sacro", "pozzo", "granaio_comune", "santuario", "demolisci"]
+const STRUMENTI := ["fonda", "zona", "campi", "pascolo", "sentiero", "granaio", "legnaia", "capanno", "posta", "luogo_sacro", "torre", "officina", "recinto", "abitato", "bosco_sacro", "pozzo", "granaio_comune", "santuario", "ponte", "approdo", "scambio", "demolisci"]
 ## Tempo massimo di calcolo della simulazione per fotogramma (ms), a decenni.
 const TEMPO_ANNI_MS := 12.0
 var _anni_da_fare := 0
@@ -129,6 +129,13 @@ func avvia(s: Node, seme_voluto: int = -1) -> void:
 		 "descrizione": "Il granaio grande dell'abitato, dentro il recinto, su quattro lotti. Costa 60 di legna e sei anni di lavoro. Le scorte si guastano la metà e le razzie non le toccano; l'abitato attira di più i casali. Finito, un clic per decidere chi ne tiene le chiavi: le comuni o le eminenti."},
 		{"id": "santuario", "icona": "santuario", "testo": "Santuario (50 di legna)", "breve": "Santuario", "tasto": "S",
 		 "descrizione": "Si alza sul luogo sacro: un clic lì. Costa 50 di legna e sei anni di lavoro. Il sacerdote è più contento e i presagi più chiari, le eminenti ne traggono prestigio, e l'abitato attira di più i casali."},
+		# Ponte, approdo, scambio al guado (voce J.5, 02/12/2026): tasto D per il ponte, gli altri dal menu.
+		{"id": "ponte", "icona": "ponte", "testo": "Ponte (40 di legna)", "breve": "Ponte", "tasto": "D",
+		 "descrizione": "Un ponte di legno dove un sentiero guada un torrente. Costa 40 di legna e cinque anni di lavoro. Senza ponte, i campi e le strade oltre il guado non hanno il vantaggio della via; con il ponte sì."},
+		{"id": "approdo", "icona": "approdo", "testo": "Approdo (30 di legna)", "breve": "Approdo", "tasto": "",
+		 "descrizione": "Un pontile per le barche a un capanno da pesca sul fiume: un clic sul capanno. Costa 30 di legna e quattro anni di lavoro. Pesca fino a metà in più; i mercanti portano un quarto di metallo in più."},
+		{"id": "scambio", "icona": "scambio", "testo": "Scambio al guado (50 di legna)", "breve": "Scambio", "tasto": "",
+		 "descrizione": "Solo per chi si è aperto alle vie: la piazza dei mercanti, a meno di 200 m da un ponte o da un approdo finito, su quattro lotti. Costa 50 di legna e cinque anni. Tre volte il metallo, ricchezza alle eminenti; un terzo di scorrerie in più e qualche febbre portata da fuori."},
 		{"id": "capanno", "icona": "capanno_pesca", "testo": "Capanno da pesca (5 di legna)", "breve": "Capanno", "tasto": "K",
 		 "descrizione": "Costa 5 di legna. Senza capanno le famiglie pescano come capita e rendono un terzo. Va sulla riva di un fiume o di un torrente: si aggancia da solo alla riva più vicina. Il fiume dà più pesce dei torrenti; più capanni vicini si dividono il pesce di quel tratto, e troppi lo fanno calare."},
 		{"id": "posta", "icona": "posta_caccia", "testo": "Posta di caccia (5 di legna)", "breve": "Posta", "tasto": "T",
@@ -639,6 +646,10 @@ func _applica_dentro(comando: String, punto: Vector3, raggio: float) -> void:
 				parti.append("il pozzo")
 			if esito.get("granaio_comune", false):
 				parti.append("il granaio comune")
+			if esito.get("ponti", 0) > 0:
+				parti.append("il ponte")
+			if esito.get("scambio", false):
+				parti.append("lo scambio al guado")
 			if esito.get("recinto", false):
 				parti.append("il recinto")
 			if esito.get("bosco_sacro", 0) > 0:
@@ -676,6 +687,15 @@ func _applica_dentro(comando: String, punto: Vector3, raggio: float) -> void:
 				return
 			var m := sim.costruisci_officina(Vector2(punto.x, punto.z))
 			hud.imposta_messaggio(("Officina del fabbro in costruzione: tra %d anni si accende la fornace." % SimVillaggio.ANNI_CANTIERE_OFFICINA) if m == "" else m)
+		"ponte":
+			var m := sim.costruisci_ponte(Vector2(punto.x, punto.z))
+			hud.imposta_messaggio(("Si piantano i pali del ponte: tra %d anni al guado non ci si bagna più." % SimVillaggio.ANNI_CANTIERE_PONTE) if m == "" else m)
+		"approdo":
+			var m := sim.costruisci_approdo(Vector2(punto.x, punto.z))
+			hud.imposta_messaggio(("Si costruisce l'approdo: tra %d anni le barche attraccheranno al capanno." % SimVillaggio.ANNI_CANTIERE_APPRODO) if m == "" else m)
+		"scambio":
+			var m := sim.costruisci_scambio(Vector2(punto.x, punto.z))
+			hud.imposta_messaggio(("Si prepara la piazza dello scambio: tra %d anni arriveranno i mercanti." % SimVillaggio.ANNI_CANTIERE_SCAMBIO) if m == "" else m)
 		"pozzo":
 			var m := sim.costruisci_pozzo(Vector2(punto.x, punto.z))
 			hud.imposta_messaggio(("Si scava il pozzo: tra %d anni acqua pulita per le case attorno." % SimVillaggio.ANNI_CANTIERE_POZZO) if m == "" else m)
@@ -821,8 +841,10 @@ func raggio_strumento(comando: String, raggio: float) -> float:
 			return 6.0
 		"torre":
 			return 5.0
-		"officina", "pozzo", "granaio_comune":
+		"officina", "pozzo", "granaio_comune", "scambio":
 			return 8.0
+		"ponte", "approdo":
+			return 6.0
 		"santuario":
 			return 6.0
 		"abitato":
@@ -912,8 +934,18 @@ func aggiorna_hud() -> void:
 	hud.segna("togli_pascolo", togli_pascolo)
 	hud.abilita("pascolo", on and not sim.finito and sim.sbloccato("pascolo"))
 	# Ciò che una tappa non ha ancora aperto non si vede: quando si apre, compare (Fede, 26/11/2026).
-	for id in ["pascolo", "granaio", "luogo_sacro", "bosco_sacro", "torre", "officina", "recinto", "abitato", "pozzo", "granaio_comune", "santuario"]:
+	for id in ["pascolo", "granaio", "luogo_sacro", "bosco_sacro", "torre", "officina", "recinto", "abitato", "pozzo", "granaio_comune", "santuario", "ponte", "approdo"]:
 		hud.mostra(id, sim.sbloccato(id))
+	# Ponte, approdo, scambio (voce J.5): lo scambio solo per chi si è aperto alle vie.
+	hud.mostra("scambio", sim.sbloccato("scambio") and sim.soglia_scelta == "aprirsi")
+	hud.abilita("ponte", on and not sim.finito and sim.sbloccato("ponte"))
+	hud.cambia_testo("ponte", "Ponte (%d di legna, %d anni di lavoro; %d guadi senza ponte)" % [roundi(SimVillaggio.COSTO_PONTE), SimVillaggio.ANNI_CANTIERE_PONTE, sim.guadi().size()], "Ponte")
+	hud.abilita("approdo", on and not sim.finito and sim.sbloccato("approdo"))
+	hud.abilita("scambio", on and not sim.finito and sim.sbloccato("scambio") and sim.scambio.x < 0)
+	var testo_sc := "Scambio al guado (%d di legna, %d anni di lavoro)" % [roundi(SimVillaggio.COSTO_SCAMBIO), SimVillaggio.ANNI_CANTIERE_SCAMBIO]
+	if sim.scambio.x >= 0:
+		testo_sc = ("Scambio al guado (in costruzione: ancora %d anni)" % sim.cantiere_scambio) if sim.cantiere_scambio > 0 else "Scambio al guado (aperto)"
+	hud.cambia_testo("scambio", testo_sc, "Scambio")
 	# Pozzo, granaio comune e santuario (voce J.4).
 	hud.abilita("pozzo", on and not sim.finito and sim.sbloccato("pozzo") and sim.pozzi.size() < SimVillaggio.POZZI_MASSIMI)
 	hud.cambia_testo("pozzo", ("Pozzo (%d di legna, %d anni di lavoro; %d su %d)" % [roundi(SimVillaggio.COSTO_POZZO), SimVillaggio.ANNI_CANTIERE_POZZO, sim.pozzi.size(), SimVillaggio.POZZI_MASSIMI]) if sim.pozzi.size() < SimVillaggio.POZZI_MASSIMI else "Pozzo (ce ne sono già tre)", "Pozzo")
@@ -1548,6 +1580,27 @@ func conseguenze(cmd: String, punto: Vector2, raggio: float) -> Dictionary:
 				"territorio": ("case a meno di %d m: rischio d'incendio" % roundi(SimVillaggio.DISTANZA_FUOCO)) if not vicine.is_empty() else "fumo della fornace · scarti di legna",
 				"costo": "%d di legna · %d anni · poi una famiglia%s" % [roundi(c_o), SimVillaggio.ANNI_CANTIERE_OFFICINA, "" if sim.legna + sim.ultima_legna >= c_o else " (legna: %d)" % floori(sim.legna + sim.ultima_legna)],
 				"resta": "la famiglia del fabbro, più ricca"}
+		"ponte":
+			var c_pt := SimVillaggio.COSTO_PONTE
+			return {"titolo": "Ponte", "guadagna": "Comuni ▲  (campi oltre il torrente)",
+				"perde": "Comuni ▼  (meno legna per le case)" if poca_legna.call(c_pt) else nessuno,
+				"territorio": "le terre oltre il guado diventano vicine",
+				"costo": "%d di legna · %d anni di lavoro%s" % [roundi(c_pt), SimVillaggio.ANNI_CANTIERE_PONTE, "" if sim.legna >= c_pt else " (ne hai %d)" % floori(sim.legna)],
+				"resta": "il ponte, e la via che lo passa"}
+		"approdo":
+			var c_ap := SimVillaggio.COSTO_APPRODO
+			return {"titolo": "Approdo", "guadagna": "Comuni ▲  (pesca) · fabbro (metallo)",
+				"perde": "Comuni ▼  (meno legna per le case)" if poca_legna.call(c_ap) else nessuno,
+				"territorio": "un capanno sul fiume diventa porto",
+				"costo": "%d di legna · %d anni di lavoro%s" % [roundi(c_ap), SimVillaggio.ANNI_CANTIERE_APPRODO, "" if sim.legna >= c_ap else " (ne hai %d)" % floori(sim.legna)],
+				"resta": "il primo porto"}
+		"scambio":
+			var c_sc := SimVillaggio.COSTO_SCAMBIO
+			return {"titolo": "Scambio al guado", "guadagna": "Eminenti ▲▲  (ricchezza) · fabbro ▲▲",
+				"perde": "tutti ▼  (più scorrerie, febbri da fuori)",
+				"territorio": "piazza di mercato presso il guado",
+				"costo": "%d di legna · %d anni di lavoro%s" % [roundi(c_sc), SimVillaggio.ANNI_CANTIERE_SCAMBIO, "" if sim.legna >= c_sc else " (ne hai %d)" % floori(sim.legna)],
+				"resta": "la via del commercio"}
 		"pozzo":
 			var c_p := SimVillaggio.COSTO_POZZO
 			return {"titolo": "Pozzo", "guadagna": "Comuni ▲  (acqua pulita, meno febbri)",
@@ -2197,6 +2250,12 @@ func motivo_strumento(cmd: String, punto: Vector2) -> String:
 			return "" if sim.officina_vicina(punto) >= 0 else sim.motivo_officina(punto)
 		"pozzo":
 			return sim.motivo_pozzo(punto)
+		"ponte":
+			return sim.motivo_ponte(punto)
+		"approdo":
+			return sim.motivo_approdo(punto)
+		"scambio":
+			return sim.motivo_scambio(punto)
 		"granaio_comune":
 			return "" if sim.granaio_comune.x >= 0 and sim.granaio_comune.distance_to(punto) <= 24.0 else sim.motivo_granaio_comune(punto)
 		"santuario":

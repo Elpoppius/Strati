@@ -161,6 +161,9 @@ Script `strumenti/blender/protourbano.py` → `gioco/asset/protourbano/`, con i 
 | ponte | 16,0 × 4,2 × 2,7 | 527 | per i torrenti larghi (Fede, 26/11): impalcato di tavole a 1,4 m su coppie di pali ogni 3 m con traversi e sbadacchi, parapetto, rampe di terra; si posa alla quota delle sponde |
 | cantiere_casa_impalcato_piccola, _media, cantiere_casa_del_capo | 12,1 × 8,4 / 15,1 × 9,5 / 21,2 × 11,4 | 751 / 885 / 1171 | impalcato finito, pali delle pareti, travi, puntoni e metà dei correnti, mezzo lato di graticcio; pali, paglia e argilla a terra |
 | cantiere_recinto_tratto | 10,1 × 6,9 × 3,6 | 570 | terrapieno a metà, i primi pali della palizzata, gli altri a terra, ceste della terra |
+| approdo | 18,5 × 8,2 × 1,5 | 882 | voce J.5 (02/12/2026): pontile di tavole lungo 12 m su coppie di pali verso l'acqua (+x), rampa di terra, due piroghe legate e una in secco, ceste e giare; si posa alla riva del capanno |
+| scambio | 29,1 × 29,1 × 4,6 | 1145 | voce J.5: due lotti per due; tettoia di paglia su sei pali con due banchi (pani di rame, rotoli di stoffa tinta, ambra), giare, carro a due ruote, recinto degli animali da soma, sacchi |
+| cantiere_approdo, cantiere_scambio | — | — | pali senza tavolato; pali della tettoia con i materiali a terra |
 | cantiere_santuario, _granaio_comune, _pozzo, _ponte | — | — | rispettivamente: pali d'angolo, basamento e pali dell'edicola; pilastri coi dischi e il tavolato; selciato e prime file di tavole; pali, traversi e longheroni senza tavole |
 
 Il tumulo e il recinto del bestiame non hanno cantiere (proposta di Claude: il tumulo si alza in un anno, il recinto si tira su come lo stabbio).

@@ -563,7 +563,8 @@ static func _quarto(p: Vector2) -> float:
 const CARTELLA_EPOCA2 := "res://asset/protourbano/"
 const MODELLI_EPOCA2 := ["officina_fabbro", "cantiere_officina_fabbro", "casa_impalcato_piccola", "casa_impalcato_piccola_b",
 	"casa_impalcato_media", "casa_impalcato_media_b", "recinto_porta", "pozzo", "cantiere_pozzo", "granaio_comune",
-	"cantiere_granaio_comune", "santuario", "cantiere_santuario"]
+	"cantiere_granaio_comune", "santuario", "cantiere_santuario", "ponte", "cantiere_ponte", "approdo", "cantiere_approdo",
+	"scambio", "cantiere_scambio"]
 
 
 func _istanza(nome: String) -> Node3D:
@@ -1078,7 +1079,8 @@ const SCALA_EDIFICI := {"legnaia": 1.8, "capanno_pesca": 1.8, "posta_caccia": 1.
 const CANTIERI := {"granaio_su_pali": "cantiere_granaio", "legnaia": "cantiere_legnaia",
 	"capanno_pesca": "cantiere_capanno_pesca", "posta_caccia": "cantiere_posta_caccia", "luogo_sacro": "cantiere_luogo_sacro",
 	"torre_avvistamento": "cantiere_torre_avvistamento", "officina_fabbro": "cantiere_officina_fabbro",
-	"pozzo": "cantiere_pozzo", "granaio_comune": "cantiere_granaio_comune", "santuario": "cantiere_santuario"}
+	"pozzo": "cantiere_pozzo", "granaio_comune": "cantiere_granaio_comune", "santuario": "cantiere_santuario",
+	"ponte": "cantiere_ponte", "approdo": "cantiere_approdo", "scambio": "cantiere_scambio"}
 const ALTEZZA_BARRA := 6.5
 var _edifici := {}  # punto -> {nodo, modello, raggio, barra}
 ## Cantieri aperti per le barre: punto -> [anni fatti, anni totali].
@@ -1125,6 +1127,19 @@ func _sincronizza_edifici() -> void:
 	for e in sim.capanni:
 		var v: Vector2 = e["verso"]
 		ora[e["punto"]] = ["capanno_pesca", rad_to_deg(atan2(-v.x, -v.y)), 13.0, "capanno_pesca", int(e["cantiere"]), SimVillaggio.ANNI_CANTIERE_RISORSE, sim.centro_cortile(e)]
+	# Approdo (voce J.5): il pontile parte dalla riva del capanno verso l'acqua (+x del modello).
+	for e in sim.capanni:
+		if e.has("approdo"):
+			var v_a: Vector2 = e["verso"]
+			var p_a: Vector2 = (e["punto"] as Vector2) + v_a * 1.5
+			ora[p_a] = ["approdo", rad_to_deg(atan2(-v_a.y, v_a.x)), 6.0, "capanno_pesca", int(e["approdo"]), SimVillaggio.ANNI_CANTIERE_APPRODO, p_a]
+	# Ponti (voce J.5): sul guado, lungo il sentiero, alla quota delle sponde, lunghi quanto l'acqua.
+	for e in sim.ponti:
+		var dp := _dove_ponte(e)
+		ora[dp[0]] = ["ponte", dp[1], 4.0, "capanna", int(e["cantiere"]), SimVillaggio.ANNI_CANTIERE_PONTE, dp[0], dp[2], dp[3]]
+	# Scambio al guado (voce J.5): due lotti per due.
+	if sim.scambio.x >= 0:
+		ora[sim.scambio] = ["scambio", _quarto(sim.scambio), 20.0, "granaio_comune", sim.cantiere_scambio, SimVillaggio.ANNI_CANTIERE_SCAMBIO]
 	for e in sim.poste:
 		var v: Vector2 = e["verso"]
 		ora[e["punto"]] = ["posta_caccia", rad_to_deg(atan2(-v.x, -v.y)), 13.0, "posta_caccia", int(e["cantiere"]), SimVillaggio.ANNI_CANTIERE_RISORSE, sim.centro_cortile(e)]
@@ -1155,6 +1170,10 @@ func _sincronizza_edifici() -> void:
 			var nodo := _istanza(modello)
 			_posa(nodo, p, v[1])
 			nodo.scale = Vector3.ONE * float(SCALA_EDIFICI.get(v[0], 1.0))
+			# Il ponte: lungo quanto l'acqua (nono valore) e alla quota delle sponde (decimo).
+			if v.size() > 8:
+				nodo.scale.x = float(v[7])
+				nodo.position.y = float(v[8])
 			e["nodo"] = nodo
 			e["modello"] = modello
 			if in_cantiere or not fumo.aggiungi_edificio(p, modello, nodo):
@@ -1167,6 +1186,61 @@ func _sincronizza_edifici() -> void:
 			(e["barra"] as Node3D).queue_free()
 			e["barra"] = null
 	aggiorna_barre(_frazione_anno)
+
+
+## Dove sta il ponte sul guado (voce J.5): la linea del sentiero fra i due punti vicini della rete,
+## il tratto bagnato più lungo, la direzione e la quota delle sponde. [centro, gradi, scala x, quota].
+func _dove_ponte(e: Dictionary) -> Array:
+	var i := int(e["px"])
+	var c: Vector2 = e["punto"]
+	var vicini: Array = sim.rete().get(i, [])
+	var a := c
+	var b := c
+	if vicini.size() >= 2:
+		a = sim.mondo_di_px(sim.px_di(int(vicini[0])))
+		b = sim.mondo_di_px(sim.px_di(int(vicini[vicini.size() - 1])))
+		# I due vicini più lontani fra loro: la linea che passa il guado.
+		var meglio := -1.0
+		for x in vicini:
+			for y in vicini:
+				var d := sim.mondo_di_px(sim.px_di(int(x))).distance_to(sim.mondo_di_px(sim.px_di(int(y))))
+				if d > meglio:
+					meglio = d
+					a = sim.mondo_di_px(sim.px_di(int(x)))
+					b = sim.mondo_di_px(sim.px_di(int(y)))
+	elif vicini.size() == 1:
+		a = sim.mondo_di_px(sim.px_di(int(vicini[0])))
+		b = c + (c - a)
+	var dir := (b - a).normalized() if a != b else Vector2.RIGHT
+	# Il tratto bagnato più lungo lungo a → c → b, a passi di 1 m.
+	var punti: Array[Vector2] = []
+	for k in range(0, int(a.distance_to(c))):
+		punti.append(a + (c - a).normalized() * k)
+	for k in range(0, int(c.distance_to(b)) + 1):
+		punti.append(c + (b - c).normalized() * k)
+	var da := -1
+	var miglior_da := -1
+	var miglior_a := -1
+	for k in punti.size():
+		var bagnato := uso.alberi.distanza_acqua(punti[k].x, punti[k].y) <= 1.0
+		if bagnato and da < 0:
+			da = k
+		if (not bagnato or k == punti.size() - 1) and da >= 0:
+			if k - da > miglior_a - miglior_da:
+				miglior_da = da
+				miglior_a = k
+			da = -1
+	var centro_p := c
+	var lungo := 10.0
+	var quota := terreno.quota_mondo(c.x, c.y)
+	if miglior_da >= 0:
+		var p0: Vector2 = punti[maxi(miglior_da - 1, 0)]
+		var p1: Vector2 = punti[mini(miglior_a, punti.size() - 1)]
+		centro_p = (p0 + p1) * 0.5
+		dir = (p1 - p0).normalized() if p0 != p1 else dir
+		lungo = p0.distance_to(p1) + 6.0
+		quota = maxf(terreno.quota_mondo(p0.x, p0.y), terreno.quota_mondo(p1.x, p1.y)) - 0.3
+	return [centro_p, rad_to_deg(atan2(-dir.y, dir.x)), maxf(lungo / 16.0, 0.8), quota]
 
 
 func _nuova_barra(p: Vector2) -> MeshInstance3D:

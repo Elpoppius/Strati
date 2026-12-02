@@ -182,6 +182,40 @@ func _process(_d: float) -> bool:
 						print("   modello %s in %s" % [p.vista._edifici[k]["modello"], str(k)])
 				if sim.granaio_comune.x >= 0:
 					c = sim.granaio_comune
+			# "recinto:bronzo" (voce J.5): un sentiero che guada un torrente, il ponte, lo scambio vicino.
+			if args[4] == "recinto:bronzo":
+				sim.legna = 2000.0
+				sim.tappa_epoca2 = maxi(sim.tappa_epoca2, 1)
+				sim.soglia_scelta = "aprirsi"
+				var fatto_p := false
+				for r in [6, 8, 10, 12, 14, 16]:
+					for k in 24:
+						if fatto_p:
+							break
+						var f := sim.centro + Vector2i(roundi(cos(k * TAU / 24.0) * r), roundi(sin(k * TAU / 24.0) * r))
+						if sim.motivo_sentiero(sim.centro, f) != "":
+							continue
+						var guado := -1
+						for q in sim.punti_tratto(sim.centro, f):
+							if sim.e_torrente(sim.px(q)) and SimVillaggio.cheb(q, sim.centro) > 1 and q != f:
+								guado = sim.px(q)
+								break
+						if guado >= 0:
+							sim.traccia_sentiero_da(sim.centro, f)
+							print("   ponte: %s" % sim.costruisci_ponte(sim.mondo_di_px(sim.px_di(guado))))
+							fatto_p = true
+				for e in sim.ponti:
+					e["cantiere"] = 0
+				var gen_b := RandomNumberGenerator.new()
+				gen_b.seed = 7
+				AiutiGiocatori.costruisci_scambio(sim, gen_b)
+				sim.cantiere_scambio = 0
+				p.vista.sincronizza()
+				print("   ponti %d, scambio %s, guadi senza ponte %d" % [sim.ponti.size(), str(sim.scambio), sim.guadi().size()])
+				if not sim.ponti.is_empty():
+					c = sim.ponti[0]["punto"]
+					if sim.scambio.x >= 0:
+						c = (c + sim.scambio) * 0.5
 			# "recinto:case": la vista sulla casa dentro il recinto più vicina alla porta.
 			if args[4] == "recinto:case":
 				var meglio := INF
@@ -315,7 +349,7 @@ func _process(_d: float) -> bool:
 		elif args.size() > 4 and args[4] == "legnaia":
 			_s.hud.seleziona_comando("legnaia")
 			_s.aggiorna_zone_taglio()
-		elif su_edificio and (args[4] == "cantiere" or args[4].begins_with("strade") or args[4] in ["recinto", "recinto:cantiere", "recinto:case", "recinto:opere"]):
+		elif su_edificio and (args[4] == "cantiere" or args[4].begins_with("strade") or args[4] in ["recinto", "recinto:cantiere", "recinto:case", "recinto:opere", "recinto:bronzo"]):
 			pass
 		elif su_edificio and args[4] == "recinto:abitato":
 			_s.hud.seleziona_comando("abitato")

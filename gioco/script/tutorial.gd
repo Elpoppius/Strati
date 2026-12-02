@@ -250,6 +250,37 @@ const SCHEDE := {
 		"dettaglio": "Edifici › Santuario (S): fai clic sul luogo sacro. Costa 50 di legna e sei anni di lavoro. Il sacerdote è più contento e i suoi presagi più chiari; le famiglie eminenti ne traggono prestigio; da lontano si viene a vederlo, e i casali sono più attratti dall'abitato.",
 		"avviso": "Santuario (S): si alza sul luogo sacro.",
 	},
+	# Età del bronzo: ponte, approdo, scambio al guado, mercanti (voce J.5, 02/12/2026; ok di Fede,
+	# testi di Claude).
+	"ponte": {
+		"titolo": "Il ponte",
+		"testo": "Dove un sentiero guada un torrente si passa male: i campi e le strade oltre il guado non hanno il vantaggio della via. Un ponte di legno lo cambia.",
+		"domanda": "Dove va il ponte?",
+		"dettaglio": "Edifici › Ponte (D): fai clic dove un sentiero o una strada attraversa un torrente. Costa 40 di legna e cinque anni di lavoro. Finito, le terre oltre il torrente contano come vicine: i campi lungo il sentiero rendono come di qua.",
+		"avviso": "Ponte (D): sui guadi dei torrenti.",
+	},
+	"approdo": {
+		"titolo": "L'approdo",
+		"testo": "Un capanno da pesca sul fiume può diventare un approdo, con il pontile per le barche.",
+		"domanda": "Cosa dà l'approdo?",
+		"dettaglio": "Edifici › Approdo: fai clic su un capanno da pesca sul fiume (non sui torrenti). Costa 30 di legna e quattro anni di lavoro. Il capanno pesca fino a metà in più, e le barche dei mercanti portano un quarto di metallo in più.",
+		"avviso": "Approdo: un capanno sul fiume diventa porto.",
+	},
+	"scambio": {
+		"titolo": "Lo scambio al guado",
+		"testo": "Chi si è aperto alle vie può tenere un luogo di scambio vicino a un ponte o a un approdo: arrivano metallo, ambra, stoffe. E gente da lontano.",
+		"domanda": "Cosa porta lo scambio?",
+		"dettaglio": "Edifici › Scambio al guado: a meno di 200 m da un ponte o da un approdo finito, su quattro lotti. Costa 50 di legna e cinque anni di lavoro. Il metallo arriva tre volte tanto (un secondo fabbro avrà di che lavorare), le eminenti si arricchiscono e l'abitato attira di più. Ma la ricchezza si vede: un terzo di scorrerie in più, e ogni tanto una febbre portata da fuori.",
+		"avviso": "Scambio al guado: metallo e ricchezza, ma razzie e febbri.",
+	},
+	"mercanti": {
+		"titolo": "I mercanti di passaggio",
+		"testo": "Il villaggio è rimasto isolato: niente luogo di scambio. Ma ogni tanto al guado si fermano dei mercanti con il loro metallo.",
+		"domanda": "Cosa chiedono?",
+		"dettaglio": "Ogni trenta-cinquant'anni i mercanti propongono uno scambio: una parte delle scorte di cibo per otto di metallo. Si può accettare o mandarli via. Ponte e approdo si possono costruire comunque.",
+		"avviso": "Mercanti di passaggio: ogni tanto, cibo per metallo.",
+		"tipo": "info",
+	},
 	"officina_lavoro": {
 		"titolo": "L'officina al lavoro",
 		"testo": "Il fabbro ha acceso la fornace. Fai clic sull'officina per decidere cosa forgia: attrezzi, armi, o un po' e un po'.",

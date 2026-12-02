@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter">
+<!-- Scambio: la tettoia del mercato con il banco e un pane di metallo -->
+<polyline points="3,12 16,5 29,12"/>
+<line x1="6" y1="12" x2="6" y2="27"/>
+<line x1="26" y1="12" x2="26" y2="27"/>
+<line x1="6" y1="20" x2="26" y2="20"/>
+<rect x="12" y="14" width="8" height="4" fill="#ffffff" stroke="none"/>
+</svg>
