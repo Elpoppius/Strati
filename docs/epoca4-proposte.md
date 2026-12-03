@@ -190,7 +190,7 @@ In `era-antichita.md` § 9 (D, 03/12/2026): pause 4–6, notifiche rosse 3–4, 
 4. Le tappe in ordine di data, con le proiezioni e i giocatori "umani"; la prova di Fede a metà e alla fine.
 5. Il crollo, quando sarà deciso.
 
-## 10. Domande per Fede (quando si arriva all'epoca 4)
+## 10. Domande per Fede: approvate (03/12/2026, 16:46, "ok tutto bene")
 1. Le **tappe con le date di Bologna** (§ 6): vanno bene, compresi l'incendio del 53 d.C. e "Tutti cittadini" del 212 d.C.?
 2. Il **favore dell'impero** come umore del potere imperiale nei Rapporti di forza, visibile al giocatore?
 3. La **centuriazione** con la misura storica (centurie di circa 710 m, circa 35 lotti per lato)?
