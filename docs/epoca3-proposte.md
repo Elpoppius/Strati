@@ -99,7 +99,7 @@ L'epoca va dall'evento soglia 2 (dal 750 al 600 a.C., prima se i casali sono ent
 | 550 | **La città dei mercanti** (Felsina diventa città) | mercato e osteria, fornace, casa a corte, botteghe, politica Stranieri e mercanti |
 | 500 | **Il reticolo** (come a Marzabotto) | canalette e cisterna, seconda densità, strade lastricate |
 | 450 | **La moneta** | bilancio in moneta, porto fluviale, magazzini pubblici |
-| 400 | **Le mura** | cava, mura (di mattoni crudi su zoccolo di ciottoli; quelle di selenite sono per un'epoca successiva: Fede, 03/12/2026), politica Le città vicine (guerre) |
+| 400 | **Le mura** | cava, mura (di mattoni crudi su zoccolo di ciottoli, approvate da Fede; quelle di selenite sono per un'epoca successiva: Fede, 03/12/2026), politica Le città vicine (guerre) |
 | 350 | **Le genti d'oltralpe** (dominio di altre genti) | cambio dei gruppi dominanti: un evento grande che rimescola grandi famiglie e cittadini; necropoli |
 | 300 | **La città piena** | colonie, politica Città piena |
 | dal 300 | presagi dell'impero | eserciti che passano, strade che avanzano (evento soglia 3) |

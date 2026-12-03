@@ -10,7 +10,7 @@ Voci più recenti in cima.
 - **Porto su due lotti per tre** (53 x 29 m): banchina di 52 m, tre chiatte, due gru, magazzino a tettoia e magazzino chiuso, casetta del dazio con la pesa, due carri. `verifica_asset.gd` accetta fino a 56 m.
 - Foto `docs/immagini/antichita-mura-porto-03-12.jpg`.
 **Prove:** 12 verifiche superate.
-**Prossimo passo:** il parere di Fede sulle mura dell'epoca 3; poi, quando si comincia l'epoca 3 nel gioco, i sistemi comuni (campi del lotto, bilancio, zone) e i modelli nella simulazione, tappa per tappa.
+**Parere di Fede sulle mura dell'epoca 3** (16:36): "ottimo". **Prossimo passo:** quando si comincia l'epoca 3 nel gioco, i sistemi comuni (campi del lotto, bilancio, zone) e i modelli nella simulazione, tappa per tappa.
 
 ## 03/12/2026 (pomeriggio, 2) — colori verificati e gli edifici dell'epoca 3
 **Decisioni di Fede** (15:10): "mi fido sui modelli, sui colori sono da verificare in rete. Per me puoi procedere dopo verifica".

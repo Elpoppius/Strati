@@ -381,7 +381,7 @@ Solo documenti, senza toccare codice o modelli (richiesta di Fede).
 ### 1b. [~] Modelli dell'Antichità
 1. [x] **Prova di stile** (03/12/2026, Fede: "vai"; modelli: "mi fido"; colori verificati in rete, intonaco d'argilla al posto della calce): casa a corte bassa, ad atrio, alta con le botteghe, cantiere; tratto di mura di selenite, porta con le torri, cantiere delle mura. Script `strumenti/blender/antichita.py`, dettagli in `asset.md`, foto `docs/immagini/antichita-prova-stile-03-12.jpg`. 
 2. [x] **Gli altri edifici dell'epoca 3** (03/12/2026 pomeriggio, Fede: "puoi procedere dopo verifica"): tempio, domus, fornace, mercato, osteria, cisterna, porto, magazzini, cava, luogo delle assemblee, cippo, necropoli, con i cantieri di quelli che costruisce il giocatore. Dettagli in `asset.md`, foto `docs/immagini/antichita-epoca3-edifici-03-12.jpg`. Non ancora nel gioco.
-3. [x] Decisioni di Fede (03/12/2026, 16:19): le mura di selenite sono per un'epoca successiva (fatte le mura dell'epoca 3 di mattoni crudi su ciottoli, **P** di Claude; quelle di selenite restano come `mura_selenite_*` per l'epoca 4); il nome resta "Fornace"; porto allargato a due lotti per tre.
+3. [x] Decisioni di Fede (03/12/2026, 16:19): le mura di selenite sono per un'epoca successiva (fatte le mura dell'epoca 3 di mattoni crudi su ciottoli, approvate da Fede alle 16:36; quelle di selenite restano come `mura_selenite_*` per l'epoca 4); il nome resta "Fornace"; porto allargato a due lotti per tre.
 4. [ ] Modelli dell'epoca 4 (`epoca3-proposte.md` § 6, Epoca 4), quando si arriva lì.
 
 ### 2. [ ] Sistemi nuovi comuni (servono a tutte le epoche dopo)
