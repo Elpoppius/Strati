@@ -10,7 +10,7 @@
 | `era-origini.md` | Villaggio e Abitato protourbano in dettaglio |
 | `epoca2-proposte.md` | Epoca 2 (27/11/2026): evoluzioni di gioco, sinergie, edifici, scheda del fabbro (tutto approvato da Fede, **D**; i numeri sono proposte), case che si sviluppano sulla via (**D**), modelli |
 | `era-antichita.md` | Città-stato e Città imperiale in dettaglio |
-| `asset.md` § Prova di stile dell'Antichità | Case a corte, mura di selenite e porta (03/12/2026, **P**, da guardare con Fede) |
+| `asset.md` § Prova di stile dell'Antichità | Modelli dell'epoca 3: case a corte, mura e porta, tempio, domus, fornace, mercato, osteria, cisterna, porto, magazzini, cava, assemblee, cippi, necropoli (03/12/2026; modelli **D** per fiducia di Fede, colori verificati in rete: intonaco d'argilla, non calce) |
 | `epoca3-proposte.md` | Epoca 3 (01/12/2026; le sei scelte del § 8 **D**, il resto **P**): cosa diventa ogni cosa dell'abitato, meccaniche (cittadinanza, reticolo, bilancio, mura, tempio, colonie, città vicine), politiche, tappe, edifici delle epoche 3 e 4 con chi li fa e quanto occupano |
 | `edifici-per-epoca.md` | catalogo degli edifici per categoria di gioco, con lo scopo |
 | `regolazione-dello-spazio.md` | come si regola lo spazio epoca per epoca |

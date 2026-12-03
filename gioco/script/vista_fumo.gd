@@ -9,7 +9,7 @@ extends MultiMeshInstance3D
 ## `aggiungi_edificio(chiave, modello, nodo)` quando è finito e si toglie con `togli(chiave)`.
 
 const SBUFFI := 12
-const FILE_CAMINI := ["res://asset/protourbano/camini.json", "res://asset/villaggio/camini.json"]
+const FILE_CAMINI := ["res://asset/protourbano/camini.json", "res://asset/villaggio/camini.json", "res://asset/antichita/camini.json"]
 
 ## Modello -> punto del camino (coordinate del modello). Si legge una volta sola.
 static var _camini := {}

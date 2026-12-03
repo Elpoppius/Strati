@@ -379,7 +379,10 @@ Solo documenti, senza toccare codice o modelli (richiesta di Fede).
 6. [x] Evento soglia 2 (fatto nel gioco con la voce J.10, 03/12/2026; regole in `prototipo0-godot.md`) (`era-origini.md` § 7 ha solo finestra e dilemma): condizione d'innesco, presagi, esiti della cittadinanza, riepilogo.
 
 ### 1b. [~] Modelli dell'Antichità
-1. [~] **Prova di stile** (03/12/2026, Fede: "vai"; proposta di Claude, da guardare con Fede): casa a corte bassa, ad atrio, alta con le botteghe, cantiere; tratto di mura di selenite, porta con le torri, cantiere delle mura. Script `strumenti/blender/antichita.py`, dettagli in `asset.md`, foto `docs/immagini/antichita-prova-stile-03-12.jpg`. Dopo il parere di Fede, gli altri edifici dell'epoca 3 nell'ordine delle tappe.
+1. [x] **Prova di stile** (03/12/2026, Fede: "vai"; modelli: "mi fido"; colori verificati in rete, intonaco d'argilla al posto della calce): casa a corte bassa, ad atrio, alta con le botteghe, cantiere; tratto di mura di selenite, porta con le torri, cantiere delle mura. Script `strumenti/blender/antichita.py`, dettagli in `asset.md`, foto `docs/immagini/antichita-prova-stile-03-12.jpg`. 
+2. [x] **Gli altri edifici dell'epoca 3** (03/12/2026 pomeriggio, Fede: "puoi procedere dopo verifica"): tempio, domus, fornace, mercato, osteria, cisterna, porto, magazzini, cava, luogo delle assemblee, cippo, necropoli, con i cantieri di quelli che costruisce il giocatore. Dettagli in `asset.md`, foto `docs/immagini/antichita-epoca3-edifici-03-12.jpg`. Non ancora nel gioco.
+3. [ ] **(?)** Da decidere con Fede: mura di selenite in epoca 3 o solo in epoca 4 (sono tarde, III–IV sec. d.C.); "fornace dei mattoni crudi" o fornace delle tegole con l'aia dei mattoni; porto su due lotti per tre.
+4. [ ] Modelli dell'epoca 4 (`epoca3-proposte.md` § 6, Epoca 4), quando si arriva lì.
 
 ### 2. [ ] Sistemi nuovi comuni (servono a tutte le epoche dopo)
 1. [ ] **Campi del lotto** (`epoche-future.md` § 9): accesso, sicurezza, decoro, valore in epoca 3; salute già dal reticolo con le canalette; disturbo e memoria in epoca 4. Valori sulla griglia dei lotti, scritti dagli edifici (raggio) e letti da zone, gruppi e dinamica calda; una mappa tematica per campo.

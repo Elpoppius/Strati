@@ -2,6 +2,18 @@
 
 Voci più recenti in cima.
 
+## 03/12/2026 (pomeriggio, 2) — colori verificati e gli edifici dell'epoca 3
+**Decisioni di Fede** (15:10): "mi fido sui modelli, sui colori sono da verificare in rete. Per me puoi procedere dopo verifica".
+**Verifica dei colori** (Claude, ricerca in rete):
+- Marzabotto: zoccoli di grossi ciottoli fluviali legati con il fango (Staccioli, *Studi Etruschi* 35); muri di mattoni crudi su fondazioni di pietra con uno strato d'intonaco (Gruška, Mancuso, Zampieri, *Archeologia e Calcolatori* 28.2, 2017); tetti misti di coppi semicilindrici e tegole piane (stesso articolo). Nelle case etrusche l'intonaco è argilla cruda, dentro e fuori (Andersen 1998). Le case avevano muri di mattoni crudi intonacati (Acquarossa, World History Encyclopedia).
+- I colori trovati a Marzabotto sono ocra rossa e blu egizio, sulle terrecotte dipinte del tempio di Uni (Natalucci, *Archeologia e Calcolatori* 32.2, 2021); nei templi etruschi le antefisse e le lastre erano dipinte (Musei Vaticani, Museo Gregoriano Etrusco).
+- Selenite: gesso cristallino "dalla lucentezza lattiginosa"; le mura di selenite di Bologna sono del III–IV secolo d.C. (Regione Emilia-Romagna, *Le pietre di Bologna*; Bologna Welcome).
+**Corretto:** l'intonaco delle case è d'argilla color terra (tre tinte: terra, ocra, rossiccia), non di calce bianca; selenite più lattiginosa; antefisse delle case di cotto senza colore, lastre dipinte solo sul tempio.
+**Fatto** (Claude): texture `arenaria`, `fregio_dipinto`, `tela`; gli edifici dell'epoca 3 su due lotti per due con i cantieri: tempio tuscanico (podio, pronao a otto colonne, cella in tre, lastre dipinte, frontone aperto, acroteri, altare che fuma, recinto sacro), domus ad atrio con l'orto, fornace delle tegole con due forni (fuma), mercato con il portico e i banchi a tenda, osteria con il portico e la stalla, cisterna, porto fluviale con le chiatte e la gru, magazzini pubblici su pilastrini, cava di selenite a gradoni, luogo delle assemblee a gradini in cerchio con la sala del consiglio, cippo del confine sacro, necropoli con le stele a ferro di cavallo. Pezzi riusabili in `antichita.py`. Foto `docs/immagini/antichita-epoca3-edifici-03-12.jpg` e la tavola delle case rifatta con i colori nuovi.
+**Prove:** 12 verifiche superate (asset anche della cartella `antichita`; il fumo di tempio e fornace dal loro `camini.json`).
+**Da decidere con Fede** (todo, Antichità 1b.3): mura di selenite in epoca 3 o solo in epoca 4; nome e ruolo della fornace; porto su due lotti per tre.
+**Prossimo passo:** le risposte di Fede su questi tre punti; poi, quando si comincia l'epoca 3 nel gioco, i sistemi comuni (campi del lotto, bilancio, zone) e i modelli dentro la simulazione, tappa per tappa.
+
 ## 03/12/2026 (pomeriggio) — prova di stile dell'Era dell'Antichità
 **Decisioni di Fede:** alla domanda "come sei messo coi modelli della seconda era?" (nessun modello dell'Antichità ancora; quelli dell'epoca 2 tutti fatti) e alla proposta di una prova di stile, "vai" (14:33).
 **Fatto** (Claude, tutto **P**, da guardare con Fede):

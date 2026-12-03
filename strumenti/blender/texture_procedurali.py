@@ -575,9 +575,10 @@ def mattoni_crudi(intonaco=False):
     img = img * (1 - 0.15 * colature)
     if not intonaco:
         return np.clip(img, 0, 1)
-    # Intonaco di calce e argilla chiara sopra: steso a mano, con le crepe, e a chiazze caduto dove
-    # si vedono i mattoni sotto.
-    calce = np.array([0.86, 0.80, 0.68])
+    # Intonaco d'argilla depurata sopra (verificato il 03/12/2026: a Marzabotto e nelle case etrusche
+    # i mattoni crudi erano rivestiti d'argilla cruda, non di calce, che arriva più tardi): steso a
+    # mano, color terra chiara, con le crepe, e a chiazze caduto dove si vedono i mattoni sotto.
+    calce = np.array([0.80, 0.69, 0.53])
     stesa = calce * (0.9 + 0.16 * fbm(L, 5, 5, 85)[..., None] + 0.05 * (fine[..., None] - 0.5))
     tono = np.clip((fbm(L, 3, 3, 86) - 0.5) * 2.5, -1, 1)[..., None]
     stesa = stesa * (1 + 0.05 * tono) + np.array([0.06, 0.03, -0.01]) * np.clip(tono, 0, 1)
@@ -593,7 +594,7 @@ def mattoni_crudi(intonaco=False):
     return np.clip(img, 0, 1)
 
 
-def intonaco_calce():
+def intonaco_argilla():
     return mattoni_crudi(intonaco=True)
 
 
@@ -646,11 +647,12 @@ def ciottoli():
     return np.clip(sasso * (1 - giunto) + malta * giunto, 0, 1)
 
 
-def selenite():
+def selenite(tinta_base=(0.70, 0.70, 0.69), seme=100, brilli_quota=0.25, ocra_forza=0.35):
     """Blocchi squadrati di selenite (il gesso cristallino dei colli), a secco: quattro corsi per
-    ripetizione, blocchi di lunghezza diversa sfalsati; grigio chiaro con i riflessi del cristallo,
-    vene, macchie ocra e il bordo di ogni blocco appena smussato."""
-    rng = np.random.default_rng(100)
+    ripetizione, blocchi di lunghezza diversa sfalsati; grigio chiaro lattiginoso (la "lucentezza
+    lattiginosa" da cui il nome, verificato il 03/12/2026) con i riflessi del cristallo, vene, poche
+    macchie ocra e il bordo di ogni blocco appena smussato. Con altri colori fa l'arenaria."""
+    rng = np.random.default_rng(seme)
     L = LATO
     corsi = 4
     h = L / corsi
@@ -668,7 +670,7 @@ def selenite():
         x0 = 0
         for j, lj in enumerate(lung):
             tono = rng.uniform(0.86, 1.08)
-            tinta = np.array([0.64, 0.63, 0.60]) * tono + np.array([0.04, 0.02, -0.02]) * rng.uniform(-1, 1.5)
+            tinta = np.array(tinta_base) * tono + np.array([0.04, 0.02, -0.02]) * rng.uniform(-1, 1.5)
             fu = ((xx - sfasa - x0) % L) / lj
             dentro = (fu < 1) & (yy >= k * h) & (yy < (k + 1) * h)
             fv = (yy - k * h) / h
@@ -681,18 +683,79 @@ def selenite():
     img = img * (0.86 + 0.22 * n + 0.07 * (fine - 0.5))[..., None]
     img = img * (1 - 0.07 * np.clip(1 - vene / 0.04, 0, 1))[..., None]
     # Riflessi del cristallo: puntini chiari sparsi.
-    brilli = (np.random.default_rng(104).random((L, L)) > 0.994) * 0.25
+    brilli = (np.random.default_rng(104).random((L, L)) > 0.994) * brilli_quota
     img = img + brilli[..., None]
-    ocra = np.clip((fbm(L, 5, 4, 105) - 0.5) * 3.0, 0, 1)[..., None] * 0.6
+    ocra = np.clip((fbm(L, 5, 4, 105) - 0.5) * 3.0, 0, 1)[..., None] * ocra_forza
     img = img * (1 - ocra) + img * np.array([1.05, 0.9, 0.72]) * ocra
     # Colature scure dell'acqua sotto i giunti dei corsi.
     colature = np.clip((rumore_anisotropo(L, 36, 3, 106) - 0.58) * 3, 0, 1) * (0.4 + 0.6 * ((yy % h) / h))
-    img = img * (1 - 0.18 * colature)[..., None]
+    img = img * (1 - 0.07 * colature)[..., None]
     return np.clip(img, 0, 1)
 
 
-TEXTURE_ANTICHITA = [("tegole", tegole), ("mattoni_crudi", mattoni_crudi), ("intonaco_calce", intonaco_calce),
-                     ("ciottoli", ciottoli), ("selenite", selenite)]
+def arenaria():
+    """Blocchi di arenaria dei colli (la pietra delle stele e dei basamenti): giallo grigia, granulosa,
+    senza i riflessi della selenite."""
+    img = selenite(tinta_base=(0.70, 0.61, 0.46), seme=110, brilli_quota=0.0, ocra_forza=0.5)
+    grana = np.random.default_rng(111).random((LATO, LATO))[..., None]
+    return np.clip(img * (0.94 + 0.12 * grana), 0, 1)
+
+
+def fregio_dipinto():
+    """Lastre di cotto dipinte del rivestimento dei templi (rosso d'ocra, nero, bianco, un po' di blu
+    egizio: i colori trovati al tempio di Marzabotto, verificato il 03/12/2026). La texture copre
+    l'altezza di una lastra (v da 0 in basso a 1 in alto) e quattro lastre in larghezza: in basso il
+    listello nero, la fascia a scacchiera, la fascia rossa con le linguette bianche e nere, in alto
+    la cornice bianca e blu."""
+    L = LATO
+    img = np.zeros((L, L, 3))
+    yy, xx = np.mgrid[0:L, 0:L].astype(float)
+    v = 1 - yy / L     # 0 in basso
+    rosso, nero, bianco, blu = np.array([0.62, 0.22, 0.14]), np.array([0.12, 0.10, 0.09]), np.array([0.86, 0.80, 0.68]), np.array([0.24, 0.34, 0.48])
+    img[:] = rosso
+    def fascia(a, b, col):
+        m = (v >= a) & (v < b)
+        img[m] = col
+    fascia(0.0, 0.08, nero)
+    # Scacchiera nera e bianca.
+    m = (v >= 0.10) & (v < 0.30)
+    sc = ((xx // (L / 32)).astype(int) + ((v - 0.10) // 0.10).astype(int)) % 2 == 0
+    img[m & sc] = nero; img[m & ~sc] = bianco
+    fascia(0.30, 0.33, nero)
+    # Linguette: archetti bianchi e neri alternati sul rosso.
+    m = (v >= 0.36) & (v < 0.74)
+    passo = L / 16
+    u = (xx % passo) / passo
+    k = (xx // passo).astype(int)
+    t = (v - 0.36) / 0.38                      # 0-1 dentro la fascia
+    cima = np.clip((t - 0.55) / 0.4, 0, 1)      # la linguetta si arrotonda in alto
+    dentro = (np.abs(u - 0.5) < 0.36 * np.sqrt(np.clip(1 - cima ** 2, 0, 1))) & (t > 0.06) & (t < 0.95)
+    img[m & dentro & (k % 2 == 0)] = bianco
+    img[m & dentro & (k % 2 == 1)] = nero
+    fascia(0.76, 0.80, bianco)
+    fascia(0.80, 0.92, blu)
+    fascia(0.92, 1.01, bianco)
+    # Il colore steso a mano e il cotto che affiora.
+    n = fbm(L, 8, 4, 120)
+    img = img * (0.88 + 0.2 * n)[..., None]
+    consumato = np.clip((fbm(L, 6, 4, 121) - 0.66) * 4, 0, 1)[..., None]
+    return np.clip(img * (1 - consumato) + np.array([0.70, 0.42, 0.28]) * consumato, 0, 1)
+
+
+def tela():
+    """Tela di lino delle tende del mercato, chiara con le righe d'ocra rossa."""
+    L = LATO
+    yy, xx = np.mgrid[0:L, 0:L].astype(float)
+    trama = 0.94 + 0.06 * np.sin(xx * 1.3) * np.sin(yy * 1.3)
+    img = np.array([0.82, 0.76, 0.62]) * (trama * (0.9 + 0.16 * fbm(L, 6, 4, 130)))[..., None]
+    righe = ((xx // (L / 8)).astype(int) % 2 == 0) & ((xx % (L / 8)) < L / 20)
+    img[righe] = img[righe] * np.array([0.82, 0.42, 0.30]) / 0.82
+    return np.clip(img, 0, 1)
+
+
+TEXTURE_ANTICHITA = [("tegole", tegole), ("mattoni_crudi", mattoni_crudi), ("intonaco_argilla", intonaco_argilla),
+                     ("ciottoli", ciottoli), ("selenite", selenite), ("arenaria", arenaria),
+                     ("fregio_dipinto", fregio_dipinto), ("tela", tela)]
 
 
 TEXTURE_PROTOURBANO = [("intonaco", intonaco), ("terra", terra)]
