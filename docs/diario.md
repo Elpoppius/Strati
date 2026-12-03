@@ -2,6 +2,15 @@
 
 Voci più recenti in cima.
 
+## 03/12/2026 (pomeriggio, 4) — l'Era dell'Antichità definita sulla carta
+**Decisioni di Fede** (16:40, alla lista delle decisioni dell'Antichità): 1. nomi: "l'impero" e "i signori della pianura" sì, "le genti d'oltralpe" no ("è una zona reale"): **le genti al di là delle montagne**; 2. gruppi dell'epoca 3: grandi famiglie, cittadini, sacerdoti, non cittadini; 3. non cittadini senza voce con il peso latente, chi non è libero come parte più bassa dei non cittadini, tono dei pilastri; 4. colonie, tempio sul luogo sacro o altrove, guerre con le città vicine; 5. sensibilità emergenti (espansione e lusso; sicurezza e sacro nuovo); 6. durata 60–90 minuti; 7. traguardi; 8. evento soglia 3 (presagi, esiti, transizione); 9. meccaniche dell'epoca 4; 10. il crollo **da capire più avanti**. Poi: "Scelte effettuate, procedi a definire e delineare la seconda era".
+**Fatto** (Claude):
+- `era-antichita.md`: le proposte diventano decisioni con la data; cronologia con le date verificate (Felsina ai Boi nei primi decenni del IV secolo; colonia del 189 a.C. di circa 3000 coloni; teatro dei primi decenni del I secolo a.C.; acquedotto augusteo di circa 21 km; incendio del 53 d.C.; mura di selenite); nuovo § 4b sui gruppi e su chi non ha voce; § 9 durata e traguardi (abitanti a fine epoca 3 da circa 2.000 a circa 8.000, a fine epoca 4 da circa 5.000 a circa 15.000, con le stime da cui vengono); § 10 resta solo il crollo.
+- `epoca3-proposte.md` completato: chi non è libero, i quattro gruppi e come passano le chiavi del consenso, sensibilità emergenti (§ 2.9), decisioni del giorno (§ 9); tappa del 350 "Le genti al di là delle montagne".
+- **Nuovo `epoca4-proposte.md`**: cosa diventa ogni cosa, evento soglia 3 in dettaglio (presagi dal 300 a.C., domanda fra il 225 e il 190, allearsi/aspettare/resistere, quattro esiti con i loro effetti, transizione), meccaniche (favore dell'impero, manutenzione e degrado, debito e curatore, notabili che pagano, centuriazione con centurie da 710 m, reticolo sulla città vecchia, insulae e incendi, svago, via consolare, cittadinanza dell'impero a tappe, gruppi, sensibilità), sinergie, politiche, tappe con le date di Bologna (189 e 187 a.C., 88 a.C., 25 a.C., 53, 120, 212, 275, 350 d.C.), edifici con la tappa, quattro domande per Fede quando si arriva lì.
+- `era-origini.md`: "al di là delle montagne" al posto di "d'oltralpe" fra i nomi delle genti.
+**Prossimo passo:** con l'Antichità definita, la scelta del lavoro: le prove di Fede al PC sull'epoca 2 (A), la velocità con città grandi (B), poi i sistemi comuni dell'epoca 3 (campi del lotto, bilancio, zone) per mettere in gioco i modelli già pronti.
+
 ## 03/12/2026 (pomeriggio, 3) — mura dell'epoca 3, fornace, porto più grande
 **Decisioni di Fede** (16:19): le mura di selenite sono per un'epoca successiva; il nome resta "Fornace"; il porto si allarga.
 **Fatto** (Claude):

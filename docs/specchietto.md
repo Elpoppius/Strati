@@ -9,7 +9,8 @@
 | `epoche-future.md` | sistemi che attraversano le epoche, identità e regime, proprietà, vita delle costruzioni, dinamica calda, sottosuolo, schema delle dinamiche e sinergie |
 | `era-origini.md` | Villaggio e Abitato protourbano in dettaglio |
 | `epoca2-proposte.md` | Epoca 2 (27/11/2026): evoluzioni di gioco, sinergie, edifici, scheda del fabbro (tutto approvato da Fede, **D**; i numeri sono proposte), case che si sviluppano sulla via (**D**), modelli |
-| `era-antichita.md` | Città-stato e Città imperiale in dettaglio |
+| `era-antichita.md` | Città-stato e Città imperiale in dettaglio; dal 03/12/2026 quasi tutto **D** (nomi: l'impero, le genti al di là delle montagne, i signori della pianura; quattro gruppi dell'epoca 3 e i non cittadini; durata e traguardi § 9); il crollo da capire |
+| `epoca4-proposte.md` | Epoca 4 (03/12/2026): evento soglia 3 (allearsi, aspettare, resistere; quattro esiti), favore dell'impero, manutenzione, debito e curatore, notabili, centuriazione, reticolo sulla città vecchia, tappe con le date di Bologna, edifici; principi **D**, numeri e tappe **P** |
 | `asset.md` § Prova di stile dell'Antichità | Modelli dell'epoca 3: case a corte, mura e porta, tempio, domus, fornace, mercato, osteria, cisterna, porto, magazzini, cava, assemblee, cippi, necropoli (03/12/2026; modelli **D** per fiducia di Fede, colori verificati in rete: intonaco d'argilla, non calce). **D** (Fede, 03/12): mura di selenite all'epoca 4, in epoca 3 mura di mattoni crudi su ciottoli (**D**, "ottimo"); "Fornace"; porto su due lotti per tre |
 | `epoca3-proposte.md` | Epoca 3 (01/12/2026; le sei scelte del § 8 **D**, il resto **P**): cosa diventa ogni cosa dell'abitato, meccaniche (cittadinanza, reticolo, bilancio, mura, tempio, colonie, città vicine), politiche, tappe, edifici delle epoche 3 e 4 con chi li fa e quanto occupano |
 | `edifici-per-epoca.md` | catalogo degli edifici per categoria di gioco, con lo scopo |

@@ -31,7 +31,7 @@ La mappa è un archetipo pedecollinare emiliano; la cronologia di riferimento è
 ## 3. Nomenclatura
 - **[Deciso, 25/11/2026]** Le popolazioni si chiamano dal luogo o da ciò che fanno, mai con un nome etnico (come le epoche, che prendono il nome dal tipo di città). La parola generale è **genti**.
 - **La nostra gente** prende il nome del villaggio: alla fondazione il giocatore dà un nome al luogo ("la gente di [nome]"); i nomi dei luoghi restano come strato nelle epoche dopo.
-- **Gli altri** si chiamano dal luogo: genti dei colli, della pianura, del fiume, dei laghi, del mare, d'oltralpe. Chi arriva resta "gli stranieri". Nella seconda epoca anche da ciò che portano: le genti del rame, i mercanti dell'ambra, i signori dei cavalli.
+- **Gli altri** si chiamano dal luogo: genti dei colli, della pianura, del fiume, dei laghi, del mare, al di là delle montagne ("oltralpe" no: è una zona reale, Fede, 03/12/2026). Chi arriva resta "gli stranieri". Nella seconda epoca anche da ciò che portano: le genti del rame, i mercanti dell'ambra, i signori dei cavalli.
 - **Regola:** nei testi del gioco niente nomi di culture archeologiche o di popoli (Villanoviani, Etruschi, Celti…); nei documenti e nei commenti del codice si possono citare.
 
 ## 4. Epoca 1 — Il villaggio

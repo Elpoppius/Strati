@@ -1,6 +1,6 @@
 # Epoca 3, la città-stato: proposte
 
-*Scritto il 01/12/2026, su richiesta di Fede ("Successivamente: edifici e meccaniche di epoca 3; lista di edifici da introdurre nella era successiva; politiche da discutere"). Sul modello di `epoca2-proposte.md`. Le decisioni già prese stanno in `era-antichita.md` (segnate **[Deciso]**). **Le sei scelte del § 8 sono approvate da Fede (01/12/2026)**; il resto è proposta di Claude per i numeri e i dettagli, salvo dove è scritto **D**. Il lavoro in ordine sta in `todo.md` ("Era dell'Antichità").*
+*Scritto il 01/12/2026, completato il 03/12/2026 con le decisioni di Fede (gruppi, non cittadini, colonie, tempio, guerre, sensibilità, durata, traguardi: § 9), su richiesta di Fede ("Successivamente: edifici e meccaniche di epoca 3; lista di edifici da introdurre nella era successiva; politiche da discutere"). Sul modello di `epoca2-proposte.md`. Le decisioni già prese stanno in `era-antichita.md` (segnate **[Deciso]**). **Le sei scelte del § 8 sono approvate da Fede (01/12/2026)**; il resto è proposta di Claude per i numeri e i dettagli, salvo dove è scritto **D**. Il lavoro in ordine sta in `todo.md` ("Era dell'Antichità").*
 
 **Vincoli già decisi che valgono qui (D):** il tempo passa un anno alla volta; il reticolo resta sulla griglia dei lotti da 20 m, con le case girate a caso di un quarto; il ritmo di un'epoca viene dalle **tappe storiche** (Fede, 01/12/2026, per l'epoca 2); le fasce del bilanciamento (`proiezioni.md`): attese al più 200 anni, stallo al più 10%, 8–25 cose da fare o da scoprire ogni mille anni, sfida 5–20%; niente nomi di popoli nei testi del gioco.
 
@@ -28,7 +28,8 @@
 - La scelta dell'evento soglia 2 fissa il punto di partenza; durante l'epoca si cambia con la **politica della cittadinanza** (§ 4). Allargarla sposta "chi decide" verso molti e scontenta le grandi famiglie; restringerla le accontenta e fa salire il peso latente.
 - Quando il peso latente supera una soglia arriva la crisi: un **Signore della città** prende il potere con l'appoggio del popolo (D, `era-antichita.md`).
 - Si vede sulla mappa: una mappa tematica "Chi abita dove" (cittadini, non cittadini, grandi famiglie).
-- **(?) Domanda aperta (D, `era-antichita.md` § 9):** come rappresentare chi non è libero. Proposta: niente di esplicito nei testi del gioco; i non cittadini sono un unico gruppo "senza voce", con il loro lavoro e il loro peso, nel tono serio e non moralista dei pilastri.
+- **Chi non è libero (D, 03/12/2026, `era-antichita.md` § 4b):** non è un gruppo a parte ma la parte più bassa dei non cittadini; si vede nei lavori (cava, fornace, porto, campi delle grandi famiglie) e nella mappa "Chi abita dove". Il peso latente porta, se sale troppo, a fughe, rivolta o il Signore della città. A schermo: "chi non è cittadino", "chi lavora per altri", "chi non è libero"; nessun giudizio.
+- **I quattro gruppi (D, 03/12/2026):** grandi famiglie, cittadini, sacerdoti (contano nel consenso, con pesi diversi) e non cittadini (peso latente). Le chiavi del consenso dell'epoca 2 passano così: "anziani" (eminenti) → grandi famiglie; "famiglie" (comuni) → cittadini, o non cittadini se restano fuori; "sacerdote" → sacerdoti.
 
 ### 2.2 Il reticolo e la città vecchia
 - Strumento **Reticolo**: si traccia un asse (la direzione) e il reticolo si allinea alla griglia dei lotti; il **modulo dell'isolato** è di **2 × 3 lotti** (40 × 60 m, vicino alle insulae di Marzabotto). I lotti del reticolo si **assegnano** (§ 4, politica dei lotti) e si riempiono solo se c'è domanda (D: le regole permettono, non costruiscono).
@@ -48,15 +49,21 @@
 ### 2.5 Le mura e la cava
 - Le mura si costruiscono sulla linea del recinto o su una linea nuova; costano pietra della **cava** (la mappa ha i gessi) e anni di lavoro. Proteggono dalle guerre, ma **limitano la crescita**: quando il dentro è pieno, la pressione trova spazio fuori (borgo fuori dalle mura, D come principio).
 
-### 2.6 Il tempio sul luogo sacro
+### 2.6 Il tempio sul luogo sacro (D, 03/12/2026)
 - **Sul luogo sacro:** costa di più (il sito è stretto, va rifatto), ma somma la memoria del luogo e piace ai sacerdoti. **Altrove:** costa meno e si sceglie il posto (sulla piazza), ma il luogo sacro vecchio resta come rovina e per un po' il sacerdote lo rimpiange.
 - Complesso **piazza + tempio + porta** (D): insieme alzano decoro e legittimità più che separati.
 
-### 2.7 Le colonie
+### 2.7 Le colonie (D, 03/12/2026)
 - Quando la città è piena (abitanti oltre i lotti) e la politica "città piena" è **colonia**, una parte dei cittadini parte: la città perde abitanti e braccia, guadagna un **legame di scambio** (più mercato) e alleggerisce il peso latente se partono i non cittadini promessi di terra (proposta). Prende il posto di "Emigrare".
 
-### 2.8 Le città vicine
+### 2.8 Le città vicine (D, 03/12/2026)
 - Come le scorrerie del villaggio: rischio = ricchezza visibile × confini contesi × (1 − difesa), con i segni prima. Difendono **mura**, **coesione** e le armi del fabbro. Si governano con la politica **Le città vicine** (§ 4). Un'alleanza riuscita apre il mercato; una guerra persa costa tributi per anni.
+
+### 2.9 Le sensibilità emergenti: espansione e lusso (D, 03/12/2026)
+- Crescono da sole con la ricchezza (moneta, mercato, domus) e con le vittorie: sono la spinta che prepara l'impero.
+- **Lusso:** le grandi famiglie vogliono domus, decoro e beni del mercato; se non li hanno perdono umore, se li hanno la disuguaglianza si vede sulla mappa.
+- **Espansione:** i cittadini e le grandi famiglie chiedono terra (colonie, guerre per i confini). Una città che si allarga attira l'impero prima (presagi più vicini).
+- Si leggono nel pannello dell'identità come due barre "verso dove va la città" (proposta per la grafica).
 
 ## 3. Sinergie
 | Sistema | Ha bisogno di | Dà | Costa o rischia | Si lega a |
@@ -100,7 +107,7 @@ L'epoca va dall'evento soglia 2 (dal 750 al 600 a.C., prima se i casali sono ent
 | 500 | **Il reticolo** (come a Marzabotto) | canalette e cisterna, seconda densità, strade lastricate |
 | 450 | **La moneta** | bilancio in moneta, porto fluviale, magazzini pubblici |
 | 400 | **Le mura** | cava, mura (di mattoni crudi su zoccolo di ciottoli, approvate da Fede; quelle di selenite sono per un'epoca successiva: Fede, 03/12/2026), politica Le città vicine (guerre) |
-| 350 | **Le genti d'oltralpe** (dominio di altre genti) | cambio dei gruppi dominanti: un evento grande che rimescola grandi famiglie e cittadini; necropoli |
+| 350 | **Le genti al di là delle montagne** (dominio di altre genti; nome deciso da Fede il 03/12/2026: "oltralpe" no, è una zona reale) | cambio dei gruppi dominanti: un evento grande che rimescola grandi famiglie e cittadini; necropoli |
 | 300 | **La città piena** | colonie, politica Città piena |
 | dal 300 | presagi dell'impero | eserciti che passano, strade che avanzano (evento soglia 3) |
 
@@ -132,7 +139,7 @@ Dal catalogo (`edifici-per-epoca.md`), con chi li fa e quanto occupano. *(sponta
 | Tempio | Sacro | giocatore | 2 × 2 | culto civico, legittimità (§ 2.6) | +30 anni |
 | Piazza, area pubblica | Vita pubblica | zona riservata | zona | coesione, mercato, assemblee, valore attorno | +30 anni |
 | **Luogo delle assemblee** (dal catalogo 1–3, da estendere al 3) | Governo | giocatore | 2 × 2 o in piazza | dove si decide: più è grande, più decidono molti | La città si dà leggi |
-| Sepolture, necropoli | Sacro | zona fuori dal confine sacro | zona | memoria delle famiglie, strato nel sottosuolo | Le genti d'oltralpe |
+| Sepolture, necropoli | Sacro | zona fuori dal confine sacro | zona | memoria delle famiglie, strato nel sottosuolo | Le genti al di là delle montagne |
 
 ### Epoca 4
 | Edificio | Categoria | Chi | Lotti | Scopo e cosa muove |
@@ -168,3 +175,16 @@ Dal catalogo (`edifici-per-epoca.md`), con chi li fa e quanto occupano. *(sponta
 4. La **scaletta delle tappe** del § 5.
 5. Gli **edifici nuovi** (fornace, magazzini pubblici, confine sacro; il luogo delle assemblee esteso all'epoca 3) e le **misure in lotti**.
 6. **Bilancio:** tributi in natura prima e moneta poi, o moneta subito.
+
+## 9. Decisioni del 03/12/2026
+**Fede, 16:40** (alla lista delle decisioni dell'Antichità: "1 – Oltralpe no, è una zona reale: genti al di là delle montagne. Resto ok"; 2–9 ok; 10 da capire poi; "Scelte effettuate, procedi a definire e delineare la seconda era"):
+1. Nomi: **l'impero**; **le genti al di là delle montagne**; **i signori della pianura**.
+2. Gruppi: grandi famiglie, cittadini, sacerdoti, non cittadini (§ 2.1, `era-antichita.md` § 4b).
+3. Non cittadini e chi non è libero come sopra (§ 2.1).
+4. Colonie, tempio sul luogo sacro o altrove, guerre con le città vicine (§ 2.6–2.8).
+5. Sensibilità emergenti: espansione e lusso (§ 2.9).
+6. Durata: 60–90 minuti per il giocatore medio (`era-antichita.md` § 9).
+7. Traguardi della taratura (`era-antichita.md` § 9): abitanti a fine epoca da circa 2.000 (casual) a circa 8.000 (bravo).
+8–9. Evento soglia 3 e meccaniche dell'epoca 4: in `epoca4-proposte.md`.
+10. Il crollo: da capire più avanti.
+

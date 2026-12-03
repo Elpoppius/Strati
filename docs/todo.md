@@ -370,12 +370,12 @@ Solo documenti, senza toccare codice o modelli (richiesta di Fede).
 3. [x] Divisione eminenti/comuni all'inizio dell'epoca 2: il prestigio conta dall'epoca 2 (Fede, 01/12), con una soglia minima.
 4. [ ] Prestazioni con migliaia di abitanti e centinaia di edifici: case, traffico, figure (tetto e scala delle figure da rivedere).
 
-### 1. [ ] Sulla carta, prima del codice
-1. [~] `epoca3-proposte.md` sul modello di `epoca2-proposte.md` (**scritto il 01/12**; le sei scelte del § 8 approvate da Fede alle 10:48): evoluzioni dal protourbano, meccaniche, sinergie, politiche, tappe, edifici delle epoche 3 e 4, ordine di lavoro. Poi `epoca4-proposte.md`.
-2. [ ] **(?)** Conferma delle **[Proposta]** di `era-antichita.md`: sensibilità emergenti, gruppi (grandi famiglie, sacerdoti), le sei meccaniche dell'epoca 3, nomi del potere esterno ("l'impero", "le genti d'oltralpe", "i signori della pianura"), esiti e transizione dell'evento soglia 3, meccaniche dell'epoca 4, vulnerabilità e transizione del crollo.
-3. [ ] **(?)** Domande aperte (§ 9): i non cittadini senza diritti (servitù compresa) come gruppo con lavoro e senza voce, nel tono dei pilastri; durata delle due epoche in passi e minuti.
+### 1. [x] Sulla carta, prima del codice (03/12/2026; resta solo il crollo, da capire più avanti)
+1. [x] `epoca3-proposte.md` (scritto il 01/12, completato il 03/12 con le decisioni di Fede, § 9) e **`epoca4-proposte.md`** (scritto il 03/12/2026: evento soglia 3 in dettaglio, meccaniche, gruppi, sinergie, politiche, tappe con le date di Bologna, edifici; le quattro domande del § 10 quando si arriva all'epoca 4).
+2. [x] Conferma delle proposte di `era-antichita.md` (Fede, 03/12/2026 16:40): tutto ok, con "le genti al di là delle montagne" al posto di "le genti d'oltralpe" (zona reale); il crollo (vulnerabilità e transizione) **da capire più avanti** (`era-antichita.md` § 10).
+3. [x] Non cittadini e chi non è libero (`era-antichita.md` § 4b) e durata (60–90 minuti per epoca, § 9): decisi il 03/12/2026.
 4. [x] Scala del reticolo: **reticolo fisso** sulla griglia dei lotti da 20 m, meno omogeneo con le case girate a caso di un quarto (Fede, 01/12; le case ruotate sono già nell'abitato). Resta da disegnare l'isolato (quanti lotti) nell'epoca 3.
-5. [ ] **(?)** Traguardi dell'Antichità, come `era-origini.md` § 9: pause, notifiche, bilancio, tensione tra i gruppi, quanto grande la città per profilo.
+5. [x] Traguardi dell'Antichità (`era-antichita.md` § 9, 03/12/2026): pause 4–6, notifiche rosse 3–4, abitanti a fine epoca 3 da circa 2.000 a circa 8.000, a fine epoca 4 da circa 5.000 a circa 15.000 (stime dalle fonti).
 6. [x] Evento soglia 2 (fatto nel gioco con la voce J.10, 03/12/2026; regole in `prototipo0-godot.md`) (`era-origini.md` § 7 ha solo finestra e dilemma): condizione d'innesco, presagi, esiti della cittadinanza, riepilogo.
 
 ### 1b. [~] Modelli dell'Antichità
