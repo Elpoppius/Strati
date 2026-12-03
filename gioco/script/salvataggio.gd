@@ -19,7 +19,7 @@ const CARTELLA_RISERVA := "user://salvataggi"
 ## Salvataggi automatici tenuti (i più vecchi si cancellano).
 const AUTOMATICI := 3
 ## Variabili della simulazione che non si salvano: riferimenti alla scena.
-const ESCLUSE_SIM := ["dati", "alberi", "albero_presente", "bosco_presente", "misura_tempi", "tempi"]
+const ESCLUSE_SIM := ["dati", "alberi", "albero_presente", "bosco_presente", "misura_tempi", "tempi", "prova_bosco"]
 
 ## Cartella usata (vuota finché non si è salvato o letto). Nelle verifiche si può cambiare.
 static var cartella_voluta := ""

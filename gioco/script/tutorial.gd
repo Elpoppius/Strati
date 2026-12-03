@@ -227,6 +227,8 @@ const SCHEDE := {
 		"domanda": "Dove va un pozzo?",
 		"dettaglio": "Edifici › Pozzo (W): occupa quattro lotti, costa 30 di legna e tre anni di lavoro. Le case dentro il recinto a meno di 150 m dal pozzo si ammalano la metà per le case fitte. Ne bastano tre, lontani fra loro, per tutto l'abitato.",
 		"avviso": "Pozzo (W): acqua pulita per le case fitte.",
+		"tipo": "azione",
+		"passo": "Scava un pozzo fra le case dentro il recinto (W).",
 	},
 	"granaio_comune": {
 		"titolo": "Il granaio comune",
@@ -234,6 +236,8 @@ const SCHEDE := {
 		"domanda": "Cosa cambia con il granaio comune?",
 		"dettaglio": "Edifici › Granaio comune (A): va dentro il recinto, occupa quattro lotti, costa 60 di legna e sei anni di lavoro. Le scorte si guastano la metà, le razzie non le toccano, e un abitato con le scorte al sicuro attira i casali. Quando è finito si decide chi ne tiene le chiavi.",
 		"avviso": "Granaio comune (A): le scorte di tutti, dentro il recinto.",
+		"tipo": "azione",
+		"passo": "Costruisci il granaio comune dentro il recinto (A).",
 	},
 	"granaio_chiavi": {
 		"titolo": "Le chiavi del granaio",
@@ -249,6 +253,8 @@ const SCHEDE := {
 		"domanda": "Cosa fa il santuario?",
 		"dettaglio": "Edifici › Santuario (S): fai clic sul luogo sacro. Costa 50 di legna e sei anni di lavoro. Il sacerdote è più contento e i suoi presagi più chiari; le famiglie eminenti ne traggono prestigio; da lontano si viene a vederlo, e i casali sono più attratti dall'abitato.",
 		"avviso": "Santuario (S): si alza sul luogo sacro.",
+		"tipo": "azione",
+		"passo": "Alza il santuario sul luogo sacro (S).",
 	},
 	# Età del bronzo: ponte, approdo, scambio al guado, mercanti (voce J.5, 02/12/2026; ok di Fede,
 	# testi di Claude).
@@ -258,6 +264,8 @@ const SCHEDE := {
 		"domanda": "Dove va il ponte?",
 		"dettaglio": "Edifici › Ponte (D): fai clic dove un sentiero o una strada attraversa un torrente. Costa 40 di legna e cinque anni di lavoro. Finito, le terre oltre il torrente contano come vicine: i campi lungo il sentiero rendono come di qua.",
 		"avviso": "Ponte (D): sui guadi dei torrenti.",
+		"tipo": "azione",
+		"passo": "Getta un ponte su un guado (D).",
 	},
 	"approdo": {
 		"titolo": "L'approdo",
@@ -265,6 +273,8 @@ const SCHEDE := {
 		"domanda": "Cosa dà l'approdo?",
 		"dettaglio": "Edifici › Approdo: fai clic su un capanno da pesca sul fiume (non sui torrenti). Costa 30 di legna e quattro anni di lavoro. Il capanno pesca fino a metà in più, e le barche dei mercanti portano un quarto di metallo in più.",
 		"avviso": "Approdo: un capanno sul fiume diventa porto.",
+		"tipo": "azione",
+		"passo": "Fai un approdo a un capanno da pesca sul fiume (Edifici › Approdo).",
 	},
 	"scambio": {
 		"titolo": "Lo scambio al guado",
@@ -272,6 +282,8 @@ const SCHEDE := {
 		"domanda": "Cosa porta lo scambio?",
 		"dettaglio": "Edifici › Scambio al guado: a meno di 200 m da un ponte o da un approdo finito, su quattro lotti. Costa 50 di legna e cinque anni di lavoro. Il metallo arriva tre volte tanto (un secondo fabbro avrà di che lavorare), le eminenti si arricchiscono e l'abitato attira di più. Ma la ricchezza si vede: un terzo di scorrerie in più, e ogni tanto una febbre portata da fuori.",
 		"avviso": "Scambio al guado: metallo e ricchezza, ma razzie e febbri.",
+		"tipo": "azione",
+		"passo": "Apri lo scambio vicino a un ponte o a un approdo (Edifici › Scambio al guado).",
 	},
 	# Terramare (voce J.7, 02/12/2026; ok di Fede, testi di Claude).
 	"recinto_bestiame": {
@@ -280,6 +292,55 @@ const SCHEDE := {
 		"domanda": "Cosa dà il recinto del bestiame?",
 		"dettaglio": "Edifici › Recinto del bestiame: su quattro lotti, 60 di legna e cinque anni. La mandria può crescere di 30 capi e le famiglie eminenti ne traggono prestigio. Le razzie cercano le mandrie grandi; se il recinto sta dentro il recinto difeso, i capi rubati sono la metà. Dalle terramare, anche i campi arati a strisce rendono un decimo in più, e il suolo dell'abitato comincia a salire: le case si rifanno sulle vecchie.",
 		"avviso": "Recinto del bestiame: le mandrie dei clan.",
+		"tipo": "azione",
+		"passo": "Pianta il recinto del bestiame (Edifici › Recinto del bestiame).",
+	},
+	# Il ciclo della terra (voce J.8, 03/12/2026; ok di Fede, testi di Claude).
+	"terra": {
+		"titolo": "La terra",
+		"testo": "La terra non è infinita: i campi arati senza riposo si stancano, il bosco tagliato non torna da solo, troppi capi pelano i pascoli.",
+		"domanda": "Come si salva la terra?",
+		"dettaglio": "Gestione › Cibo e risorse mostra la terra da 0 a 100. Sotto 60 i raccolti calano un poco; sotto 40 di più, e qualche famiglia parte. Dal 1200 a.C., se resta sotto 25 per trent'anni, l'abitato crolla. Rimedi: la politica del maggese (un terzo dei campi riposa), la risemina del bosco nelle legnaie, la politica delle mandrie (contenere i capi).",
+		"avviso": "La terra si stanca: maggese, risemina, meno capi.",
+		"tipo": "info",
+	},
+	# Altre novità dell'epoca 2 (03/12/2026, Fede: "tieni aggiornato anche il tutorial").
+	"attrazione": {
+		"titolo": "Il centro che attira",
+		"testo": "Un casale del contado chiede di entrare nell'abitato: dentro il recinto si sta più sicuri, e l'unione fa la forza.",
+		"domanda": "Cosa fa entrare i casali?",
+		"dettaglio": "I casali entrano quando l'abitato attira abbastanza: il recinto finito, la paura dopo una scorreria, il luogo sacro e il santuario, il granaio e il granaio comune, lo scambio, il Consiglio dei clan. Le febbri e le famiglie comuni scontente li tengono lontani, e più il casale è lontano meno sente il richiamo. Per entrare serve posto nelle zone dell'abitato: se manca, il casale aspetta e le famiglie comuni si spazientiscono. Gestione › Persone dice quanti casali ci sono e quanti chiedono di entrare.",
+		"avviso": "I casali chiedono di entrare: servono zone dell'abitato.",
+	},
+	"capo_guerra": {
+		"titolo": "Un capo per la guerra",
+		"testo": "Le scorrerie non finiscono. Le famiglie si chiedono se affidare la difesa a uno solo, difendersi tutti insieme o pagare i predoni.",
+		"domanda": "Cosa cambia con un capo?",
+		"dettaglio": "Con un capo le scorrerie portano via la metà e le armi del fabbro contano di più; le famiglie eminenti sono contente, le comuni meno. Ma se la guerra dura, il comando resta: dopo ottant'anni il potere scivola verso i pochi. Quando un capo muore, fuori dal recinto gli alzano un tumulo. Difendersi insieme costa un po' di raccolto e lascia il potere a tutti; pagare i predoni costa una parte delle scorte e compra qualche decennio di pace. Il capo depone il comando dopo una lunga pace.",
+		"avviso": "Le famiglie chiedono un capo per la guerra.",
+	},
+	"maggese": {
+		"titolo": "Il maggese",
+		"testo": "Una terra che non riposa mai si stanca: lasciare ogni anno una parte dei campi a riposo la fa riprendere.",
+		"domanda": "Quando conviene il maggese?",
+		"dettaglio": "Gestione › Politiche › Il maggese: un campo su tre riposa ogni anno, a turno. Si raccoglie meno, ma i campi arati stanchi si riprendono. Conviene quando la terra (Gestione › Cibo e risorse) scende; quando si è ripresa si può tornare a seminare tutto.",
+		"avviso": "Il maggese: far riposare i campi.",
+		"tipo": "azione",
+		"passo": "Apri Gestione › Politiche e guarda Il maggese: mettilo quando la terra si stanca.",
+	},
+	"mandria": {
+		"titolo": "Le mandrie",
+		"testo": "Le mandrie grandi sono ricchezza, ma troppi capi pelano i pascoli e la terra ne soffre.",
+		"domanda": "Come si tengono i pascoli?",
+		"dettaglio": "Gestione › Politiche › Le mandrie: \"Contenere\" tiene i capi sotto quanti il pascolo ne regge; meno carne, ma i pascoli si riprendono. \"Crescere\" lascia crescere la mandria quanto il pascolo permette, e oltre.",
+		"avviso": "Le mandrie: contenere i capi salva i pascoli.",
+	},
+	"crollo": {
+		"titolo": "Dopo il crollo",
+		"testo": "L'abitato si è svuotato: chi resta vive nei casali, le case dentro il recinto sono cadute e la terra le copre.",
+		"domanda": "Da dove si riparte?",
+		"dettaglio": "La terra si riprende piano: i campi abbandonati riposano, i pascoli ricrescono. Il recinto resta in piedi; le zone dell'abitato si riempiranno di nuovo quando i casali torneranno a sentirne il richiamo. Questa volta tieni d'occhio la terra in Gestione › Cibo e risorse: il maggese, la risemina e le mandrie contenute la salvano.",
+		"avviso": "Dopo il crollo: si riparte dai casali.",
 	},
 	"mercanti": {
 		"titolo": "I mercanti di passaggio",

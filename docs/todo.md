@@ -92,7 +92,7 @@ Fede: il villaggio che attira sì, il ritmo dalle tappe storiche, l'evento sogli
 5. [x] Tappa del **Bronzo antico** (2300 a.C.): **ponte** sui guadi (D), **approdo** ai capanni sul fiume, **scambio al guado** (se ci si è aperti) o **mercanti di passaggio** (02/12; ok di Fede, numeri **P**). Il guado senza ponte toglie ai campi oltre il torrente il vantaggio della via. Regole in `prototipo0-godot.md`, foto `docs/immagini/ponte-scambio-j5-02-12.jpg` e `modelli-bronzo-j5-02-12.jpg`. Da provare al PC.
 6. [x] **Capo di guerra**, con le razzie forti (02/12; ok di Fede, numeri **P**): dalla seconda scorreria dell'abitato la scelta fra capo, difesa comune e tributo; il capo che resta sposta il potere ai pochi, i capi morti lasciano i tumuli. Regole in `prototipo0-godot.md`. Da provare al PC.
 7. [x] Tappa delle **terramare** (1650 a.C.): recinto del bestiame, campi a strisce dell'aratro (+10%), **suolo che sale** (strati ogni 50 anni dentro il recinto) (02/12; ok di Fede, numeri **P**). Il suolo che sale non si vede ancora sulla mappa. Da provare al PC.
-8. [ ] **Il crollo** (dal 1200 a.C.): ciclo della terra al limite, leggibile, con i rimedi.
+8. [x] **Il crollo** (dal 1200 a.C.): ciclo della terra al limite (campi stanchi, bosco sparito, pascoli consumati), leggibile in Cibo e risorse, rimedi (maggese, mandrie contenute, risemina), crollo che svuota l'abitato e si riparte dai casali (03/12; ok di Fede, numeri **P**). Da provare al PC.
 9. [ ] Tappa dell'**età del Ferro** (950 a.C.): armi nuove, tumuli dei capi, casa del capo; presagi della città.
 10. [ ] **Evento soglia 2** "la città si dà leggi" (prima sulla carta: voce 1.6 dell'Antichità), anche prima del 700 a.C. con i casali entrati.
 

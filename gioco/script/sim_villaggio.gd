@@ -90,7 +90,7 @@ var bonus := {"anziani": 0.0, "famiglie": 0.0, "sacerdote": 0.0}
 ## con "aperta": il primo arrivo ferma il gioco una volta e la scelta diventa la regola.
 ## pericolo (scorrerie, decisione di Fede del 26/11/2026): cosa si fa ai segni di pericolo; si apre con
 ## i primi segni, che fermano il gioco una volta: la scelta di allora diventa la regola.
-var politiche := {"raccolto": "comune", "stranieri": "aperta", "affollati": "allargare", "pericolo": "avanti", "sorgenti": "caso"}
+var politiche := {"raccolto": "comune", "stranieri": "aperta", "affollati": "allargare", "pericolo": "avanti", "sorgenti": "caso", "maggese": "no", "mandria": "crescere"}
 const POLITICHE := {
 	"raccolto": ["comune", "famiglie"],
 	"stranieri": ["aperta", "caso", "chiusa"],
@@ -99,6 +99,9 @@ const POLITICHE := {
 	# Il presagio delle sorgenti come gli stranieri (Fede, 27/11/2026 sera, ripasso del ritmo): la
 	# prima volta si sceglie e la scelta diventa l'usanza; "caso" ferma il gioco ogni volta.
 	"sorgenti": ["razionare", "ignorare", "caso"],
+	# Il ciclo della terra (voce J.8, 03/12/2026): dalle terramare.
+	"maggese": ["no", "si"],
+	"mandria": ["crescere", "contenere"],
 }
 ## Ammodernamento tecnologico (decisione di Fede del 24/11/2026), nel blocco Gestione allo stesso
 ## livello delle politiche, diviso per settore: agricolo ora; viario, abitativo… più avanti. Attivo,
@@ -330,7 +333,7 @@ const TAPPE_EPOCA2 := [
 		"testo": ""},
 	{"nome": "Età del bronzo", "anno": -2300, "condizione": "", "anni_comunque": 0, "apre": ["santuario", "ponte", "approdo", "scambio"],
 		"testo": "Dalla valle arrivano bronzi migliori e mercanti più spesso; i villaggi vicini crescono e si cercano."},
-	{"nome": "Terramare", "anno": -1650, "condizione": "recinto", "anni_comunque": 300, "apre": ["recinto_bestiame"],
+	{"nome": "Terramare", "anno": -1650, "condizione": "recinto", "anni_comunque": 300, "apre": ["recinto_bestiame", "maggese", "mandria"],
 		"testo": "Gli abitati della pianura si chiudono dentro terrapieni e fossati, con le case fitte sugli impalcati e i campi tutto attorno."},
 	{"nome": "Età del ferro", "anno": -950, "condizione": "", "anni_comunque": 0, "apre": [],
 		"testo": "Arriva il ferro, più duro e più facile da trovare del bronzo: armi nuove, e capi che si fanno seppellire con le loro."},
@@ -741,7 +744,7 @@ var gia_carestia := false
 ## La zona agricola è piena (niente avviso: lo dice la mappa; decisione di Fede del 25/11/2026).
 var zona_piena := false
 var stat := {"carestie": 0, "flessioni": 0, "piene": 0, "siccita": 0, "fondazioni": 0, "presagi_letti": 0, "presagi_totali": 0, "abbandoni": 0, "febbri": 0, "segni": 0, "scorrerie": 0, "case_bruciate": 0}
-var storia := {"pop": [], "cibo": [], "salute": [], "legittimita": [], "abbondanza": [], "legna": [], "capi": []}
+var storia := {"pop": [], "cibo": [], "salute": [], "legittimita": [], "abbondanza": [], "legna": [], "capi": [], "terra": []}
 ## Cronaca: [{anno, testo, tipo ("", "buono", "allarme")}], la più recente in testa.
 ## Scala delle parole (Fede, 27/11/2026 sera: "una crisi è qualcosa di impattante, non una flessione,
 ## seppur grave"; "anche le piene vanno gestite"): "allarme" e gli avvisi rossi solo per ciò che pesa
@@ -1029,6 +1032,23 @@ func passo_fatto(c: String) -> bool:
 			return legnaie.any(func(l: Dictionary) -> bool: return risemina_legnaia(l))
 		"aratro":
 			return ammodernamenti["agricolo"] or campi_da_ammodernare() == 0
+		# Epoca 2, voci J.4–J.8.
+		"pozzo":
+			return not pozzi.is_empty()
+		"granaio_comune":
+			return granaio_comune.x >= 0.0
+		"santuario":
+			return santuario
+		"ponte":
+			return not ponti.is_empty()
+		"approdo":
+			return capanni.any(func(e: Dictionary) -> bool: return e.has("approdo"))
+		"scambio":
+			return scambio.x >= 0.0
+		"recinto_bestiame":
+			return recinto_bestiame.x >= 0.0
+		"maggese":
+			return politica("maggese") == "si"
 	return _guida_pronta.has(c)
 
 
@@ -1697,7 +1717,10 @@ func _pascola(lavorati: Dictionary) -> void:
 	var famiglie := politica("raccolto") == "famiglie"
 	# Ai segni di pericolo, con animali raccolti vicino alle case, la mandria non cresce.
 	var raccolti := in_allerta() and politica("pericolo") == "raccogliere"
-	if capi < portata_capi and not raccolti:
+	# La mandria contenuta (voce J.8): i capi non superano una parte del pascolo.
+	if politica("mandria") == "contenere" and sbloccato("mandria") and capi > portata_capi * MANDRIA_CONTENUTA:
+		capi = maxf(portata_capi * MANDRIA_CONTENUTA, capi * 0.9)
+	elif capi < portata_capi and not raccolti:
 		capi = minf(portata_capi, capi * (1.0 + (CRESCITA_CAPI_FAMIGLIE if famiglie else CRESCITA_CAPI)))
 	else:
 		# Più capi che erba (la zona si è ristretta): una parte si vende o si macella.
@@ -1932,6 +1955,163 @@ func costruisci_santuario(punto: Vector2) -> String:
 	return ""
 
 
+# ---------- il ciclo della terra e il crollo (voce J.8, 03/12/2026) ----------
+# Ok di Fede del 03/12/2026 (08:34) al riepilogo di Claude; deciso il 25/11/2026 (era-origini.md):
+# il crollo quando il ciclo della terra va oltre il limite, come per le terramare. Numeri di Claude (P).
+## La terra (0–100), dalle terramare: scende con i campi stanchi (`fatica_campi`: i campi arati
+## coltivati senza riposo), il bosco sparito dal contado (`bosco_perso`, senza risemina) e i pascoli
+## consumati (`fatica_pascoli`: troppi capi). Sotto 60 i raccolti calano un poco, sotto 40 di più e
+## qualche famiglia parte; dal 1200 a.C., sotto 25 per ANNI_CROLLO anni, l'abitato crolla.
+## Rimedi: la politica del maggese (un terzo dei campi a riposo), la risemina del bosco, la politica
+## della mandria (contenere i capi).
+const FATICA_ARATRO := 0.004       # all'anno, con tutti i campi arati
+const RIPOSO_MAGGESE := 0.008      # all'anno, con il maggese
+const RIPOSO_NATURALE := 0.001
+const RACCOLTO_MAGGESE := 0.85
+const PESO_CAMPI := 0.45
+const PESO_BOSCO := 0.35
+const PESO_PASCOLI := 0.2
+const TERRA_STANCA := 60.0
+const TERRA_SEGNI := 40.0
+const TERRA_CROLLO := 25.0
+const ANNI_CROLLO := 30
+const ANNO_CROLLO_POSSIBILE := -1200
+const MANDRIA_CONTENUTA := 0.6     # parte della portata del pascolo
+var fatica_campi := 0.0
+var fatica_pascoli := 0.0
+var bosco_perso := 0.0
+var terra := 100.0
+var anni_terra_bassa := 0
+var avviso_terra := 0              # l'ultima soglia avvisata (0, 60, 40, 25)
+var crolli := 0
+var anno_crollo := -100000
+var prova_bosco := -1.0  # solo per le verifiche
+
+
+func ciclo_terra_attivo() -> bool:
+	return epoca >= 2 and tappa_epoca2 >= 2
+
+
+## Il fattore del raccolto per la terra e per il maggese.
+func fattore_terra() -> float:
+	var f := 1.0
+	if ciclo_terra_attivo():
+		if terra < TERRA_SEGNI:
+			f *= 0.85
+		elif terra < TERRA_STANCA:
+			f *= 0.95
+	if politica("maggese") == "si" and sbloccato("maggese"):
+		f *= RACCOLTO_MAGGESE
+	return f
+
+
+## Parte del bosco originario del contado che oggi manca (0–1).
+func _misura_bosco_perso() -> float:
+	var c := centro
+	var r := raggio_campi()
+	var c_w := mondo_di_px(c)
+	var raggio := raggio_contado()
+	var c_tot := 0
+	var c_via := 0
+	for y in range(maxi(0, c.y - r), mini(n, c.y + r + 1)):
+		for x in range(maxi(0, c.x - r), mini(n, c.x + r + 1)):
+			var p := Vector2i(x, y)
+			if mondo_di_px(p).distance_to(c_w) > raggio:
+				continue
+			var i := px(p)
+			if not bosco_presente.call(i):
+				continue
+			c_tot += 1
+			if not bosco_in_piedi(i):
+				c_via += 1
+	return float(c_via) / float(c_tot) if c_tot > 0 else 0.0
+
+
+func _lavora_terra() -> void:
+	if not ciclo_terra_attivo():
+		return
+	# Campi: si stancano con l'aratro, riposano con il maggese.
+	var arati := 0
+	for i in campi:
+		if tecnica_campo(i) >= 1:
+			arati += 1
+	var quota_arati := float(arati) / float(campi.size()) if not campi.is_empty() else 0.0
+	var maggese := politica("maggese") == "si"
+	fatica_campi = clampf(fatica_campi + FATICA_ARATRO * quota_arati - (RIPOSO_MAGGESE if maggese else 0.0) - RIPOSO_NATURALE, 0.0, 1.0)
+	# Pascoli: troppi capi li consumano.
+	var carico := capi / maxf(1.0, portata_capi)
+	fatica_pascoli = clampf(fatica_pascoli + (0.01 if carico > 0.9 else -0.01), 0.0, 1.0)
+	# Bosco: ogni dieci anni (le verifiche lo fissano con `prova_bosco`).
+	if prova_bosco >= 0.0:
+		bosco_perso = prova_bosco
+	elif (anno - ANNO_INIZIO) % 10 == 0:
+		bosco_perso = _misura_bosco_perso()
+	terra = clampf(100.0 * (1.0 - PESO_CAMPI * fatica_campi - PESO_BOSCO * bosco_perso - PESO_PASCOLI * fatica_pascoli), 0.0, 100.0)
+	# Gli avvisi, senza pause, una volta per soglia (tornano se la terra si riprende e ricade).
+	var soglia := 0
+	if terra < TERRA_CROLLO and anno >= ANNO_CROLLO_POSSIBILE:
+		soglia = 25
+	elif terra < TERRA_SEGNI:
+		soglia = 40
+	elif terra < TERRA_STANCA:
+		soglia = 60
+	if soglia != 0 and (avviso_terra == 0 or soglia < avviso_terra):
+		match soglia:
+			60:
+				_scrivi("La terra si stanca: i campi rendono meno, il bosco è lontano, i pascoli sono pelati.", "allarme")
+				_notifica("La terra si stanca: raccolti un po' più magri. Maggese, risemina, meno capi.", true)
+			40:
+				_scrivi("Segni di crollo: i raccolti calano, qualche famiglia parte per terre nuove.", "allarme")
+				_notifica("Segni di crollo: la terra non regge. Guarda Gestione › Cibo e risorse.", true)
+			25:
+				_scrivi("Il crollo è vicino: se la terra non si riprende, l'abitato non reggerà.", "allarme")
+				_notifica("Il crollo è vicino: la terra è allo stremo.", true)
+		tutorial(["terra"], "La terra")
+		avviso_terra = soglia
+	elif terra >= TERRA_STANCA + 5.0:
+		avviso_terra = 0
+	# Sotto i segni di crollo qualche famiglia parte.
+	if terra < TERRA_SEGNI:
+		pop -= pop * 0.003
+	# Il crollo.
+	if terra < TERRA_CROLLO and anno >= ANNO_CROLLO_POSSIBILE:
+		anni_terra_bassa += 1
+		if anni_terra_bassa >= ANNI_CROLLO:
+			_crollo()
+	else:
+		anni_terra_bassa = 0
+
+
+## L'abitato crolla: restano un terzo degli abitanti, sparsi nei casali; le case dentro il recinto
+## diventano rovine sepolte; la terra si riprende piano. La partita continua.
+func _crollo() -> void:
+	crolli += 1
+	anno_crollo = anno
+	anni_terra_bassa = 0
+	pop = maxf(30.0, pop / 3.0)
+	cibo *= 0.3
+	capi *= 0.3
+	posti_zona = 0.0
+	posti_attratti = 0.0
+	casali_entrati = {}
+	casale_in_attesa = -1
+	strati_abitato += 1
+	for l in case.duplicate():
+		if dentro_recinto(centro_lotto(l)):
+			case.erase(l)
+			macerie[l] = ANNI_MACERIE * 5
+	# I campi abbandonati riposano, i pascoli ricrescono.
+	fatica_campi *= 0.5
+	fatica_pascoli = 0.0
+	avviso_terra = 0
+	_scrivi("Il crollo: in pochi decenni l'abitato si svuota. Chi resta torna nei casali; le case dentro il recinto cadono e la terra le copre. Un giorno qualcuno ci scaverà sopra.", "brutto")
+	_decidi("crollo", "%s: il crollo" % anno_testo(anno),
+		"La terra non reggeva più: campi stanchi, bosco sparito, pascoli pelati. L'abitato si è svuotato; restano %d abitanti, sparsi nei casali. Le rovine resteranno sotto terra.\nSi riparte da qui: la terra si riprende piano, e la memoria del crollo insegna a risparmiarla." % roundi(pop),
+		[{"id": "ok", "testo": "Ricominciare dai casali", "nota": ""}])
+	tutorial(["crollo"], "Il crollo")
+	disponi_case()
+
+
 # ---------- terramare: recinto del bestiame, campi a strisce, suolo che sale (voce J.7, 02/12/2026) ----------
 # Ok di Fede del 02/12/2026 (16:39) al riepilogo di Claude; numeri di Claude (P).
 ## Recinto del bestiame dei clan (dalla tappa delle terramare, due lotti per due): la mandria può
@@ -2087,6 +2267,7 @@ func _chiedi_capo() -> void:
 	if anno - anno_richiesta_capo < ANNI_TRA_RICHIESTE:
 		return
 	anno_richiesta_capo = anno
+	tutorial(["capo_guerra"], "Un capo per la guerra")
 	var chi := "la famiglia eminente più forte" if famiglie_divise else "il guerriero più forte"
 	_decidi("capo_guerra", "Un capo per la guerra?",
 		"Ancora una scorreria. Le famiglie si radunano: qualcuno chiede che uno solo comandi la difesa, altri vogliono fare la guardia tutti insieme, altri ancora pagare i predoni perché stiano lontani.",
@@ -2504,6 +2685,14 @@ func _azzera_scorrerie() -> void:
 	# Una rifondazione riparte senza officina e senza recinto (il metallo e il livello di attrezzi e
 	# armi restano).
 	officine = []
+	fatica_campi = 0.0
+	fatica_pascoli = 0.0
+	bosco_perso = 0.0
+	terra = 100.0
+	anni_terra_bassa = 0
+	avviso_terra = 0
+	crolli = 0
+	anno_crollo = -100000
 	recinto_bestiame = Vector2(-1, -1)
 	cantiere_recinto_bestiame = 0
 	strati_abitato = 0
@@ -3146,6 +3335,8 @@ func _attira_casali() -> void:
 		if not entrati.has(dove):
 			entrati.append(dove)
 	richieste_casali += chiedono.size()
+	if not chiedono.is_empty():
+		tutorial(["attrazione"], "Il centro che attira")
 	if not entrati.is_empty():
 		var perche := "l'unione fa la forza" if not ultima_scorreria.is_empty() and anno - int(ultima_scorreria["anno"]) < 50 else "dentro si sta più sicuri"
 		var chi := ("Le famiglie del casale a %s entrano" % entrati[0]) if entrati.size() == 1 else (("Le famiglie dei casali a %s entrano" % (entrati[0] + " e " + entrati[1])) if entrati.size() == 2 else "Le famiglie di %d casali, da ogni parte, entrano" % n_entrati)
@@ -5394,6 +5585,14 @@ func imposta_politica(id: String, valore: String) -> bool:
 			_scrivi("Gli anziani decidono: le sorgenti basse non fanno paura.")
 		"sorgenti:caso":
 			_scrivi("Gli anziani decideranno ogni volta che le sorgenti calano.")
+		"maggese:si":
+			_scrivi("Si decide il maggese: ogni anno un terzo dei campi riposa.")
+		"maggese:no":
+			_scrivi("Si torna a seminare tutti i campi, ogni anno.")
+		"mandria:contenere":
+			_scrivi("Si decide di contenere le mandrie: i pascoli devono riprendersi.")
+		"mandria:crescere":
+			_scrivi("Le mandrie possono crescere quanto il pascolo permette.")
 		"pericolo:avanti":
 			_scrivi("Gli anziani decidono: ai segni di pericolo si va avanti come sempre.")
 		"pericolo:raccogliere":
@@ -5461,6 +5660,8 @@ func _applica_scelta(tipo: String, o: String, d := {}) -> void:
 	match tipo:
 		"capo_guerra":
 			_applica_capo(o)
+		"crollo":
+			pass
 		"mercanti":
 			if o == "scambiare":
 				var costo := cibo * CIBO_MERCANTI
@@ -5656,6 +5857,7 @@ func passo() -> void:
 	_lavora_vie_bronzo()
 	_lavora_capo()
 	_lavora_terramare()
+	_lavora_terra()
 	if cantiere_torre > 0:
 		cantiere_torre -= 1
 		if cantiere_torre == 0:
@@ -5737,6 +5939,7 @@ func passo() -> void:
 	raccolto *= 1.0 + BONUS_CAMPI * attrezzi
 	if difesa_scelta == "insieme":
 		raccolto *= RACCOLTO_INSIEME  # i turni di guardia (voce J.6)
+	raccolto *= fattore_terra()  # la terra stanca e il maggese (voce J.8)
 	ultimo_raccolto = raccolto
 	ultimi_lavorati = n_lavorati
 	if misura_tempi:
@@ -5937,7 +6140,9 @@ func passo() -> void:
 		_scrivi("Il villaggio si divide: molte famiglie se ne vanno.", "allarme")
 	if pop < 6.0:
 		_abbandona()
-	for k in ["pop", "cibo", "salute", "legittimita", "abbondanza", "legna", "capi"]:
+	for k in ["pop", "cibo", "salute", "legittimita", "abbondanza", "legna", "capi", "terra"]:
+		if not storia.has(k):
+			storia[k] = []  # i salvataggi di prima del 03/12/2026 non hanno la terra
 		var arr: Array = storia[k]
 		arr.append(get(k))
 		if arr.size() > 200:
@@ -6105,7 +6310,7 @@ func _aggiorna_identita() -> void:
 		"terra": clampf((-0.5 if comune else 0.5) + 0.5 * indice_disuguaglianza(), -1.0, 1.0),
 		"apertura": clampf(apertura + clampf(stranieri_accolti / 200.0, 0.0, 0.3), -1.0, 1.0),
 		"decide": clampf((0.3 if comune else -0.1) - 0.8 * indice_disuguaglianza() + (0.0 if not granaio_comune_pronto() else (0.2 if chiavi_granaio == "comuni" else -0.3)) - (0.0 if not capo_al_comando() else (0.4 if anni_di_comando() >= ANNI_CAPO_POCHI else 0.1)), -1.0, 1.0),
-		"governo": clampf((0.3 if comune else -0.3) + (0.2 if granaio_pronto() else 0.0), -1.0, 1.0),
+		"governo": clampf((0.3 if comune else -0.3) + (0.2 if granaio_pronto() else 0.0) + (0.2 if politica("maggese") == "si" else 0.0) + (0.3 if anno - anno_crollo < 200 else 0.0), -1.0, 1.0),
 	}
 	for k in identita:
 		identita[k] = clampf(identita[k] + (float(identita_verso[k]) - identita[k]) * PLASTICITA_IDENTITA, -1.0, 1.0)

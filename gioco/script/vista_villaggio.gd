@@ -487,15 +487,23 @@ func _sincronizza_stanchezza() -> void:
 		_immagine_stanchezza = Image.create(sim.n, sim.n, false, Image.FORMAT_RG8)
 		_texture_stanchezza = ImageTexture.create_from_image(_immagine_stanchezza)
 		terreno.materiale.set_shader_parameter("stanchezza_campi", _texture_stanchezza)
-	var firma := hash([sim.stanchezza, sim.maggese, sim.a_riposo, sim.campi.size()])
+	# Il ciclo della terra (voce J.8, 03/12/2026): i campi arati stanchi a chiazze, e con la politica
+	# del maggese un campo su tre a riposo, a turno ogni anno.
+	var ciclo := sim.ciclo_terra_attivo()
+	var con_maggese := ciclo and sim.politica("maggese") == "si"
+	var firma := hash([sim.stanchezza, sim.maggese, sim.a_riposo, sim.campi.size(), snappedf(sim.fatica_campi, 0.05) if ciclo else 0.0, (sim.anno % 3) if con_maggese else -1])
 	if firma == _firma_stanchezza:
 		return
 	_firma_stanchezza = firma
 	_immagine_stanchezza.fill(Color(0, 0, 0))
 	for i in sim.campi:
 		var st := (1.0 - sim.fattore_stanchezza(i)) / SimVillaggio.PERDITA_STANCHEZZA
+		if ciclo and sim.tecnica_campo(i) >= 1:
+			st = maxf(st, sim.fatica_campi * (0.5 + 0.5 * float(hash(i) % 100) / 100.0))
 		# Maggese: a pascolo (gli animali) o lasciato a riposo perché stanco (erba, 28/11/2026).
 		var mg := 1.0 if sim.maggese.has(i) else (0.7 if sim.a_riposo.has(i) else 0.0)
+		if con_maggese and (i + sim.anno) % 3 == 0:
+			mg = maxf(mg, 0.7)
 		if st > 0.0 or mg > 0.0:
 			var p := sim.px_di(i)
 			_immagine_stanchezza.set_pixel(p.x, p.y, Color(st, mg, 0))

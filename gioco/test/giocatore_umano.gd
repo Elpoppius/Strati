@@ -57,12 +57,12 @@ func _initialize() -> void:
 	_serie = args.size() > 4 and args[4] == "serie"
 	_tempi = args.size() > 4 and args[4] == "tempi"
 	var d: MappaDati = load("res://mappe/pedecollinare/mappa.res")
-	_righe.append("profilo,sito,seme,pop_finale,pop_minima,carestie,carestie_gravi,abbandoni,scissioni,pause,tutorial,piene_grandi,granaio_anno,cosa_ha_imparato,legnaie,casali,nucleo,poste,capanni,luogo_sacro,bosco_sacro_ha,sacerdote,capi,pascolo_ha,segni,scorrerie,case_bruciate,torre,pericolo,sentieri_km,strade,anno_fine,soglia,governo,id_terra,id_decide,anziani,disuguaglianza,officina,lavoro_fabbro,attrezzi,armi,recinto,case_dentro,zona_abitato,case_impalcato,divisione,eminenti,case,comuni,quota_prestigio,legittimita,tappa_epoca2,governo_finale,cambi_governo,casali_entrati,quota_dentro,attrattiva,pozzi,granaio_comune,chiavi,santuario,ponti,guadi,approdi,scambio,febbri_scambio,metallo,difesa,capi_morti,tumuli,scorrerie_epoca2,rischio_finale,recinto_bestiame,strati,capi")
+	_righe.append("profilo,sito,seme,pop_finale,pop_minima,carestie,carestie_gravi,abbandoni,scissioni,pause,tutorial,piene_grandi,granaio_anno,cosa_ha_imparato,legnaie,casali,nucleo,poste,capanni,luogo_sacro,bosco_sacro_ha,sacerdote,capi,pascolo_ha,segni,scorrerie,case_bruciate,torre,pericolo,sentieri_km,strade,anno_fine,soglia,governo,id_terra,id_decide,anziani,disuguaglianza,officina,lavoro_fabbro,attrezzi,armi,recinto,case_dentro,zona_abitato,case_impalcato,divisione,eminenti,case,comuni,quota_prestigio,legittimita,tappa_epoca2,governo_finale,cambi_governo,casali_entrati,quota_dentro,attrattiva,pozzi,granaio_comune,chiavi,santuario,ponti,guadi,approdi,scambio,febbri_scambio,metallo,difesa,capi_morti,tumuli,scorrerie_epoca2,rischio_finale,recinto_bestiame,strati,capi,terra_finale,terra_minima,crolli")
 	for profilo in profili:
 		for sito in d.siti:
 			for seme in range(1, semi + 1):
 				var r := _gioca(d, sito, profilo, seme * 31 + int(sito["n"]))
-				_righe.append("%s,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s,%d,%d,%d,%d,%d,%d,%.1f,%d,%d,%.1f,%d,%d,%d,%d,%s,%.1f,%d,%d,%s,%s,%.2f,%.2f,%d,%.2f,%d,%s,%.2f,%.2f,%.1f,%d,%d,%d,%d,%d,%d,%d,%.2f,%d,%s,%s,%d,%d,%.2f,%d,%d,%d,%s,%d,%d,%d,%d,%d,%d,%d,%s,%d,%d,%d,%.4f,%d,%d,%d" % [profilo, String(sito["nome"]).replace(",", " "), seme, r["pop"], r["minima"], r["carestie"], r["gravi"], r["abbandoni"], r["scissioni"], r["pause"], r["tutorial"], r["piene"], r["granaio"], r["imparato"], r["legnaie"], r["casali"], r["nucleo"], r["poste"], r["capanni"], r["sacro"], r["bosco_sacro"], r["sacerdote"], r["capi"], r["pascolo_ha"], r["segni"], r["scorrerie"], r["case_bruciate"], r["torre"], r["pericolo"], r["sentieri_km"], r["strade"], r["anno_fine"], r["soglia"], r["governo"], r["id_terra"], r["id_decide"], r["anziani"], r["disuguaglianza"], r["officina"], r["lavoro_fabbro"], r["attrezzi"], r["armi"], r["recinto"], r["case_dentro"], r["zona_abitato"], r["case_impalcato"], r["divisione"], r["eminenti"], r["case"], r["comuni"], r["quota_prestigio"], r["legittimita"], r["tappa_epoca2"], r["governo_finale"], r["cambi_governo"], r["casali_entrati"], r["quota_dentro"], r["attrattiva"], r["pozzi"], r["granaio_comune"], r["chiavi"], r["santuario"], r["ponti"], r["guadi"], r["approdi"], r["scambio"], r["febbri_scambio"], r["metallo"], r["difesa"], r["capi_morti"], r["tumuli"], r["sc2"], r["rischio"], r["bestiame"], r["strati"], r["capi_fine"]])
+				_righe.append("%s,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s,%d,%d,%d,%d,%d,%d,%.1f,%d,%d,%.1f,%d,%d,%d,%d,%s,%.1f,%d,%d,%s,%s,%.2f,%.2f,%d,%.2f,%d,%s,%.2f,%.2f,%.1f,%d,%d,%d,%d,%d,%d,%d,%.2f,%d,%s,%s,%d,%d,%.2f,%d,%d,%d,%s,%d,%d,%d,%d,%d,%d,%d,%s,%d,%d,%d,%.4f,%d,%d,%d,%d,%d,%d" % [profilo, String(sito["nome"]).replace(",", " "), seme, r["pop"], r["minima"], r["carestie"], r["gravi"], r["abbandoni"], r["scissioni"], r["pause"], r["tutorial"], r["piene"], r["granaio"], r["imparato"], r["legnaie"], r["casali"], r["nucleo"], r["poste"], r["capanni"], r["sacro"], r["bosco_sacro"], r["sacerdote"], r["capi"], r["pascolo_ha"], r["segni"], r["scorrerie"], r["case_bruciate"], r["torre"], r["pericolo"], r["sentieri_km"], r["strade"], r["anno_fine"], r["soglia"], r["governo"], r["id_terra"], r["id_decide"], r["anziani"], r["disuguaglianza"], r["officina"], r["lavoro_fabbro"], r["attrezzi"], r["armi"], r["recinto"], r["case_dentro"], r["zona_abitato"], r["case_impalcato"], r["divisione"], r["eminenti"], r["case"], r["comuni"], r["quota_prestigio"], r["legittimita"], r["tappa_epoca2"], r["governo_finale"], r["cambi_governo"], r["casali_entrati"], r["quota_dentro"], r["attrattiva"], r["pozzi"], r["granaio_comune"], r["chiavi"], r["santuario"], r["ponti"], r["guadi"], r["approdi"], r["scambio"], r["febbri_scambio"], r["metallo"], r["difesa"], r["capi_morti"], r["tumuli"], r["sc2"], r["rischio"], r["bestiame"], r["strati"], r["capi_fine"], r["terra"], r["terra_min"], r["crolli"]])
 				_scrivi(file)
 	_scrivi(file)
 	print("Scritto " + file)
@@ -141,6 +141,7 @@ func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dicti
 	var approdo_voluto := false
 	var scambio_voluto := false
 	var bestiame_voluto := false
+	var terra_minima := 100.0
 	var lavoro_scelto := ""
 	var caccia_spenta_anno := -1
 	var raccolto_provato := false
@@ -338,6 +339,20 @@ func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dicti
 						break
 			if scambio_voluto and sim.scambio.x < 0 and sim.legna >= SimVillaggio.COSTO_SCAMBIO + riserva and sim.motivo_scambio(Vector2(-1, -1)) != "Chi è rimasto isolato non tiene un luogo di scambio: passano solo i mercanti.":
 				AiutiGiocatori.costruisci_scambio(sim, caso)
+			# La terra (voce J.8): chi legge o conosce il genere mette il maggese quando la terra si
+			# stanca e lo toglie quando si è ripresa; il casual a volte, e se ne dimentica.
+			if sim.ciclo_terra_attivo() and sim.sbloccato("maggese"):
+				var attento := (genere or fede or legge > 0.5) or (casual and caso.randf() < 0.02) or (not casual and caso.randf() < 0.1)
+				if attento:
+					if sim.terra < SimVillaggio.TERRA_STANCA and sim.politica("maggese") == "no":
+						sim.imposta_politica("maggese", "si")
+					elif sim.terra > 85.0 and sim.politica("maggese") == "si":
+						sim.imposta_politica("maggese", "no")
+					if sim.fatica_pascoli > 0.3 and sim.politica("mandria") == "crescere":
+						sim.imposta_politica("mandria", "contenere")
+					elif sim.fatica_pascoli < 0.05 and sim.politica("mandria") == "contenere":
+						sim.imposta_politica("mandria", "crescere")
+				terra_minima = minf(terra_minima, sim.terra)
 			# Recinto del bestiame (voce J.7).
 			if (genere or fede) and sim.sbloccato("recinto_bestiame"):
 				bestiame_voluto = true
@@ -427,7 +442,7 @@ func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dicti
 		print("TEMPI %s %s (%d abitanti, %d case, %d campi, %d sentieri): " % [profilo, sito["nome"], roundi(sim.pop), sim.case.size(), sim.campi.size(), sim.sentieri.size()] + ", ".join(chiavi.map(func(k: String) -> String: return "%s %.1f" % [k, float(sim.tempi[k]) / 1000.0 / anni_m])) + " ms l'anno")
 	return {"pop": roundi(sim.pop), "minima": roundi(minima), "carestie": sim.stat["carestie"] + int(sim.stat.get("flessioni", 0)), "gravi": gravi,
 		"abbandoni": sim.stat["abbandoni"], "scissioni": scissioni, "pause": pause, "tutorial": tutorial, "piene": sim.stat["piene"],
-		"granaio": granaio_anno, "imparato": " ".join(imparato.keys()), "legnaie": sim.legnaie.size(), "casali": sim.casali_vivi().size(), "nucleo": roundi(sim.abitanti_nucleo()), "casali_entrati": sim.casali_entrati.size(), "quota_dentro": sim.quota_sinecismo(), "attrattiva": roundi(sim.attrattiva()), "pozzi": sim.pozzi_pronti().size(), "granaio_comune": 1 if sim.granaio_comune_pronto() else 0, "chiavi": sim.chiavi_granaio, "santuario": 1 if sim.santuario_pronto() else 0, "ponti": sim.ponti.size(), "guadi": sim.guadi().size(), "approdi": sim.approdi_pronti(), "scambio": 1 if sim.scambio_pronto() else 0, "febbri_scambio": sim.febbri_scambio, "metallo": roundi(sim.metallo), "difesa": sim.difesa_scelta if sim.difesa_scelta != "" else "-", "capi_morti": sim.capi_morti, "tumuli": sim.tumuli.size(), "sc2": sim.scorrerie_epoca2, "bestiame": 1 if sim.recinto_bestiame_pronto() else 0, "strati": sim.strati_abitato, "capi_fine": roundi(sim.capi), "rischio": float(sim.calcola_rischio_scorrerie()["p"]),
+		"granaio": granaio_anno, "imparato": " ".join(imparato.keys()), "legnaie": sim.legnaie.size(), "casali": sim.casali_vivi().size(), "nucleo": roundi(sim.abitanti_nucleo()), "casali_entrati": sim.casali_entrati.size(), "quota_dentro": sim.quota_sinecismo(), "attrattiva": roundi(sim.attrattiva()), "pozzi": sim.pozzi_pronti().size(), "granaio_comune": 1 if sim.granaio_comune_pronto() else 0, "chiavi": sim.chiavi_granaio, "santuario": 1 if sim.santuario_pronto() else 0, "ponti": sim.ponti.size(), "guadi": sim.guadi().size(), "approdi": sim.approdi_pronti(), "scambio": 1 if sim.scambio_pronto() else 0, "febbri_scambio": sim.febbri_scambio, "metallo": roundi(sim.metallo), "difesa": sim.difesa_scelta if sim.difesa_scelta != "" else "-", "capi_morti": sim.capi_morti, "tumuli": sim.tumuli.size(), "sc2": sim.scorrerie_epoca2, "bestiame": 1 if sim.recinto_bestiame_pronto() else 0, "strati": sim.strati_abitato, "capi_fine": roundi(sim.capi), "terra": roundi(sim.terra), "terra_min": roundi(terra_minima), "crolli": sim.crolli, "rischio": float(sim.calcola_rischio_scorrerie()["p"]),
 		"poste": sim.poste.size(), "capanni": sim.capanni.size(),
 		"sacro": 1 if sim.luogo_sacro_pronto() else 0, "bosco_sacro": snappedf(sim.ettari_bosco_sacro(), 0.1), "sacerdote": roundi(sim.consenso["sacerdote"]) if sim.sacerdote_attivo else -1,
 		"capi": roundi(sim.capi), "pascolo_ha": snappedf(sim.pascolo.size() * SimVillaggio.AREA_PIXEL_HA, 0.1),

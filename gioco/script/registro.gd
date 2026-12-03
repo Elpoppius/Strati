@@ -67,6 +67,7 @@ const PROVE := [
 	"Ponte (D) sul guado, approdo, scambio o mercanti",
 	"Capo di guerra: la scelta, il tumulo, Identità (R)",
 	"Terramare: recinto del bestiame, suolo che sale (R)",
+	"La terra: Cibo e risorse, maggese, mandrie, crollo",
 ]
 
 var cartella := ""

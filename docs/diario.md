@@ -2,6 +2,17 @@
 
 Voci più recenti in cima.
 
+## 03/12/2026 (mattina) — il ciclo della terra e il crollo (voce J.8); tutorial al passo
+**Decisioni di Fede:** ok al riepilogo della J.8 (08:34); "tieni aggiornato anche il tutorial" (08:44).
+**Fatto** (Claude, numeri **P**):
+- **La terra** (0–100, dalle terramare): campi arati stanchi senza riposo, bosco del contado sparito senza risemina, pascoli consumati da troppi capi. Sotto 60 raccolti −5%, sotto 40 −15% e qualche famiglia parte; avvisi rossi senza pause a 60, 40 e 25. Pannello "Terra" in gestione › Cibo e risorse, con le tre parti e il grafico. Sulla mappa i campi arati stanchi tornano a chiazze; con il maggese un campo su tre riposa a turno.
+- **Rimedi:** politiche nuove **Il maggese** (raccolto −15%, i campi si riprendono) e **Le mandrie** (contenere i capi), tema "La terra", dalle terramare; la risemina per il bosco.
+- **Il crollo:** dal 1200 a.C., con la terra sotto 25 per 30 anni: restano un terzo degli abitanti nei casali, le case dentro il recinto cadono, uno strato in più sottoterra; la partita continua e la terra si riprende piano.
+- **Tutorial al passo** (richiesta di Fede): le schede di pozzo, granaio comune, santuario, ponte, approdo, scambio, recinto del bestiame e maggese ora sono passi guidati con il compito da fare (e la condizione in `passo_fatto`); schede nuove per **il centro che attira** (al primo casale che chiede di entrare), **il capo di guerra** (con la richiesta), **le mandrie** e **il maggese** (con la tappa delle terramare), **la terra** (al primo avviso) e **dopo il crollo**.
+**Prove:** 12 verifiche superate (nuove: terra ferma prima delle terramare, campi stanchi, maggese che costa e ripara, niente crollo prima del 1200, avvisi, crollo dopo 30 anni allo stremo, mandrie contenute). Partite lunghe: nessun crollo; la terra scende fino a 52–59 per chi legge e per il profilo di Fede (che mettono il maggese), fino a 32–35 per il casual (vicino al limite, senza cadere). Abitanti più bassi di prima del 5–25% (fede 3068, 2471, 1997, 1381, 1288, 2730; legge 2652, 1815, 2022, 1391, 899, 2169): il maggese e la terra stanca pesano.
+**Da guardare con Fede:** se il calo degli abitanti è troppo, si alleggerisce il maggese (−10%) o la fatica dei campi; se il crollo deve poter capitare al casual, si abbassa la soglia di bosco.
+**Prossimo passo:** riepilogo della J.9 (età del Ferro) e ok di Fede.
+
 ## 02/12/2026 (sera) — terramare (voce J.7)
 **Decisioni di Fede:** ok al riepilogo della J.7 (16:39).
 **Fatto** (Claude, numeri **P**):

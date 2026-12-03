@@ -540,6 +540,7 @@ func _verifica_soglia(d: MappaDati) -> void:
 	_verifica_vie_bronzo(d, c)
 	_verifica_capo_guerra(d, c)
 	_verifica_terramare(d, c)
+	_verifica_crollo(d, c)
 	s.identita["terra"] = -0.6
 	s.disuguaglianza = 0.1
 	s.consenso["anziani"] = 70.0
@@ -657,6 +658,66 @@ func _verifica_fabbro(s: SimVillaggio, d: MappaDati) -> void:
 ## Epoca 2, il recinto e le zone dell'abitato (decisioni di Fede del 27/11/2026).
 ## Epoca 2, famiglie eminenti e comuni (decisioni di Fede del 27/11/2026, era-origini.md § 6).
 ## Il governo conta e cambia (voce J.2, Fede 01/12/2026).
+## Il ciclo della terra e il crollo (voce J.8).
+func _verifica_crollo(d: MappaDati, sito: Vector2i) -> void:
+	var g := SimVillaggio.new(d, 54)
+	g.fonda(sito)
+	g.decisioni.clear()
+	g.epoca = 2
+	g.tappa = SimVillaggio.TAPPE.size() - 1
+	g.anno = -1500
+	for k in 20:
+		var q := g.px(g.centro + Vector2i(k % 5 - 2, k / 5 + 2))
+		if g.edificabile(q) and not g.campi.has(q):
+			g.campi.append(q)
+	g.pop = 600.0
+	g.disponi_case(true)
+	g._lavora_terra()
+	controlla(g.terra == 100.0 and not g.sbloccato("maggese"), "prima delle terramare la terra non si stanca e il maggese è chiuso")
+	g.tappa_epoca2 = 2
+	controlla(g.sbloccato("maggese") and g.sbloccato("mandria"), "con le terramare si aprono il maggese e le mandrie")
+	# Tutti i campi arati, senza riposo: la terra scende.
+	for i in g.campi:
+		g._tecnica_campi[i] = 1
+	for t in 100:
+		g.anno += 1
+		g._lavora_terra()
+	controlla(g.fatica_campi > 0.2 and g.terra < 100.0, "i campi arati senza riposo si stancano (terra %d)" % roundi(g.terra))
+	var f_stanca := g.fatica_campi
+	g.imposta_politica("maggese", "si")
+	controlla(g.fattore_terra() < 1.0, "il maggese costa raccolto")
+	for t in 50:
+		g.anno += 1
+		g._lavora_terra()
+	controlla(g.fatica_campi < f_stanca, "con il maggese i campi si riprendono")
+	# Terra allo stremo prima del 1200: niente crollo.
+	g.imposta_politica("maggese", "no")
+	g.fatica_campi = 1.0
+	g.fatica_pascoli = 1.0
+	g.prova_bosco = 1.0
+	g.capi = 1000.0
+	g.anno = -1300
+	for t in 40:
+		g.anno += 1
+		g._lavora_terra()
+	controlla(g.crolli == 0 and g.terra < SimVillaggio.TERRA_CROLLO, "prima del 1200 a.C. la terra allo stremo non fa crollare l'abitato")
+	controlla(g.fattore_terra() < 0.9 and not g.avvisi.is_empty(), "segni di crollo: raccolti più magri e avvisi")
+	g.decisioni.clear()
+	var pop_prima := g.pop
+	g.anno = -1200
+	for t in SimVillaggio.ANNI_CROLLO + 1:
+		g.anno += 1
+		g._lavora_terra()
+	controlla(g.crolli == 1 and g.pop < pop_prima * 0.4, "dal 1200 a.C., trent'anni allo stremo: il crollo (%d → %d abitanti)" % [roundi(pop_prima), roundi(g.pop)])
+	controlla(g.decisioni.size() == 1 and g.decisioni[0]["tipo"] == "crollo" and g.posti_zona == 0.0, "il crollo si annuncia e svuota l'abitato")
+	# Le mandrie contenute.
+	g.imposta_politica("mandria", "contenere")
+	g.portata_capi = 100.0
+	g.capi = 100.0
+	g._pascola({})
+	controlla(g.capi < 100.0, "contenere le mandrie: meno capi")
+
+
 ## Terramare: recinto del bestiame, campi a strisce, suolo che sale (voce J.7).
 func _verifica_terramare(d: MappaDati, sito: Vector2i) -> void:
 	var g := SimVillaggio.new(d, 53)
