@@ -68,6 +68,7 @@ const PROVE := [
 	"Capo di guerra: la scelta, il tumulo, Identità (R)",
 	"Terramare: recinto del bestiame, suolo che sale (R)",
 	"La terra: Cibo e risorse, maggese, mandrie, crollo",
+	"Ferro: fabbro, casa del capo, tumuli, abitati vicini",
 ]
 
 var cartella := ""

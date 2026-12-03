@@ -572,7 +572,7 @@ const CARTELLA_EPOCA2 := "res://asset/protourbano/"
 const MODELLI_EPOCA2 := ["officina_fabbro", "cantiere_officina_fabbro", "casa_impalcato_piccola", "casa_impalcato_piccola_b",
 	"casa_impalcato_media", "casa_impalcato_media_b", "recinto_porta", "pozzo", "cantiere_pozzo", "granaio_comune",
 	"cantiere_granaio_comune", "santuario", "cantiere_santuario", "ponte", "cantiere_ponte", "approdo", "cantiere_approdo",
-	"scambio", "cantiere_scambio", "tumulo", "recinto_bestiame", "cantiere_recinto_bestiame"]
+	"scambio", "cantiere_scambio", "tumulo", "recinto_bestiame", "cantiere_recinto_bestiame", "casa_del_capo"]
 
 
 func _istanza(nome: String) -> Node3D:
@@ -1003,6 +1003,7 @@ static func modello_casa(l: Vector2i) -> String:
 
 var _case_impalcato := {}  # lotto -> true se disegnata su impalcato
 var _case_eminenti := {}  # lotto -> true se disegnata come casa di una famiglia eminente
+var _casa_capo := Vector2i(-99999, -99999)  # il lotto disegnato come casa del capo (voce J.9)
 
 
 ## Rotazione (radianti) che porta la testata di una casa su impalcato (+x del modello) verso il punto
@@ -1028,6 +1029,15 @@ func _sincronizza_case() -> void:
 	var ora := {}
 	for l in sim.case:
 		ora[l] = true
+	# La casa del capo (voce J.9): quando cambia, si rifanno la vecchia e la nuova.
+	var capo := sim.lotto_casa_del_capo()
+	if capo != _casa_capo:
+		for l_c in [_casa_capo, capo]:
+			if _case.has(l_c):
+				(_case[l_c] as Node3D).queue_free()
+				_case.erase(l_c)
+				fumo.togli("capo")
+		_casa_capo = capo
 	for l in sim.case:
 		# Epoca 2 (27/11/2026): le case nate o rifatte dopo l'evento del metallo sono su impalcato,
 		# con la testata e la porta (+x del modello) verso la via più vicina, o verso il centro.
@@ -1059,10 +1069,15 @@ func _sincronizza_case() -> void:
 			_case_eminenti[l] = true
 		else:
 			_case_eminenti.erase(l)
+		if l == _casa_capo:
+			nome = "casa_del_capo"
+			variante = false
 		var nodo := _istanza(nome + ("_b" if variante else ""))
 		var w := sim.centro_lotto(l)
 		_posa(nodo, w, gradi)
 		_case[l] = nodo
+		if l == _casa_capo:
+			fumo.aggiungi_edificio("capo", "casa_del_capo", nodo)
 		uso.costruisci(uso.celle_nel_cerchio(w.x, w.y, RAGGIO_CORTILE), "casa_lunga" if nome.begins_with("casa") else "capanna")
 	for l in _case.keys():
 		if not ora.has(l):
@@ -1070,6 +1085,8 @@ func _sincronizza_case() -> void:
 			_case.erase(l)
 			_case_impalcato.erase(l)
 			_case_eminenti.erase(l)
+			if l == _casa_capo:
+				fumo.togli("capo")
 			var w := sim.centro_lotto(l)
 			uso.libera(uso.celle_nel_cerchio(w.x, w.y, RAGGIO_CORTILE))
 

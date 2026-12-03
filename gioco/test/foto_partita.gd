@@ -223,6 +223,20 @@ func _process(_d: float) -> bool:
 					c = sim.ponti[0]["punto"]
 					if sim.scambio.x >= 0:
 						c = (c + sim.scambio) * 0.5
+			# "recinto:capo" (voce J.9): l'età del ferro con un capo al comando, la casa del capo.
+			if args[4] == "recinto:capo":
+				sim.tappa_epoca2 = 3
+				sim.famiglie_divise = true
+				var dentro_c: Array = sim.case.filter(func(l: Vector2i) -> bool: return sim.dentro_recinto(sim.centro_lotto(l)))
+				for k in mini(3, dentro_c.size()):
+					sim.eminenti[dentro_c[k]] = sim.anno - 100 + k
+				sim.difesa_scelta = "capo"
+				sim.capo_dal = sim.anno
+				p.vista.sincronizza()
+				var capo_l := sim.lotto_casa_del_capo()
+				print("   casa del capo: %s" % str(capo_l))
+				if capo_l.x > -99999:
+					c = sim.centro_lotto(capo_l)
 			# "recinto:case": la vista sulla casa dentro il recinto più vicina alla porta.
 			if args[4] == "recinto:case":
 				var meglio := INF
@@ -356,7 +370,7 @@ func _process(_d: float) -> bool:
 		elif args.size() > 4 and args[4] == "legnaia":
 			_s.hud.seleziona_comando("legnaia")
 			_s.aggiorna_zone_taglio()
-		elif su_edificio and (args[4] == "cantiere" or args[4].begins_with("strade") or args[4] in ["recinto", "recinto:cantiere", "recinto:case", "recinto:opere", "recinto:bronzo"]):
+		elif su_edificio and (args[4] == "cantiere" or args[4].begins_with("strade") or args[4] in ["recinto", "recinto:cantiere", "recinto:case", "recinto:opere", "recinto:bronzo", "recinto:capo"]):
 			pass
 		elif su_edificio and args[4] == "recinto:abitato":
 			_s.hud.seleziona_comando("abitato")

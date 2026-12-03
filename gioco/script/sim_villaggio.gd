@@ -335,7 +335,7 @@ const TAPPE_EPOCA2 := [
 		"testo": "Dalla valle arrivano bronzi migliori e mercanti più spesso; i villaggi vicini crescono e si cercano."},
 	{"nome": "Terramare", "anno": -1650, "condizione": "recinto", "anni_comunque": 300, "apre": ["recinto_bestiame", "maggese", "mandria"],
 		"testo": "Gli abitati della pianura si chiudono dentro terrapieni e fossati, con le case fitte sugli impalcati e i campi tutto attorno."},
-	{"nome": "Età del ferro", "anno": -950, "condizione": "", "anni_comunque": 0, "apre": [],
+	{"nome": "Età del ferro", "anno": -950, "condizione": "", "anni_comunque": 0, "apre": ["ferro"],
 		"testo": "Arriva il ferro, più duro e più facile da trovare del bronzo: armi nuove, e capi che si fanno seppellire con le loro."},
 ]
 var tappa_epoca2 := -1
@@ -1955,6 +1955,102 @@ func costruisci_santuario(punto: Vector2) -> String:
 	return ""
 
 
+# ---------- età del Ferro (voce J.9, 03/12/2026) ----------
+# Ok di Fede del 03/12/2026 (08:56) al riepilogo di Claude; numeri di Claude (P). Dalla tappa
+# dell'età del ferro (950 a.C.):
+## Il ferro si trova anche in zona: METALLO_FERRO in più all'anno per tutti, armi che contano
+## ARMI_FERRO volte, attrezzi ATTREZZI_FERRO volte.
+const METALLO_FERRO := 0.6
+const ARMI_FERRO := 1.5
+const ATTREZZI_FERRO := 1.2
+## La casa del capo: la casa della famiglia eminente più antica, quando c'è un capo di guerra al
+## comando o il governo è la Casa dominante. Prestigio alle eminenti.
+## Le necropoli: ogni ANNI_NECROPOLI anni muore il capo di una famiglia eminente e gli alzano un
+## tumulo (fino a TUMULI_FERRO in tutto).
+const ANNI_NECROPOLI := 60
+const TUMULI_FERRO := 9
+## I presagi della città: dall'ANNO_UNIONI gli abitati vicini (fuori dalla mappa) chiedono di unirsi,
+## al più UNIONI_MASSIME volte, ogni 40–70 anni. Accoglierli porta FAMIGLIE_UNIONE abitanti nelle
+## zone dell'abitato, se c'è posto.
+const ANNO_UNIONI := -850
+const UNIONI_MASSIME := 3
+const ABITANTI_UNIONE := 60.0
+var anno_necropoli := 0
+var anno_unione := 0
+var unioni := 0
+var unioni_chieste := 0
+
+
+func ferro() -> bool:
+	return epoca >= 2 and tappa_epoca2 >= 3
+
+
+func fattore_armi_ferro() -> float:
+	return ARMI_FERRO if ferro() else 1.0
+
+
+func fattore_attrezzi_ferro() -> float:
+	return ATTREZZI_FERRO if ferro() else 1.0
+
+
+## Il lotto della casa del capo (Vector2i(-99999, -99999) se non c'è).
+func lotto_casa_del_capo() -> Vector2i:
+	if not ferro() or eminenti.is_empty() or not (capo_al_comando() or primo_governo == "Casa dominante"):
+		return Vector2i(-99999, -99999)
+	var meglio := Vector2i(-99999, -99999)
+	var da := 1 << 30
+	for l in eminenti:
+		if not case.has(l):
+			continue
+		if int(eminenti[l]) < da or (int(eminenti[l]) == da and (l.x < meglio.x or (l.x == meglio.x and l.y < meglio.y))):
+			da = int(eminenti[l])
+			meglio = l
+	return meglio
+
+
+func _lavora_ferro() -> void:
+	if not ferro():
+		return
+	# Le necropoli.
+	if famiglie_divise and not eminenti.is_empty():
+		if anno_necropoli == 0:
+			anno_necropoli = anno + ANNI_NECROPOLI
+		elif anno >= anno_necropoli:
+			anno_necropoli = anno + ANNI_NECROPOLI
+			if tumuli.size() < TUMULI_FERRO:
+				var dove := _posto_tumulo(TUMULI_FERRO)
+				if dove.x >= 0:
+					tumuli.append(dove)
+					_scrivi("È morto il capo di una famiglia eminente: lo seppelliscono sotto un tumulo, lungo la via, con le armi e i gioielli.")
+	# I presagi della città: gli abitati vicini chiedono di unirsi.
+	if anno >= ANNO_UNIONI and unioni_chieste < UNIONI_MASSIME and not zona_abitato.is_empty():
+		if anno_unione == 0:
+			anno_unione = anno + rng.randi() % 30
+		elif anno >= anno_unione:
+			anno_unione = anno + 40 + rng.randi() % 31
+			unioni_chieste += 1
+			var posto := zona_abitato.size() * ABITANTI_PER_CASA - posti_attratti
+			_decidi("unione", "Gli abitati vicini",
+				"Dagli abitati sulle colline vicine arrivano gli anziani: le loro famiglie chiedono di venire a vivere qui, dentro il recinto. Insieme si è più forti; ma ci vogliono case.",
+				[{"id": "accogliere", "testo": "Accoglierli", "nota": ("Circa %d abitanti in più nelle zone dell'abitato: più braccia, più forza, un passo verso la città." % roundi(ABITANTI_UNIONE)) if posto >= ABITANTI_UNIONE else "Nelle zone dell'abitato non c'è posto: verranno solo se si allargano le zone, altrimenti andranno altrove."},
+				 {"id": "restare", "testo": "Restare soli", "nota": "Niente cambia: gli abitati vicini cercheranno un altro centro."}])
+			tutorial(["unione"], "Gli abitati vicini")
+
+
+func _applica_unione(o: String) -> void:
+	if o != "accogliere":
+		_scrivi("Gli abitati vicini cercheranno un altro centro.")
+		return
+	var posto := zona_abitato.size() * ABITANTI_PER_CASA - posti_attratti
+	if posto < ABITANTI_UNIONE:
+		_scrivi("Le famiglie degli abitati vicini vorrebbero venire, ma nelle zone non c'è posto: vanno altrove.", "allarme")
+		return
+	unioni += 1
+	pop += ABITANTI_UNIONE
+	posti_attratti += ABITANTI_UNIONE
+	_scrivi("Le famiglie degli abitati vicini arrivano con le loro cose e i loro dèi: l'abitato si unisce, e comincia a sembrare una città.", "buono")
+
+
 # ---------- il ciclo della terra e il crollo (voce J.8, 03/12/2026) ----------
 # Ok di Fede del 03/12/2026 (08:34) al riepilogo di Claude; deciso il 25/11/2026 (era-origini.md):
 # il crollo quando il ciclo della terra va oltre il limite, come per le terramare. Numeri di Claude (P).
@@ -2326,8 +2422,8 @@ func _lavora_capo() -> void:
 
 
 ## Dove va il tumulo: due lotti per due, fuori dal recinto, lungo le vie, a 250–600 m dal centro.
-func _posto_tumulo() -> Vector2:
-	if tumuli.size() >= TUMULI_MASSIMI:
+func _posto_tumulo(massimo := TUMULI_MASSIMI) -> Vector2:
+	if tumuli.size() >= massimo:
 		return Vector2(-1, -1)
 	var c := mondo_di_px(centro)
 	var giro := rng.randf() * TAU
@@ -2685,6 +2781,10 @@ func _azzera_scorrerie() -> void:
 	# Una rifondazione riparte senza officina e senza recinto (il metallo e il livello di attrezzi e
 	# armi restano).
 	officine = []
+	anno_necropoli = 0
+	anno_unione = 0
+	unioni = 0
+	unioni_chieste = 0
 	fatica_campi = 0.0
 	fatica_pascoli = 0.0
 	bosco_perso = 0.0
@@ -2872,7 +2972,7 @@ func _reagisci_ai_segni() -> void:
 func _scorreria() -> void:
 	var r := calcola_rischio_scorrerie()
 	var f_politica: float = {"avanti": 1.0, "raccogliere": 0.5, "vegliare": 0.6}.get(politica("pericolo"), 1.0)
-	var f := lerpf(1.0, f_politica, efficacia_usanze()) * (PERDITE_TORRE if torre_pronta() else 1.0) * (1.0 - RIDUZIONE_ARMI * armi * fattore_armi_governo() * (ARMI_CAPO if capo_al_comando() else 1.0)) * fattore_difesa()
+	var f := lerpf(1.0, f_politica, efficacia_usanze()) * (PERDITE_TORRE if torre_pronta() else 1.0) * (1.0 - RIDUZIONE_ARMI * armi * fattore_armi_governo() * fattore_armi_ferro() * (ARMI_CAPO if capo_al_comando() else 1.0)) * fattore_difesa()
 	var quota_capi := clampf((0.1 + 0.3 * float(r["pascolo_lontano"]) * rng_scorrerie.randf_range(0.5, 1.0)) * f, 0.0, 0.4)
 	var capi_persi := floori(capi * quota_capi * (0.5 if recinto_bestiame_pronto() and dentro_recinto(recinto_bestiame) else 1.0))
 	var cibo_perso := cibo * rng_scorrerie.randf_range(0.1, 0.25) * f * (0.7 if granaio_pronto() else 1.0)
@@ -2890,7 +2990,7 @@ func _scorreria() -> void:
 	var esposte: Array = case.filter(func(l: Vector2i) -> bool: return (case_casale.has(l) or centro_lotto(l).distance_to(c) > MARGINE_ABITATO) and not dentro_recinto(centro_lotto(l)))
 	esposte.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return centro_lotto(a).distance_to(segni_punto) < centro_lotto(b).distance_to(segni_punto))
 	var bruciate := 0
-	var p_case := 0.35 * (1.0 - float(r["difesa"])) * (0.5 if politica("pericolo") == "vegliare" else 1.0) * (PERDITE_TORRE if torre_pronta() else 1.0) * (1.0 - RIDUZIONE_ARMI * armi * fattore_armi_governo()) * fattore_difesa()
+	var p_case := 0.35 * (1.0 - float(r["difesa"])) * (0.5 if politica("pericolo") == "vegliare" else 1.0) * (PERDITE_TORRE if torre_pronta() else 1.0) * (1.0 - RIDUZIONE_ARMI * armi * fattore_armi_governo() * fattore_armi_ferro()) * fattore_difesa()
 	if not esposte.is_empty() and rng_scorrerie.randf() < p_case:
 		bruciate = mini(esposte.size(), 2 if rng_scorrerie.randf() < 0.3 else 1)
 		for k in bruciate:
@@ -3145,7 +3245,7 @@ func _lavora_officine() -> void:
 	carbone_anno = 0.0
 	var verso := [0.0, 0.0]
 	if epoca >= 2:
-		metallo_arrivato = (METALLO_APERTI if soglia_scelta == "aprirsi" else METALLO_ISOLATI) * (METALLO_CASA_DOMINANTE if primo_governo == "Casa dominante" else 1.0) * fattore_metallo_vie()
+		metallo_arrivato = (METALLO_APERTI if soglia_scelta == "aprirsi" else METALLO_ISOLATI) * (METALLO_CASA_DOMINANTE if primo_governo == "Casa dominante" else 1.0) * fattore_metallo_vie() + (METALLO_FERRO if ferro() else 0.0)
 		metallo = minf(metallo + metallo_arrivato, METALLO_MASSIMO)
 	for e in officine:
 		# La Casa dominante fa prima l'officina (voce J.2).
@@ -5662,6 +5762,8 @@ func _applica_scelta(tipo: String, o: String, d := {}) -> void:
 			_applica_capo(o)
 		"crollo":
 			pass
+		"unione":
+			_applica_unione(o)
 		"mercanti":
 			if o == "scambiare":
 				var costo := cibo * CIBO_MERCANTI
@@ -5858,6 +5960,7 @@ func passo() -> void:
 	_lavora_capo()
 	_lavora_terramare()
 	_lavora_terra()
+	_lavora_ferro()
 	if cantiere_torre > 0:
 		cantiere_torre -= 1
 		if cantiere_torre == 0:
@@ -5936,7 +6039,7 @@ func passo() -> void:
 			lavoro_campi -= fatica
 	_serviti_fermi = false
 	# Gli attrezzi del fabbro: falcetti e zappe di metallo (epoca 2).
-	raccolto *= 1.0 + BONUS_CAMPI * attrezzi
+	raccolto *= 1.0 + BONUS_CAMPI * attrezzi * fattore_attrezzi_ferro()
 	if difesa_scelta == "insieme":
 		raccolto *= RACCOLTO_INSIEME  # i turni di guardia (voce J.6)
 	raccolto *= fattore_terra()  # la terra stanca e il maggese (voce J.8)
@@ -6284,7 +6387,7 @@ func obiettivo_eminenti() -> float:
 	return 52.0 + (8.0 if alle_famiglie else -6.0) + (4.0 if cibo > pop * 0.5 else -6.0) \
 		+ 8.0 * armi + (4.0 if recinto_pronto() else 0.0) + 6.0 * clampf(identita["apertura"], -1.0, 1.0) \
 		+ (3.0 if santuario_pronto() else 0.0) + (_umore_chiavi("eminenti") if granaio_comune_pronto() else 0.0) + (4.0 if scambio_pronto() else 0.0) \
-		+ (4.0 if capo_al_comando() else 0.0) + minf(2.0 * tumuli.size(), 6.0) + (3.0 if recinto_bestiame_pronto() else 0.0)
+		+ (4.0 if capo_al_comando() else 0.0) + minf(2.0 * tumuli.size(), 6.0) + (3.0 if recinto_bestiame_pronto() else 0.0) + (3.0 if lotto_casa_del_capo().x > -99999 else 0.0)
 
 
 ## Cosa vogliono le famiglie comuni: terra, cibo e protezione; il raccolto in comune con il granaio,

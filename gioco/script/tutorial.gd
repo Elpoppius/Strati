@@ -342,6 +342,21 @@ const SCHEDE := {
 		"dettaglio": "La terra si riprende piano: i campi abbandonati riposano, i pascoli ricrescono. Il recinto resta in piedi; le zone dell'abitato si riempiranno di nuovo quando i casali torneranno a sentirne il richiamo. Questa volta tieni d'occhio la terra in Gestione › Cibo e risorse: il maggese, la risemina e le mandrie contenute la salvano.",
 		"avviso": "Dopo il crollo: si riparte dai casali.",
 	},
+	# L'età del ferro (voce J.9, 03/12/2026; ok di Fede, testi di Claude).
+	"ferro": {
+		"titolo": "Il ferro",
+		"testo": "Il nuovo metallo si trova anche nelle colline vicine: più duro del bronzo, più facile da avere.",
+		"domanda": "Cosa cambia con il ferro?",
+		"dettaglio": "Il metallo arriva a tutti, anche a chi è rimasto isolato. Le armi di ferro difendono meglio dalle scorrerie e gli attrezzi rendono di più: la scheda del fabbro lo dice. Con un capo di guerra al comando o con la Casa dominante, la famiglia eminente più antica abita la casa del capo; e quando muore il capo di una famiglia eminente, lungo le vie si alza il suo tumulo.",
+		"avviso": "Il ferro: più metallo, armi e attrezzi migliori.",
+	},
+	"unione": {
+		"titolo": "Gli abitati vicini",
+		"testo": "Sulle colline intorno altri abitati guardano a questo: alcuni chiedono di venire a vivere qui.",
+		"domanda": "Cosa porta accoglierli?",
+		"dettaglio": "Accogliere gli abitati vicini porta molte famiglie in più nelle zone dell'abitato, se c'è posto: senza zone libere vanno altrove. È così che l'abitato diventa una città. Succede poche volte, prima che la città si dia le leggi.",
+		"avviso": "Gli abitati vicini chiedono di unirsi.",
+	},
 	"mercanti": {
 		"titolo": "I mercanti di passaggio",
 		"testo": "Il villaggio è rimasto isolato: niente luogo di scambio. Ma ogni tanto al guado si fermano dei mercanti con il loro metallo.",

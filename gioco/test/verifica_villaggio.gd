@@ -541,6 +541,7 @@ func _verifica_soglia(d: MappaDati) -> void:
 	_verifica_capo_guerra(d, c)
 	_verifica_terramare(d, c)
 	_verifica_crollo(d, c)
+	_verifica_ferro(d, c)
 	s.identita["terra"] = -0.6
 	s.disuguaglianza = 0.1
 	s.consenso["anziani"] = 70.0
@@ -658,6 +659,57 @@ func _verifica_fabbro(s: SimVillaggio, d: MappaDati) -> void:
 ## Epoca 2, il recinto e le zone dell'abitato (decisioni di Fede del 27/11/2026).
 ## Epoca 2, famiglie eminenti e comuni (decisioni di Fede del 27/11/2026, era-origini.md § 6).
 ## Il governo conta e cambia (voce J.2, Fede 01/12/2026).
+## L'età del Ferro (voce J.9).
+func _verifica_ferro(d: MappaDati, sito: Vector2i) -> void:
+	var g := SimVillaggio.new(d, 55)
+	g.fonda(sito)
+	g.decisioni.clear()
+	g.epoca = 2
+	g.tappa = SimVillaggio.TAPPE.size() - 1
+	g.tappa_epoca2 = 2
+	g.anno = -1000
+	g.pop = 500.0
+	g.disponi_case(true)
+	controlla(not g.ferro() and g.fattore_armi_ferro() == 1.0, "prima dell'età del ferro niente ferro")
+	g.tappa_epoca2 = 3
+	controlla(g.ferro() and g.fattore_armi_ferro() > 1.0 and g.fattore_attrezzi_ferro() > 1.0, "con il ferro armi e attrezzi rendono di più")
+	# La casa del capo: famiglie eminenti e un capo al comando.
+	g.famiglie_divise = true
+	var lotti: Array = g.case.slice(0, 3)
+	for k in lotti.size():
+		g.eminenti[lotti[k]] = -1500 + k * 10
+	controlla(g.lotto_casa_del_capo().x == -99999, "senza capo né Casa dominante, niente casa del capo")
+	var umore_e := g.obiettivo_eminenti()
+	g.difesa_scelta = "capo"
+	g.capo_dal = g.anno
+	controlla(g.lotto_casa_del_capo() == lotti[0], "con un capo al comando la famiglia eminente più antica abita la casa del capo")
+	controlla(g.obiettivo_eminenti() > umore_e, "la casa del capo dà prestigio alle eminenti")
+	g.difesa_scelta = ""
+	g.capo_dal = 0
+	# Le necropoli.
+	for t in SimVillaggio.ANNI_NECROPOLI * 2 + 2:
+		g.anno += 1
+		g._lavora_ferro()
+	controlla(g.tumuli.size() >= 1, "con il ferro muoiono i capi delle famiglie eminenti e nascono i tumuli (%d)" % g.tumuli.size())
+	# Gli abitati vicini.
+	g.anno = SimVillaggio.ANNO_UNIONI
+	for l in range(-12, 13):
+		for m in range(-12, 13):
+			g.zona_abitato[g.lotto_da_mondo(g.mondo_di_px(g.centro).x, g.mondo_di_px(g.centro).y) + Vector2i(l, m)] = true
+	g.decisioni.clear()
+	for t in 40:
+		g.anno += 1
+		g._lavora_ferro()
+		if g.decisioni.any(func(x: Dictionary) -> bool: return x["tipo"] == "unione"):
+			break
+	var dec: Array = g.decisioni.filter(func(x: Dictionary) -> bool: return x["tipo"] == "unione")
+	controlla(dec.size() == 1, "dall'850 a.C. gli abitati vicini chiedono di unirsi")
+	if dec.size() == 1:
+		var pop_prima := g.pop
+		g.scegli(dec[0]["id"], "accogliere")
+		controlla(g.unioni == 1 and g.pop > pop_prima and g.posti_attratti >= SimVillaggio.ABITANTI_UNIONE, "accoglierli porta famiglie nelle zone dell'abitato")
+
+
 ## Il ciclo della terra e il crollo (voce J.8).
 func _verifica_crollo(d: MappaDati, sito: Vector2i) -> void:
 	var g := SimVillaggio.new(d, 54)
@@ -820,7 +872,7 @@ func _verifica_capo_guerra(d: MappaDati, sito: Vector2i) -> void:
 	for t in SimVillaggio.ANNI_PACE_CAPO + 1:
 		g.anno += 1
 		g._lavora_capo()
-	controlla(not g.capo_al_comando(), "dopo cinquant'anni di pace il capo depone il comando")
+	controlla(not g.capo_al_comando(), "dopo una lunga pace il capo depone il comando")
 	# Difendersi insieme e pagare i predoni.
 	var h := SimVillaggio.new(d, 52)
 	h.fonda(sito)

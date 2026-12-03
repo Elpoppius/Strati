@@ -2,6 +2,18 @@
 
 Voci più recenti in cima.
 
+## 03/12/2026 (mattina, 2) — l'età del Ferro (voce J.9)
+**Decisioni di Fede:** ok al riepilogo della J.9 (08:56).
+**Fatto** (Claude, numeri **P**):
+- **Il ferro in zona** (dalla tappa del 950 a.C.): +0,6 di metallo l'anno per tutti, armi ×1,5, attrezzi ×1,2; riga "Ferro" nella scheda del fabbro.
+- **La casa del capo**: con un capo di guerra al comando o con la Casa dominante, la famiglia eminente più antica abita il modello `casa_del_capo`, con il fumo; eminenti +3. Foto `docs/immagini/casa-del-capo-j9-03-12.jpg`.
+- **Le necropoli**: ogni 60 anni un tumulo per il capo di una famiglia eminente (fino a 9 tumuli in tutto).
+- **I presagi della città**: dall'850 a.C., al più tre volte, gli abitati vicini chiedono di unirsi (scelta che ferma il gioco): 60 abitanti in più nelle zone dell'abitato, se c'è posto.
+- Tutorial: schede "Il ferro" (con la tappa) e "Gli abitati vicini" (alla prima richiesta). Righe nel pannello Identità.
+- Corretto nel giocatore automatico un formato di colonne sbagliato che avevo introdotto (riga delle serie).
+**Prove:** 12 verifiche superate (nuove: ferro, casa del capo e prestigio, necropoli, richiesta degli abitati vicini e accoglienza). Partite lunghe: abitanti come con la J.8 (fede 3068, 2507, 2132, 1826, 1305, 2426); gli abitati accolti da 0 a 3 per partita; la casa del capo c'è in metà delle partite.
+**Prossimo passo:** riepilogo della J.10 (evento soglia 2, "la città si dà leggi") e ok di Fede.
+
 ## 03/12/2026 (mattina) — il ciclo della terra e il crollo (voce J.8); tutorial al passo
 **Decisioni di Fede:** ok al riepilogo della J.8 (08:34); "tieni aggiornato anche il tutorial" (08:44).
 **Fatto** (Claude, numeri **P**):

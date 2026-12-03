@@ -429,7 +429,7 @@ func _process(delta: float) -> void:
 	if sim.in_attesa() and not hud.modale_aperta():
 		_accumulo = 0.0
 		var d: Dictionary = sim.decisioni[0]
-		var tipi := {"sorgenti": "Presagio", "cometa": "Presagio", "primo_cattivo": "Momento decisivo", "affollamento": "Momento decisivo", "stranieri": "Evento", "pericolo": "Pericolo", "piena": "Evento", "abbandono": "Abbandono", "fine": "Fine del prototipo", "soglia": "Evento soglia", "epoca": "Nuova epoca", "novita": "Novità", "nuove_tecnologie": "Nuova epoca", "crollo": "Il crollo"}
+		var tipi := {"sorgenti": "Presagio", "cometa": "Presagio", "primo_cattivo": "Momento decisivo", "affollamento": "Momento decisivo", "stranieri": "Evento", "pericolo": "Pericolo", "piena": "Evento", "abbandono": "Abbandono", "fine": "Fine del prototipo", "soglia": "Evento soglia", "epoca": "Nuova epoca", "novita": "Novità", "nuove_tecnologie": "Nuova epoca", "crollo": "Il crollo", "unione": "Presagio della città", "capo_guerra": "Momento decisivo", "mercanti": "Evento"}
 		if d["tipo"] == "tutorial":
 			registra("pausa", "tutorial: %s" % d["titolo"])
 			hud.mostra_tutorial(d, _scelto.bind(d["id"], d["tipo"]))
@@ -1474,6 +1474,11 @@ func dati_identita() -> Dictionary:
 		t += "\nDifesa: si pagano i predoni (ancora %d anni)." % maxi(0, sim.tributo_fino - sim.anno)
 	if not sim.tumuli.is_empty():
 		t += " Tumuli dei capi: %d." % sim.tumuli.size()
+	# L'età del ferro (voce J.9): la casa del capo e gli abitati vicini che si uniscono.
+	if sim.lotto_casa_del_capo().x > -99999:
+		t += "\nLa famiglia più antica abita la casa del capo."
+	if sim.unioni > 0:
+		t += "\nAbitati vicini uniti all'abitato: %d." % sim.unioni
 	# Il suolo che sale (voce J.7).
 	if sim.strati_abitato > 0:
 		t += "\nIl suolo dell'abitato è salito di %d strati (%.1f m)." % [sim.strati_abitato, sim.strati_abitato * SimVillaggio.ALTEZZA_STRATO]
@@ -2567,6 +2572,7 @@ func dati_officina(k: int) -> Dictionary:
 		["Carbone", "%s dagli scarti del taglio" % String.num(sim.carbone_anno, 1).replace(".", ","), "La fornace brucia gli scarti del taglio delle legnaie: senza legnaie al lavoro il fabbro si ferma."],
 		["Attrezzi", "%d%%" % roundi(sim.attrezzi * 100.0), "Con gli attrezzi di metallo i campi, la caccia, la pesca e le legnaie rendono di più. Si consumano: se il fabbro smette, calano."],
 		["Armi", "%d%%" % roundi(sim.armi * 100.0), "Con le armi di metallo le scorrerie portano via meno e bruciano meno case. Si consumano anche loro."],
+		["Ferro", "si trova anche qui" if sim.ferro() else "non ancora", "Con l'età del ferro il metallo si trova anche nelle colline vicine: ne arriva di più a tutti, le armi di ferro contano di più e gli attrezzi rendono meglio."],
 		["Rendimento", "%d%%" % roundi(sim.rendimento_officina(e) * 100.0), "Vicino all'acqua (per temprare) e a una legnaia (per il carbone) il fabbro lavora meglio."],
 	]
 	return {"scheda": "OFFICINA DEL FABBRO", "titolo": "Officina del fabbro", "valore": "in costruzione" if cantiere > 0 else {"attrezzi": "attrezzi", "armi": "armi", "meta": "metà e metà"}[lavoro],
