@@ -3556,13 +3556,42 @@ func _poligono(punti: Array) -> PackedVector2Array:
 func dentro_recinto(w: Vector2, anche_in_cantiere := false) -> bool:
 	if not (recinto_pronto() or (anche_in_cantiere and recinto_tracciato())):
 		return false
-	return Geometry2D.is_point_in_polygon(w, _poligono(recinto_punti))
+	_controlla_cache_recinto()
+	if not _cache_dentro.has(w):
+		_cache_dentro[w] = Geometry2D.is_point_in_polygon(w, _poligono_recinto)
+	return _cache_dentro[w]
+
+
+## Cache del recinto (03/12/2026, città grandi): il poligono e le risposte per punto si rifanno solo
+## quando la linea cambia. Stessi risultati, meno calcoli (case, prestigio, zone ogni anno).
+var _firma_cache_recinto := 0
+var _poligono_recinto := PackedVector2Array()
+var _cache_dentro := {}
+var _cache_distanza := {}
+
+
+func _controlla_cache_recinto() -> void:
+	var firma := recinto_punti.hash()
+	if firma != _firma_cache_recinto:
+		_firma_cache_recinto = firma
+		_poligono_recinto = _poligono(recinto_punti)
+		_cache_dentro = {}
+		_cache_distanza = {}
 
 
 ## Distanza di un punto dalla linea del recinto (INF se non c'è).
 func distanza_recinto(w: Vector2) -> float:
 	if not recinto_tracciato():
 		return INF
+	_controlla_cache_recinto()
+	if _cache_distanza.has(w):
+		return _cache_distanza[w]
+	var d := _distanza_recinto_calcolata(w)
+	_cache_distanza[w] = d
+	return d
+
+
+func _distanza_recinto_calcolata(w: Vector2) -> float:
 	var d := INF
 	for k in recinto_punti.size():
 		var a: Vector2 = recinto_punti[k]
@@ -3789,6 +3818,9 @@ func lotti_lungo_le_vie() -> Dictionary:
 ## le vie valgono di più. Restituisce quante ne ha messe.
 func _disponi_nelle_zone(servono: int, ci_sono: int, occupati: Dictionary, paga: bool) -> int:
 	if zona_abitato.is_empty():
+		return ci_sono
+	# Niente da posare: si esce prima di dare i punteggi (03/12/2026, stessi risultati).
+	if ci_sono >= servono or not _puo_costruire_casa(paga):
 		return ci_sono
 	var c := mondo_di_px(centro)
 	var vie := lotti_lungo_le_vie()
@@ -6720,8 +6752,14 @@ func disponi_case(paga := false) -> void:
 	while nel_nucleo.size() > servono_n + _margine_case(servono_n):
 		var via: Vector2i = nel_nucleo.pop_back()
 		case.erase(via)
+	var _t_nucleo := Time.get_ticks_usec() if misura_tempi else 0
 	_disponi_nucleo(servono_n, nel_nucleo.size(), paga)
+	if misura_tempi:
+		_segna_tempo("case: nucleo", _t_nucleo)
+	var _t_casali := Time.get_ticks_usec() if misura_tempi else 0
 	_disponi_casali(servono_c, paga)
+	if misura_tempi:
+		_segna_tempo("case: casali", _t_casali)
 	_case_gratis = 0
 	case_in_piedi = case.size()
 	var servono := servono_n + servono_c
@@ -6777,9 +6815,15 @@ func _disponi_nucleo(servono: int, ci_sono: int, paga: bool) -> void:
 	# Epoca 2: prima la zona dell'abitato (dentro il recinto, poi fuori); il resto cresce da solo,
 	# come borgo spontaneo (decisioni di Fede del 26–27/11/2026).
 	if epoca >= 2:
+		var _t_zone := Time.get_ticks_usec() if misura_tempi else 0
 		ci_sono = _disponi_nelle_zone(servono, ci_sono, occupati, paga)
+		if misura_tempi:
+			_segna_tempo("case: zone", _t_zone)
 		if ci_sono >= servono:
 			return
+	# Niente da posare: si esce prima di cercare i posti (03/12/2026, stessi risultati).
+	if ci_sono >= servono or not _puo_costruire_casa(paga):
+		return
 	var granaio_l := lotto_da_mondo(granaio.x, granaio.y) if granaio.x >= 0 else Vector2i(-99999, -99999)
 	var sacro_l := lotto_da_mondo(luogo_sacro.x, luogo_sacro.y) if luogo_sacro.x >= 0 else Vector2i(-99999, -99999)
 	# Candidati: i lotti attorno al centro e, dalle strade, i lotti lungo le strade (il borgo
@@ -6801,55 +6845,71 @@ func _disponi_nucleo(servono: int, ci_sono: int, paga: bool) -> void:
 					lungo_strada[lq] = true
 					if cheb(lq, lc) > r:
 						candidati.append(lq)
+	# Più veloce (03/12/2026, città grandi; stessi risultati): le prove che non cambiano mentre si
+	# posano le case (posto, terreno, distanze, punteggio di base) si fanno una volta sola; a ogni
+	# casa si guardano solo i vicini già occupati e i campi, scorrendo i candidati dal punteggio di
+	# base più alto e fermandosi quando nessuno può più superare il migliore trovato.
+	var sui_campi := raggio_extra > 0 and politica("affollati") == "allargare"
+	var stretti := memoria_scorrerie > 50.0
+	var buoni: Array = []   # [punteggio di base, indice fra i candidati, lotto, pixel]
+	for k in candidati.size():
+		var l: Vector2i = candidati[k]
+		var dx := l.x - lc.x
+		var dy := l.y - lc.y
+		if l == lc or cheb(l, granaio_l) <= 1 or cheb(l, sacro_l) <= 1 or macerie.has(l) or _vicino_a_legnaia(l) or (recinto_tracciato() and distanza_recinto(centro_lotto(l)) < 12.0):
+			continue
+		var w := centro_lotto(l)
+		var p := px_da_mondo(w.x, w.y)
+		if w.x < 0 or w.y < 0 or w.x > dati.lato_metri() or w.y > dati.lato_metri():
+			continue
+		var i := px(p)
+		# Con la politica "Allargare l'abitato", quando l'abitato si è già allargato (raggio_extra),
+		# le case possono prendere i campi attorno, come dice la politica ("l'abitato cresce verso
+		# i campi"; corretto il 27/11/2026 sera: prima i campi bloccavano sempre le case).
+		if not edificabile(i) or sentieri.has(i):
+			continue
+		var d := Vector2(dx, dy).length() * LOTTO / 40.0
+		# Lungo la strada la distanza pesa meno: si cammina in fretta.
+		if lungo_strada.has(l):
+			d = minf(d, 2.0 + d * 0.25)
+		var caso := float((l.x * 73856093 ^ l.y * 19349663) & 0xffff) / 65536.0
+		var sc := -d * (1.2 + 1.5 * memoria_scorrerie / 100.0) - piena(i) * paura * 8.0 + acqua_qualsiasi(i) - (1.0 if dati.tipo[i] == MappaDati.GESSI else 0.0) + caso * 0.25
+		# Il luogo sacro attira le case (decisione di Fede del 24/11/2026: il germe della piazza).
+		if luogo_sacro.x >= 0:
+			sc += 2.5 * clampf(1.0 - w.distance_to(luogo_sacro) / 400.0, 0.0, 1.0)
+		buoni.append([sc, k, l, i])
+	buoni.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] or (a[0] == b[0] and a[1] < b[1]))
 	var tentativi := 0
 	while ci_sono < servono and tentativi < 200 and _puo_costruire_casa(paga):
 		tentativi += 1
 		var migliore := Vector2i(-1, -1)
 		var punteggio := -1e9
-		for l in candidati:
-			if true:
-				var dx := l.x - lc.x
-				var dy := l.y - lc.y
-				if l == lc or cheb(l, granaio_l) <= 1 or cheb(l, sacro_l) <= 1 or macerie.has(l) or _vicino_a_legnaia(l) or (recinto_tracciato() and distanza_recinto(centro_lotto(l)) < 12.0):
-					continue
-				var w := centro_lotto(l)
-				var p := px_da_mondo(w.x, w.y)
-				if w.x < 0 or w.y < 0 or w.x > dati.lato_metri() or w.y > dati.lato_metri():
-					continue
-				var i := px(p)
-				# Con la politica "Allargare l'abitato", quando l'abitato si è già allargato (raggio_extra),
-				# le case possono prendere i campi attorno, come dice la politica ("l'abitato cresce verso
-				# i campi"; corretto il 27/11/2026 sera: prima i campi bloccavano sempre le case).
-				var sui_campi := raggio_extra > 0 and politica("affollati") == "allargare"
-				if not edificabile(i) or sentieri.has(i) or (campi.has(i) and not sui_campi):
-					continue
-				# Le case lasciano un lotto libero attorno; dopo una scorreria (memoria della paura) si
-				# stringono e basta un lotto libero di lato: in diagonale possono toccarsi.
-				var stretti := memoria_scorrerie > 50.0
-				var vicina := false
-				for oy in [-1, 0, 1]:
-					for ox in [-1, 0, 1]:
-						if stretti and ox != 0 and oy != 0:
-							continue
-						if occupati.has(l + Vector2i(ox, oy)):
-							vicina = true
-				if vicina:
-					continue
-				var d := Vector2(dx, dy).length() * LOTTO / 40.0
-				# Lungo la strada la distanza pesa meno: si cammina in fretta.
-				if lungo_strada.has(l):
-					d = minf(d, 2.0 + d * 0.25)
-				var caso := float((l.x * 73856093 ^ l.y * 19349663) & 0xffff) / 65536.0
-				var sc := -d * (1.2 + 1.5 * memoria_scorrerie / 100.0) - piena(i) * paura * 8.0 + acqua_qualsiasi(i) - (1.0 if dati.tipo[i] == MappaDati.GESSI else 0.0) + caso * 0.25
-				# Il luogo sacro attira le case (decisione di Fede del 24/11/2026: il germe della piazza).
-				if luogo_sacro.x >= 0:
-					sc += 2.5 * clampf(1.0 - w.distance_to(luogo_sacro) / 400.0, 0.0, 1.0)
-				# Prima la terra libera, poi i campi.
-				if campi.has(i):
-					sc -= 1.5
-				if sc > punteggio:
-					punteggio = sc
-					migliore = l
+		var indice := 1 << 30
+		for b in buoni:
+			if float(b[0]) < punteggio:
+				break
+			var l: Vector2i = b[2]
+			var i: int = b[3]
+			var sul_campo := campi.has(i)
+			if sul_campo and not sui_campi:
+				continue
+			# Le case lasciano un lotto libero attorno; dopo una scorreria (memoria della paura) si
+			# stringono e basta un lotto libero di lato: in diagonale possono toccarsi.
+			var vicina := false
+			for oy in [-1, 0, 1]:
+				for ox in [-1, 0, 1]:
+					if stretti and ox != 0 and oy != 0:
+						continue
+					if occupati.has(l + Vector2i(ox, oy)):
+						vicina = true
+			if vicina:
+				continue
+			# Prima la terra libera, poi i campi.
+			var sc: float = float(b[0]) - (1.5 if sul_campo else 0.0)
+			if sc > punteggio or (sc == punteggio and int(b[1]) < indice):
+				punteggio = sc
+				indice = int(b[1])
+				migliore = l
 		if migliore.x == -1 and migliore.y == -1:
 			break
 		var wm := centro_lotto(migliore)
@@ -7102,12 +7162,18 @@ func _disponi_casali(servono: int, paga: bool) -> void:
 				k = j
 				break
 		if k < 0:
+			var _t_sito := Time.get_ticks_usec() if misura_tempi else 0
 			var nuovo := _sito_casale()
+			if misura_tempi:
+				_segna_tempo("case: sito casale", _t_sito)
 			if nuovo.x == -99999:
 				break
 			casali.append(nuovo)
 			k = casali.size() - 1
+		var _t_lotto := Time.get_ticks_usec() if misura_tempi else 0
 		var lotto := _lotto_nel_casale(casali[k], occupati)
+		if misura_tempi:
+			_segna_tempo("case: lotto casale", _t_lotto)
 		if lotto.x == -99999:
 			# Il casale è chiuso (niente terra libera attorno): si segna come pieno.
 			for t in CASE_PER_CASALE:
@@ -7135,6 +7201,10 @@ func _sito_casale() -> Vector2i:
 	var coltivati := {}
 	for i in campi:
 		coltivati[i] = true
+	# I centri dei casali una volta sola (03/12/2026, città grandi: stesso risultato).
+	var centri_casali: Array[Vector2] = []
+	for cs in casali:
+		centri_casali.append(centro_lotto(cs))
 	for dy in range(-r, r + 1, passo):
 		for dx in range(-r, r + 1, passo):
 			var q := centro + Vector2i(dx, dy)
@@ -7147,10 +7217,16 @@ func _sito_casale() -> Vector2i:
 			var i := px(q)
 			if not edificabile(i) or coltivati.has(i) or sentieri.has(i):
 				continue
+			# Se anche con tutti i 49 vicini coltivati non si supera il migliore trovato, si salta
+			# (03/12/2026, città grandi: stesso risultato, meno conti).
+			var tetto_sc := 49 * 0.2 - piena(i) * (0.5 + paura) * 8.0 + acqua_qualsiasi(i) - d / 1000.0 * (1.0 + 3.0 * memoria_scorrerie / 100.0)
+			if tetto_sc <= punteggio:
+				continue
 			var lontano := true
-			for s in casali:
-				if centro_lotto(s).distance_to(w) < CASALE_SPAZIO:
+			for sc_w in centri_casali:
+				if sc_w.distance_to(w) < CASALE_SPAZIO:
 					lontano = false
+					break
 			if not lontano:
 				continue
 			var vicini := 0

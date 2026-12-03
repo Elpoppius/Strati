@@ -2,6 +2,18 @@
 
 Voci più recenti in cima.
 
+## 03/12/2026 (sera) — la simulazione più veloce nelle città grandi
+**Decisioni di Fede:** "vedi tu" sul prossimo lavoro (16:49; l'epoca 2 lunga non è un problema se diverte, può esserlo in debug); "al termine carica su GitHub".
+**Fatto** (Claude, voce I.9 e Antichità 0.2–0.4; stessi risultati, controllati riga per riga sulle partite lunghe dell'epoca 2 dei profili `fede` e `genere` e sulle 24 partite brevi di tutti i profili):
+- Misura: `giocatore_umano.gd -- uscita 1 epoca2 <profilo> tempi` misura ora dalla soglia dei 1500 abitanti (la partita può finire prima dell'ultimo secolo); nuove voci "case: nucleo", "case: zone", "case: casali", "case: sito casale", "case: lotto casale".
+- `_disponi_nucleo` e `_disponi_nelle_zone`: si esce subito se non servono case o manca la legna; le prove che non cambiano mentre si posano le case si fanno una volta sola, poi si scorrono i candidati dal punteggio più alto.
+- `dentro_recinto` e `distanza_recinto`: poligono e risposte in cache, rifatte quando la linea cambia (escluse dal salvataggio).
+- `_sito_casale`: centri dei casali calcolati una volta, potatura dei posti che non possono vincere.
+- **Risultato** (passo dell'anno, profilo `fede`, città di 1100–3100 abitanti): Terrazzo centrale 29,3 → 20,6 ms, Sbocco del fiume 25,5 → 18,5, Sperone 23,1 → 19,9, Dosso 14,4 → 11,7, Pianura 35,1 → 28,2.
+**Trovato:** i "casali fantasma" (todo, Antichità 0.5): un casale nuovo dove non entra nessuna casa resta nell'elenco. Cambia i risultati, quindi va deciso con Fede prima di correggerlo.
+**Prove:** 12 verifiche superate.
+**Prossimo passo:** le prove di Fede al PC sull'epoca 2 (con il registro da leggere dopo); la correzione dei casali fantasma se Fede è d'accordo; poi il resto della velocità (dissodamento, traffico, case fuori dalle zone) e la vista nel gioco vero.
+
 ## 03/12/2026 (pomeriggio, 4) — l'Era dell'Antichità definita sulla carta
 **Decisioni di Fede** (16:40, alla lista delle decisioni dell'Antichità): 1. nomi: "l'impero" e "i signori della pianura" sì, "le genti d'oltralpe" no ("è una zona reale"): **le genti al di là delle montagne**; 2. gruppi dell'epoca 3: grandi famiglie, cittadini, sacerdoti, non cittadini; 3. non cittadini senza voce con il peso latente, chi non è libero come parte più bassa dei non cittadini, tono dei pilastri; 4. colonie, tempio sul luogo sacro o altrove, guerre con le città vicine; 5. sensibilità emergenti (espansione e lusso; sicurezza e sacro nuovo); 6. durata 60–90 minuti; 7. traguardi; 8. evento soglia 3 (presagi, esiti, transizione); 9. meccaniche dell'epoca 4; 10. il crollo **da capire più avanti**. Poi: "Scelte effettuate, procedi a definire e delineare la seconda era".
 **Fatto** (Claude):

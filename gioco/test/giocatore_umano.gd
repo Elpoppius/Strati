@@ -37,6 +37,7 @@ var _anno_limite := SimVillaggio.ANNO_PROVE
 var _senza_scorrerie := false
 var _serie := false
 var _tempi := false
+var _anno_tempi := 0
 var _righe_serie: Array[String] = []
 
 
@@ -407,9 +408,12 @@ func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dicti
 		var prima: int = sim.stat["carestie"] + int(sim.stat.get("flessioni", 0))
 		var pop_prima := sim.pop
 		# "tempi" (01/12/2026, voce I.9): il costo di ogni parte dell'anno negli ultimi 100 anni.
-		if _tempi and sim.anno == _anno_limite - 100:
+		# Con le partite lunghe dell'epoca 2 (03/12/2026, città grandi) la misura comincia quando la
+		# città passa i 1500 abitanti: la partita può finire prima dell'ultimo secolo.
+		if _tempi and not sim.misura_tempi and (sim.anno == _anno_limite - 100 or (_anno_limite > SimVillaggio.ANNO_FINE_EPOCA2 and sim.pop >= 1500)):
 			sim.misura_tempi = true
 			sim.tempi = {}
+			_anno_tempi = sim.anno
 		var t0 := Time.get_ticks_usec()
 		sim.passo()
 		if sim.misura_tempi:
@@ -438,7 +442,7 @@ func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dicti
 	if _tempi:
 		var chiavi: Array = sim.tempi.keys()
 		chiavi.sort_custom(func(x: String, y: String) -> bool: return int(sim.tempi[x]) > int(sim.tempi[y]))
-		var anni_m := maxi(1, sim.anno - (_anno_limite - 100))
+		var anni_m := maxi(1, sim.anno - _anno_tempi)
 		print("TEMPI %s %s (%d abitanti, %d case, %d campi, %d sentieri): " % [profilo, sito["nome"], roundi(sim.pop), sim.case.size(), sim.campi.size(), sim.sentieri.size()] + ", ".join(chiavi.map(func(k: String) -> String: return "%s %.1f" % [k, float(sim.tempi[k]) / 1000.0 / anni_m])) + " ms l'anno")
 	return {"pop": roundi(sim.pop), "minima": roundi(minima), "carestie": sim.stat["carestie"] + int(sim.stat.get("flessioni", 0)), "gravi": gravi,
 		"abbandoni": sim.stat["abbandoni"], "scissioni": scissioni, "pause": pause, "tutorial": tutorial, "piene": sim.stat["piene"],
