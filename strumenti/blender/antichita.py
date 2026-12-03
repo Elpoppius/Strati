@@ -453,7 +453,8 @@ def _aggere(parti, m, rnd, x0, x1, alto=ALTO_MURA - 1.2, largo=6.0):
 
 
 def tratto_mura(nome, seme):
-    """Un tratto di mura lungo 10 m (asse x), fuori verso -y: blocchi di selenite alti 6 m con la
+    """Mura di selenite (epoca 4: le mura di selenite di Bologna sono del III–IV secolo d.C.).
+    Un tratto di mura lungo 10 m (asse x), fuori verso -y: blocchi di selenite alti 6 m con la
     scarpa, il parapetto merlato, il camminamento e il terrapieno dietro."""
     m = materiali()
     rnd = random.Random(seme)
@@ -464,12 +465,17 @@ def tratto_mura(nome, seme):
     return base.unisci(nome, parti)
 
 
-def torre(parti, m, rnd, cx, lato=6.0, alto=9.5, sporge=2.2, seme=0):
+def torre(parti, m, rnd, cx, lato=6.0, alto=9.5, sporge=2.2, seme=0, stile="selenite"):
     """Torre quadrata della porta, che sporge fuori dalle mura (-y), con il tetto di tegole a
-    padiglione e le feritoie."""
+    padiglione e le feritoie. Stile "selenite" (epoca 4) o "mattoni" (epoca 3: zoccolo alto di
+    ciottoli e mattoni crudi sopra)."""
     cy = -SPESSORE_MURA / 2 - sporge + lato / 2
-    parti.append(base.scatola("risega_torre", (lato + 0.6, lato + 0.6, 0.7), (cx, cy, 0.1), m["selenite"], tagli=2))
-    parti.append(base.scatola("torre", (lato, lato, alto + 0.25), (cx, cy, (alto - 0.25) / 2), m["selenite"], tagli=4))
+    if stile == "selenite":
+        parti.append(base.scatola("risega_torre", (lato + 0.6, lato + 0.6, 0.7), (cx, cy, 0.1), m["selenite"], tagli=2))
+        parti.append(base.scatola("torre", (lato, lato, alto + 0.25), (cx, cy, (alto - 0.25) / 2), m["selenite"], tagli=4))
+    else:
+        parti.append(base.scatola("zoccolo_torre", (lato + 0.4, lato + 0.4, 1.9), (cx, cy, 0.7), m["ciottoli"], tagli=3))
+        parti.append(base.scatola("torre", (lato, lato, alto - 1.6), (cx, cy, 1.6 + (alto - 1.6) / 2), m["mattoni"], tagli=4))
     for verso, x, y in (("-y", cx, cy - lato / 2), ("+x", cx + lato / 2, cy), ("-x", cx - lato / 2, cy)):
         for z in (3.5, 6.5):
             vano(parti, m, x, y, z, 0.3, 1.1, verso, architrave=False)
@@ -589,6 +595,115 @@ def cantiere_tratto_mura(nome, seme):
     parti.append(base.scatola("blocco_appeso", (1.2, 0.62, 0.6), (2.5, 0.0, 1.7), m["selenite"]))
     # Rampa di terra verso il primo tratto.
     _aggere(parti, m, rnd, -L, -1.0, alto=2.0, largo=5.0)
+    return base.unisci(nome, parti)
+
+
+# ---------- mura dell'epoca 3 (03/12/2026, Fede: le mura di selenite sono per un'epoca successiva) ----------
+# Proposta di Claude: nella pianura le città etrusche si difendevano con il terrapieno, il fossato e
+# muri di mattoni crudi su un alto zoccolo di pietre; qui lo zoccolo è di ciottoli di fiume (come le
+# case), i mattoni crudi sono riparati dalla pioggia da una fila di tegole, il parapetto è di tavole.
+ALTO_MURA3 = 4.6
+ZOCCOLO_MURA3 = 1.5
+
+
+def _mura_mattoni(parti, m, rnd, x0, x1, alto=ALTO_MURA3, finito=True):
+    """Il corpo delle mura dell'epoca 3 fra x0 e x1, fuori verso -y: zoccolo di ciottoli con la
+    scarpa, muro di mattoni crudi, la fila di tegole che lo copre, il camminamento di tavole e il
+    parapetto di tavole su pali."""
+    L, cx = x1 - x0, (x0 + x1) / 2
+    bm = bmesh.new()
+    z1 = min(ZOCCOLO_MURA3, alto)
+    sezione = [(-SPESSORE_MURA / 2 - 0.45, -0.25), (-SPESSORE_MURA / 2 - 0.1, z1), (SPESSORE_MURA / 2 + 0.1, z1), (SPESSORE_MURA / 2 + 0.1, -0.25)]
+    a = [bm.verts.new((x0, y, z)) for y, z in sezione]
+    b = [bm.verts.new((x1, y, z)) for y, z in sezione]
+    for k in range(3):
+        bm.faces.new([a[k], b[k], b[k + 1], a[k + 1]])
+    bm.faces.new(a[::-1])
+    bm.faces.new(b)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=3, use_grid_fill=True)
+    bm.normal_update()
+    parti.append(base.da_bmesh("zoccolo_mura", bm, m["ciottoli"], tile=1.6))
+    if alto > ZOCCOLO_MURA3:
+        parti.append(base.scatola("muro_mattoni", (L, SPESSORE_MURA, alto - ZOCCOLO_MURA3), (cx, 0, (alto + ZOCCOLO_MURA3) / 2), m["mattoni"], tagli=3))
+    if not finito:
+        return
+    # La copertina di tegole che sporge dai due lati, a due falde basse.
+    for sgn in (-1, 1):
+        falda = base.scatola("copertina", (L + 0.02, SPESSORE_MURA / 2 + 0.35, 0.1), (cx, sgn * (SPESSORE_MURA / 4 + 0.17), alto + 0.08), m["tegole"])
+        ruota_sul_posto(falda, rx=math.radians(-10 * sgn))
+        uv_falde(falda)
+        parti.append(falda)
+    # Camminamento di tavole su mensole, dietro (+y), e parapetto di tavole davanti (-y).
+    parti.append(base.scatola("camminamento", (L, 1.4, 0.1), (cx, SPESSORE_MURA / 2 + 0.7, alto - 0.9), m["legno"]))
+    n = max(2, int(L / 2.0))
+    for k in range(n + 1):
+        x = x0 + k * L / n
+        parti.append(base.cilindro_tra("mensola", (x, SPESSORE_MURA / 2, alto - 1.0), (x, SPESSORE_MURA / 2 + 1.4, alto - 1.0), 0.07, 0.07, m["legno"], lati=5))
+        parti.append(base.cilindro_tra("palo_parapetto", (x, -SPESSORE_MURA / 2 + 0.2, alto - 0.1), (x, -SPESSORE_MURA / 2 + 0.2, alto + 1.4), 0.08, 0.07, m["corteccia"], lati=6))
+    parti.append(base.scatola("parapetto", (L, 0.1, 1.1), (cx, -SPESSORE_MURA / 2 + 0.32, alto + 0.75), m["legno"], tagli=2))
+
+
+def tratto_mura3(nome, seme):
+    """Tratto di mura dell'epoca 3 lungo 10 m (asse x), fuori verso -y: zoccolo di ciottoli, mattoni
+    crudi coperti di tegole, parapetto di tavole, il terrapieno dietro."""
+    m = materiali()
+    rnd = random.Random(seme)
+    parti = []
+    L = LUNGO_TRATTO / 2 + 0.02
+    _mura_mattoni(parti, m, rnd, -L, L)
+    _aggere(parti, m, rnd, -L, L, alto=ALTO_MURA3 - 1.0)
+    return base.unisci(nome, parti)
+
+
+def porta_mura3(nome, seme):
+    """Porta delle mura dell'epoca 3, larga due tratti: due torri di mattoni crudi su zoccolo di
+    ciottoli, con il tetto di tegole; fra loro il passaggio con la grande trave di legno (l'arco
+    arriverà con le mura di pietra), sopra il ballatoio coperto; i battenti aperti verso la città."""
+    m = materiali()
+    rnd = random.Random(seme)
+    parti = []
+    largo, lato = 4.4, 5.6
+    xt = largo / 2 + lato / 2
+    for s in (-1, 1):
+        torre(parti, m, rnd, s * xt, lato=lato, alto=7.6, sporge=2.0, seme=seme + s, stile="mattoni")
+        xa, xb = (largo / 2 + lato, 10.02) if s > 0 else (-10.02, -(largo / 2 + lato))
+        _mura_mattoni(parti, m, rnd, xa, xb)
+        _aggere(parti, m, rnd, xa, xb, alto=ALTO_MURA3 - 1.0)
+    r = largo / 2
+    # Trave sopra il passaggio, il muro di mattoni sopra, il ballatoio con il tetto.
+    parti.append(base.scatola("trave_porta", (largo + 1.0, SPESSORE_MURA + 0.2, 0.6), (0, 0, 3.9), m["legno"]))
+    parti.append(base.scatola("sopra_porta", (largo, SPESSORE_MURA, 1.3), (0, 0, 4.85), m["mattoni"]))
+    parti.append(base.scatola("ballatoio", (largo, SPESSORE_MURA, 0.12), (0, 0, 5.55), m["legno"]))
+    parti.append(base.scatola("parapetto", (largo, 0.1, 1.0), (0, -SPESSORE_MURA / 2 + 0.1, 6.1), m["legno"]))
+    tetto, zc = tetto_capanna("tetto_porta", largo, SPESSORE_MURA, 6.9, 24, m, sporto_testate=0.2, sporto_lati=0.5)
+    parti.append(tetto)
+    for sgn in (-1, 1):
+        for y in (-SPESSORE_MURA / 2 + 0.1, SPESSORE_MURA / 2 - 0.1):
+            parti.append(base.cilindro_tra("palo_ballatoio", (sgn * (r - 0.15), y, 5.6), (sgn * (r - 0.15), y, 6.9), 0.09, 0.08, m["legno"], lati=6))
+    parti.append(base.scatola("selciato", (largo, SPESSORE_MURA + 4.0, 0.12), (0, 0.6, 0.0), m["ciottoli"], tagli=3))
+    for s in (-1, 1):
+        parti.append(base.scatola("battente", (0.14, 2.0, 3.5), (s * (r - 0.1), SPESSORE_MURA / 2 + 1.0, 1.75), m["legno"], tagli=2))
+        for z in (0.8, 2.6):
+            parti.append(base.scatola("traversa", (0.16, 2.0, 0.12), (s * (r - 0.1), SPESSORE_MURA / 2 + 1.0, z), m["legno"]))
+    return base.unisci(nome, parti)
+
+
+def cantiere_tratto_mura3(nome, seme):
+    """Tratto di mura dell'epoca 3 in costruzione: lo zoccolo di ciottoli finito, i mattoni crudi a
+    due altezze, il terrapieno appena cominciato; davanti i mattoni stesi a seccare e il fango."""
+    m = materiali()
+    rnd = random.Random(seme)
+    parti = []
+    L = LUNGO_TRATTO / 2 + 0.02
+    _mura_mattoni(parti, m, rnd, -L, -1.0, alto=3.2, finito=False)
+    _mura_mattoni(parti, m, rnd, -1.0, L, alto=ZOCCOLO_MURA3, finito=False)
+    _aggere(parti, m, rnd, -L, -1.0, alto=1.6, largo=4.0)
+    for r_ in range(3):
+        for c in range(14):
+            parti.append(base.scatola("mattone", (0.42, 0.3, 0.11), (-4.8 + c * 0.7, 4.8 + r_ * 0.5, 0.05), m["mattoni"]))
+    parti.append(base.cilindro_tra("fossa_fango", (3.5, 7.0, -0.15), (3.5, 7.0, 0.04), 1.1, 1.0, m["argilla"], lati=12))
+    ponteggio(parti, m, -L + 0.5, -1.5, SPESSORE_MURA / 2, 3.2, verso=1)
     return base.unisci(nome, parti)
 
 
@@ -1137,53 +1252,81 @@ def chiatta(parti, m, x, y, lungo=10.0, largo=3.0, gradi=0.0, carico=True):
 
 
 def porto(nome, seme, cantiere=False):
-    """Porto fluviale su due lotti per due, con la riva verso +y (l'acqua): la banchina di tavole su
-    pali lungo la riva, la gru a capra che scarica le chiatte, due chiatte ormeggiate, il magazzino a
-    tettoia, le cataste di anfore, i blocchi di pietra e i sacchi."""
+    """Porto fluviale su due lotti per tre (Fede, 03/12/2026: "allarga il porto"), lungo 54 m sulla
+    riva (asse x) con l'acqua verso +y: la banchina di tavole su pali, tre chiatte ormeggiate, due
+    gru a capra con l'argano, il magazzino a tettoia e quello chiuso con i muri, la casetta del dazio
+    con la pesa, le cataste di anfore, i blocchi di pietra, i sacchi e i carri."""
     m = materiali()
     rnd = random.Random(seme)
     parti = []
-    # Banchina: piano di tavole su file di pali, verso l'acqua.
     yb0, yb1 = 6.0, 11.0
-    xs = range(-15, 16, 3)
-    for x in xs:
+    X = 26.0
+    for x in range(-26, 27, 3):
         for y in (yb0 + 0.3, (yb0 + yb1) / 2, yb1 - 0.2):
             parti.append(base.cilindro_tra("palo_banchina", (x, y, -0.2), (x, y, 1.0), 0.14, 0.13, m["corteccia"], lati=6))
     if cantiere:
-        for x in range(-15, 1, 3):
+        for x in range(-26, -2, 3):
             parti.append(base.scatola("tavolato", (3.0, yb1 - yb0, 0.12), (x + 1.5, (yb0 + yb1) / 2, 1.05), m["legno"]))
         villaggio.materiali_a_terra(parti, m, rnd, 6.0, 0.0, seme, pali=6, lungo=5.0)
-        capra(parti, m, 8.0, 8.5, alto=5.0)
+        villaggio.materiali_a_terra(parti, m, rnd, 16.0, -3.0, seme + 1, pali=6, lungo=5.0)
+        capra(parti, m, 2.0, 8.5, alto=5.0)
+        for k in range(5):
+            parti.append(base.scatola("tegole_pila", (0.6, 0.5, 0.7), (-14.0 + k * 0.9, -9.0, 0.35), m["tegole"]))
         return base.unisci(nome, parti)
-    parti.append(base.scatola("banchina", (31.0, yb1 - yb0, 0.14), (0, (yb0 + yb1) / 2, 1.05), m["legno"], tagli=3))
-    for x in (-15.5, 15.5):
+    parti.append(base.scatola("banchina", (2 * X + 0.6, yb1 - yb0, 0.14), (0, (yb0 + yb1) / 2, 1.05), m["legno"], tagli=4))
+    for x in (-X, -9.0, 9.0, X):
         parti.append(base.cilindro_tra("bitta", (x, yb1 - 0.4, 1.0), (x, yb1 - 0.4, 1.7), 0.15, 0.15, m["legno"], lati=8))
-    chiatta(parti, m, -7.0, yb1 + 2.2)
-    chiatta(parti, m, 7.5, yb1 + 2.2, lungo=9.0, gradi=180)
-    # Gru a capra sul bordo della banchina, con un blocco appeso sopra la chiatta.
-    cima = (7.5, yb1 + 1.0, 7.0)
-    for (px, py) in ((5.8, yb0 + 0.5), (9.2, yb0 + 0.5), (7.5, yb0 - 2.0)):
-        parti.append(base.cilindro_tra("palo_gru", (px, py, -0.2 if py < yb0 else 1.05), cima, 0.13, 0.1, m["corteccia"], lati=6))
-    parti.append(base.cilindro_tra("fune", cima, (7.5, yb1 + 1.0, 3.2), 0.025, 0.025, m["legno"], lati=4))
-    parti.append(base.scatola("carico", (1.2, 0.62, 0.6), (7.5, yb1 + 1.0, 2.9), m["arenaria"]))
-    parti.append(base.cilindro_tra("argano", (6.2, yb0 - 1.2, 0.8), (8.8, yb0 - 1.2, 0.8), 0.3, 0.3, m["legno"], lati=10))
-    # Magazzino a tettoia sul fondo.
-    for x in range(-14, 3, 4):
+    chiatta(parti, m, -17.0, yb1 + 2.2)
+    chiatta(parti, m, -2.5, yb1 + 2.2, lungo=9.0, gradi=180)
+    chiatta(parti, m, 16.0, yb1 + 2.2, lungo=11.0)
+    # Due gru a capra sul bordo della banchina, una con il blocco appeso sopra la chiatta.
+    for (xg, carico) in ((-2.5, m["arenaria"]), (16.0, None)):
+        cima = (xg, yb1 + 1.0, 7.0)
+        for (px, py) in ((xg - 1.7, yb0 + 0.5), (xg + 1.7, yb0 + 0.5), (xg, yb0 - 2.0)):
+            parti.append(base.cilindro_tra("palo_gru", (px, py, -0.2 if py < yb0 else 1.05), cima, 0.13, 0.1, m["corteccia"], lati=6))
+        parti.append(base.cilindro_tra("fune", cima, (xg, yb1 + 1.0, 3.2), 0.025, 0.025, m["legno"], lati=4))
+        if carico:
+            parti.append(base.scatola("carico", (1.2, 0.62, 0.6), (xg, yb1 + 1.0, 2.9), carico))
+        parti.append(base.cilindro_tra("argano", (xg - 1.3, yb0 - 1.2, 0.8), (xg + 1.3, yb0 - 1.2, 0.8), 0.3, 0.3, m["legno"], lati=10))
+    # Magazzino a tettoia (-x).
+    for x in range(-25, -8, 4):
         for y in (-13.0, -7.0):
             parti.append(base.cilindro_tra("palo", (x, y, -0.1), (x, y, 3.2), 0.13, 0.11, m["legno"], lati=6))
-    tetto, _ = tetto_capanna("tettoia", 16.0, 6.0, 3.2, 22, m, cx=-6.0, cy=-10.0)
+    tetto, _ = tetto_capanna("tettoia", 16.0, 6.0, 3.2, 22, m, cx=-17.0, cy=-10.0)
     parti.append(tetto)
     for k in range(10):
-        anfora(parti, m, -13.0 + (k % 5) * 0.7, -12.0 + (k // 5) * 0.7, 0.0, 0.8)
+        anfora(parti, m, -24.0 + (k % 5) * 0.7, -12.0 + (k // 5) * 0.7, 0.0, 0.8)
     for k in range(8):
-        sacco(parti, m, -6.0 + (k % 4) * 0.8, -11.5 + (k // 4) * 0.8, seme + k)
-    villaggio._catasta(parti, m, rnd, -2.0, -9.0, lungo=3.0)
-    # Blocchi e anfore sulla riva, un carro.
-    for k in range(5):
-        parti.append(base.scatola("blocco", (1.2, 0.62, 0.6), (9.0 + (k % 3) * 1.4, -4.0 - (k // 3) * 1.0, 0.3), m["arenaria"]))
-    for k in range(8):
-        anfora(parti, m, -1.0 + (k % 4) * 0.6, 3.0 + (k // 4) * 0.6, 0.0, 0.8)
-    carro(parti, m, 3.0, -4.0, gradi=-30)
+        sacco(parti, m, -17.0 + (k % 4) * 0.8, -11.5 + (k // 4) * 0.8, seme + k)
+    villaggio._catasta(parti, m, rnd, -12.0, -9.0, lungo=3.0)
+    # Magazzino chiuso con i muri, la porta di carico verso la banchina.
+    blocco_muri(parti, m, 0.0, 16.0, -14.0, -6.5, 3.8, tinta="intonaco")
+    tetto, zc = tetto_capanna("tetto_magazzino", 16.0, 7.5, 3.8, 22, m, cx=8.0, cy=-10.25)
+    parti.append(tetto)
+    coppi_capanna(parti, m, 16.0, 7.5, 3.8, zc, cx=8.0, cy=-10.25)
+    for xx in (0.0, 16.0):
+        timpano(parti, m, xx, 7.5, 3.8, zc - 0.1, m["intonaco"], cy=-10.25)
+    vano(parti, m, 8.0, -6.5, ZOCCOLO, 2.4, 2.6, "+y", soglia=True)
+    for x in (2.5, 5.0, 11.0, 13.5):
+        vano(parti, m, x, -6.5, 2.7, 0.5, 0.4, "+y", architrave=False)
+    # Casetta del dazio con la pesa e il banco.
+    blocco_muri(parti, m, 20.0, 25.5, -6.5, -1.5, 3.2, tinta="intonaco_ocra")
+    tetto, zc = tetto_capanna("tetto_dazio", 5.5, 5.0, 3.2, 24, m, sporto_testate=0.5, sporto_lati=0.5, cx=22.75, cy=-4.0)
+    parti.append(tetto)
+    vano(parti, m, 22.75, -1.5, ZOCCOLO, 1.2, 2.1, "+y")
+    parti.append(base.scatola("banco_dazio", (2.0, 0.7, 0.9), (22.75, -0.5, 0.45), m["legno"]))
+    parti.append(base.scatola("pesa", (2.2, 2.2, 0.25), (19.0, 1.5, 0.1), m["arenaria"]))
+    parti.append(base.cilindro_tra("palo_pesa", (19.0, 0.4, 0.2), (19.0, 0.4, 2.6), 0.08, 0.08, m["legno"], lati=6))
+    parti.append(base.cilindro_tra("giogo", (18.0, 0.4, 2.5), (20.0, 0.4, 2.5), 0.05, 0.05, m["legno"], lati=5))
+    # Blocchi, anfore, sacchi sulla riva; due carri.
+    for k in range(6):
+        parti.append(base.scatola("blocco", (1.2, 0.62, 0.6), (-6.5 + (k % 3) * 1.4, -3.0 - (k // 3) * 1.0, 0.3), m["arenaria"]))
+    for k in range(12):
+        anfora(parti, m, 9.0 + (k % 6) * 0.6, 2.5 + (k // 6) * 0.6, 0.0, 0.8)
+    for k in range(6):
+        sacco(parti, m, -22.0 + (k % 3) * 0.8, 2.5 + (k // 3) * 0.8, seme + 20 + k)
+    carro(parti, m, 3.0, -2.0, gradi=-30)
+    carro(parti, m, -12.0, 1.0, gradi=200)
     return base.unisci(nome, parti)
 
 
@@ -1429,9 +1572,14 @@ ASSET = [
     ("casa_corte_b", lambda n: casa_corte(n, 202, atrio=True, tinta="intonaco_ocra")),
     ("casa_corte_alta", lambda n: casa_corte(n, 203, piani=2, tinta="intonaco_rosa")),
     ("cantiere_casa_corte", lambda n: cantiere_casa_corte(n, 204)),
-    ("mura_tratto", lambda n: tratto_mura(n, 205)),
-    ("mura_porta", lambda n: porta_mura(n, 206)),
-    ("cantiere_mura_tratto", lambda n: cantiere_tratto_mura(n, 207)),
+    # Mura dell'epoca 3 (mattoni crudi su ciottoli) e, per l'epoca 4, quelle di selenite (Fede,
+    # 03/12/2026: "le mura di selenite sono per un'epoca successiva").
+    ("mura_tratto", lambda n: tratto_mura3(n, 205)),
+    ("mura_porta", lambda n: porta_mura3(n, 206)),
+    ("cantiere_mura_tratto", lambda n: cantiere_tratto_mura3(n, 207)),
+    ("mura_selenite_tratto", lambda n: tratto_mura(n, 208)),
+    ("mura_selenite_porta", lambda n: porta_mura(n, 209)),
+    ("cantiere_mura_selenite_tratto", lambda n: cantiere_tratto_mura(n, 230)),
     ("tempio", lambda n: tempio(n, 210)),
     ("cantiere_tempio", lambda n: tempio(n, 211, cantiere=True)),
     ("domus", lambda n: domus(n, 212)),

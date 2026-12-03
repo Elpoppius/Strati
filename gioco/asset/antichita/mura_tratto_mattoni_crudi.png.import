@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bfnf1qdfspo4"
-path="res://.godot/imported/cantiere_mura_tratto_selenite.png-ba38934c3df3e6c1509a194a387bc7db.ctex"
+uid="uid://c1su743o4ha0v"
+path="res://.godot/imported/mura_tratto_mattoni_crudi.png-2eade394629ac4111362e2a755e5b9b0.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "540cd2fe948541cde5dfa481b6711898"
+"md5": "eb0eb58c1e0bfd7942da241b0e6edf44"
 }
 
 [deps]
 
-source_file="res://asset/antichita/cantiere_mura_tratto_selenite.png"
-dest_files=["res://.godot/imported/cantiere_mura_tratto_selenite.png-ba38934c3df3e6c1509a194a387bc7db.ctex"]
+source_file="res://asset/antichita/mura_tratto_mattoni_crudi.png"
+dest_files=["res://.godot/imported/mura_tratto_mattoni_crudi.png-2eade394629ac4111362e2a755e5b9b0.ctex"]
 
 [params]
 

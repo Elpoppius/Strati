@@ -96,10 +96,10 @@ L'epoca va dall'evento soglia 2 (dal 750 al 600 a.C., prima se i casali sono ent
 |---|---|---|
 | evento soglia 2 | **La città si dà leggi** | cittadinanza (scelta), governo dell'epoca 3, reticolo, confine sacro, lotti assegnati, tributi in natura, pannello Bilancio |
 | +30 anni | | tempio (sul luogo sacro o altrove), piazza |
-| 550 | **La città dei mercanti** (Felsina diventa città) | mercato e osteria, fornace dei mattoni crudi, casa a corte, botteghe, politica Stranieri e mercanti |
+| 550 | **La città dei mercanti** (Felsina diventa città) | mercato e osteria, fornace, casa a corte, botteghe, politica Stranieri e mercanti |
 | 500 | **Il reticolo** (come a Marzabotto) | canalette e cisterna, seconda densità, strade lastricate |
 | 450 | **La moneta** | bilancio in moneta, porto fluviale, magazzini pubblici |
-| 400 | **Le mura** | cava, mura di pietra, politica Le città vicine (guerre) |
+| 400 | **Le mura** | cava, mura (di mattoni crudi su zoccolo di ciottoli; quelle di selenite sono per un'epoca successiva: Fede, 03/12/2026), politica Le città vicine (guerre) |
 | 350 | **Le genti d'oltralpe** (dominio di altre genti) | cambio dei gruppi dominanti: un evento grande che rimescola grandi famiglie e cittadini; necropoli |
 | 300 | **La città piena** | colonie, politica Città piena |
 | dal 300 | presagi dell'impero | eserciti che passano, strade che avanzano (evento soglia 3) |
@@ -117,7 +117,7 @@ Dal catalogo (`edifici-per-epoca.md`), con chi li fa e quanto occupano. *(sponta
 | Casa a corte | Abitare | spontaneo | 1 | la prima casa in muratura, allineata al reticolo; due densità | La città dei mercanti |
 | Domus signorile | Famiglie e prestigio | spontaneo | 2 × 2 | la ricchezza visibile: nasce dove valore e decoro sono alti; grandi famiglie | La città dei mercanti |
 | Botteghe artigiane | Lavoro | spontaneo (piano terra) | — | vivacità della strada, valore dei lotti; artigiani (non cittadini) | La città dei mercanti |
-| **Fornace dei mattoni crudi** (nuovo) | Lavoro | giocatore | 2 × 2 | argilla → mattoni crudi per le case a corte (D: catena dell'epoca 3); fumo lontano dalle case | La città dei mercanti |
+| **Fornace** (nuovo; nome deciso da Fede il 03/12/2026) | Lavoro | giocatore | 2 × 2 | argilla → tegole, coppi e vasi cotti, e nel cortile i mattoni crudi seccati al sole per le case a corte (D: catena dell'epoca 3); fumo lontano dalle case | La città dei mercanti |
 | Cava di pietra o di gesso | Lavoro | giocatore | 2 × 2 o più, sui gessi | pietra per mura e tempio; ferita nel paesaggio, frane | Le mura |
 | Mercato con banchi | Scambio | giocatore, in piazza | zona | prezzi, ricchezza dei mercanti, vita della piazza; moneta | La città dei mercanti |
 | Osteria, locanda | Scambio | spontaneo, sulle vie | 2 × 2 | chi viaggia spende; arrivano gli stranieri | La città dei mercanti |
@@ -128,7 +128,7 @@ Dal catalogo (`edifici-per-epoca.md`), con chi li fa e quanto occupano. *(sponta
 | **Confine sacro** (nuovo, i cippi) | Sacro | tracciato | — | dentro niente sepolture e campi; sacerdoti | La città si dà leggi |
 | Strada lastricata | Vie | ammodernamento delle strade | — | traffico tutto l'anno; selciato nel sottosuolo | Il reticolo |
 | Porto fluviale | Trasporti | giocatore, sulla riva | 2 × 3 | merci pesanti via acqua; esposto alle piene | La moneta |
-| Mura (e porte) | Difesa | tracciato | — | sicurezza, ma la crescita si ferma; manutenzione | Le mura |
+| Mura (e porte) | Difesa | tracciato | — | sicurezza, ma la crescita si ferma; manutenzione. Di mattoni crudi su zoccolo di ciottoli con il terrapieno; le mura di selenite passano all'epoca 4 (Fede, 03/12/2026) | Le mura |
 | Tempio | Sacro | giocatore | 2 × 2 | culto civico, legittimità (§ 2.6) | +30 anni |
 | Piazza, area pubblica | Vita pubblica | zona riservata | zona | coesione, mercato, assemblee, valore attorno | +30 anni |
 | **Luogo delle assemblee** (dal catalogo 1–3, da estendere al 3) | Governo | giocatore | 2 × 2 o in piazza | dove si decide: più è grande, più decidono molti | La città si dà leggi |
@@ -166,5 +166,5 @@ Dal catalogo (`edifici-per-epoca.md`), con chi li fa e quanto occupano. *(sponta
 2. La **cittadinanza** come leva per tutta l'epoca, con il Signore della città come crisi; la domanda aperta sui non cittadini.
 3. Le **politiche** del § 4 (quali tenere, quali scelte).
 4. La **scaletta delle tappe** del § 5.
-5. Gli **edifici nuovi** (fornace dei mattoni crudi, magazzini pubblici, confine sacro; il luogo delle assemblee esteso all'epoca 3) e le **misure in lotti**.
+5. Gli **edifici nuovi** (fornace, magazzini pubblici, confine sacro; il luogo delle assemblee esteso all'epoca 3) e le **misure in lotti**.
 6. **Bilancio:** tributi in natura prima e moneta poi, o moneta subito.

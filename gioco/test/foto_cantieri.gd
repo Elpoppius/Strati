@@ -85,12 +85,16 @@ func _process(_d: float) -> bool:
 			# "antichita:case" solo le case, "antichita:mura" solo le mura, più vicine.
 			var p := "res://asset/antichita"
 			var parte: String = args[3].get_slice(":", 1) if args[3].contains(":") else ""
+			if parte == "mura4":
+				parte = "mura"
 			u.costruisci(u.celle_nel_cerchio(c.x, c.z, 90.0), "capanna", false)
 			# Gli edifici dell'epoca 3 su due lotti per due (03/12/2026), a gruppi di sei, passo 38 m:
 			# in alto i finiti, sotto i cantieri o gli altri.
 			var gruppi := {
 				"sacro": ["tempio", "assemblee", "necropoli", "cantiere_tempio", "cantiere_assemblee", "cippo"],
-				"lavoro": ["fornace", "cava", "porto", "cantiere_fornace", "", "cantiere_porto"],
+				"lavoro": ["fornace", "cava", "cantiere_fornace", "", "porto", ""],
+				"porto": ["", "", "", "", "porto", ""],
+				"cantiere-porto": ["", "", "", "", "cantiere_porto", ""],
 				"pubblici": ["mercato", "cisterna", "magazzini", "cantiere_mercato", "cantiere_cisterna", "cantiere_magazzini"],
 				"privati": ["domus", "osteria", "casa_corte", "casa_corte_alta", "casa_corte_b", "cantiere_casa_corte"],
 			}
@@ -114,7 +118,10 @@ func _process(_d: float) -> bool:
 			if parte != "case" and parte != "nulla":
 				var zm := c.z - (0.0 if parte == "mura" else 20.0)
 				# Fuori dalle mura verso nord (-z): i modelli hanno l'esterno verso -y di Blender.
-				for e in [["mura_tratto", -25.0], ["mura_tratto", -15.0], ["mura_porta", 0.0], ["mura_tratto", 15.0], ["cantiere_mura_tratto", 25.0]]:
+				# Le mura dell'epoca 3; con "antichita:mura4" quelle di selenite dell'epoca 4.
+				var pre := "mura_selenite_" if args[3].ends_with("mura4") else "mura_"
+				var cant := "cantiere_mura_selenite_tratto" if args[3].ends_with("mura4") else "cantiere_mura_tratto"
+				for e in [[pre + "tratto", -25.0], [pre + "tratto", -15.0], [pre + "porta", 0.0], [pre + "tratto", 15.0], [cant, 25.0]]:
 					_posa(e[0], c.x + float(e[1]), zm, p, 180.0)
 		elif args.size() > 3 and args[3] == "lotto2":
 			# Secondo lotto dell'epoca 2 (27/11/2026): in alto gli edifici finiti, sotto i cantieri.

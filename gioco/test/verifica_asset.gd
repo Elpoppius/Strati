@@ -4,7 +4,7 @@ extends SceneTree
 
 const CARTELLE := ["res://asset/prove_stile", "res://asset/villaggio", "res://asset/persone", "res://asset/protourbano", "res://asset/antichita"]
 const ALTEZZA_MAX := 20.0
-const LATO_MAX := 34.0  # la casa del capo con il cortile arriva a 27 m, l'officina su due lotti per due a 30 (01/12/2026)
+const LATO_MAX := 56.0  # la casa del capo con il cortile arriva a 27 m, gli edifici su due lotti per due a 34 (01/12/2026), il porto su due lotti per tre a 54 (03/12/2026)
 
 var _errori := 0
 

@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dqbrj71nrgmt0"
-path="res://.godot/imported/mura_porta_selenite.png-d4afa5ccdd7d9c4bee08c99966dfef09.ctex"
+uid="uid://cbhc6coqcxxb0"
+path="res://.godot/imported/cantiere_mura_selenite_tratto_legno.png-0201c629d3723cdc3e00e87d76e20a6f.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "540cd2fe948541cde5dfa481b6711898"
+"md5": "7ddc3320808b027381e917d7c626ccd2"
 }
 
 [deps]
 
-source_file="res://asset/antichita/mura_porta_selenite.png"
-dest_files=["res://.godot/imported/mura_porta_selenite.png-d4afa5ccdd7d9c4bee08c99966dfef09.ctex"]
+source_file="res://asset/antichita/cantiere_mura_selenite_tratto_legno.png"
+dest_files=["res://.godot/imported/cantiere_mura_selenite_tratto_legno.png-0201c629d3723cdc3e00e87d76e20a6f.ctex"]
 
 [params]
 
