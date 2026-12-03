@@ -210,6 +210,7 @@ Mappe tematiche da aggiungere [ok di Fede, 25/11/2026]: boschi e selvaggina, abi
 - **Finestra:** ~900–600 a.C. Chiude l'Era delle Origini e apre l'Antichità (città-stato), con sistemi nuovi: leggi, tasse, spazio pubblico, templi.
 - **Dilemma [dai pilastri]:** a chi dare la cittadinanza?
 - **[Deciso, 01/12/2026, Fede]** Può arrivare prima del 700 a.C., quando i casali sono entrati nel centro (il villaggio che attira, `epoca2-proposte.md` § 5), come il metallo arriva col territorio pieno.
+- **Nel gioco dal 03/12/2026** (voce J.10, numeri di Claude **P**): dal 900 a.C. con l'85% delle famiglie dei casali entrate e almeno 800 abitanti, o al 700 a.C.; il dilemma della cittadinanza fa nascere la forma di governo; regole in `prototipo0-godot.md`.
 - Il seguito, con le forme di governo della città-stato: `era-antichita.md`.
 
 ## 8. Cosa passa da un'epoca all'altra (strati)

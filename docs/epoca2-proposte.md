@@ -145,6 +145,8 @@ Indicazione di Fede (01/12/2026): la concessione dei lotti è troppo contemporan
 - **Dove porta:** quando quasi tutti i casali sono entrati, è la strada verso l'**evento soglia 2** (la città si dà leggi): i villaggi vicini si uniscono, come a Bologna nell'VIII secolo.
 - Casa del capo e tumulo restano, ma **senza concessione**: la famiglia eminente più alta si costruisce la casa del capo da sola, e il tumulo nasce alla morte di un capo (racconto e prestigio).
 
+**Fatto il 03/12/2026 l'evento soglia 2 (voce J.10)**: la cittadinanza e il riepilogo. Con questo la scaletta del § 5 è tutta nel gioco.
+
 **Fatta il 03/12/2026 l'età del Ferro (voce J.9)**: ferro, casa del capo, necropoli, abitati vicini che si uniscono. Regole in `prototipo0-godot.md`.
 
 **Fatto il 03/12/2026 il ciclo della terra con il crollo (voce J.8)**: regole e numeri in `prototipo0-godot.md`.

@@ -1955,6 +1955,85 @@ func costruisci_santuario(punto: Vector2) -> String:
 	return ""
 
 
+# ---------- evento soglia 2: la città si dà le leggi (voce J.10, 03/12/2026) ----------
+# Ok di Fede del 03/12/2026 (10:20) al riepilogo di Claude; decisione di Fede del 01/12/2026: può
+# arrivare prima del 700 a.C., quando i casali sono entrati nel centro. Numeri di Claude (P).
+## Dal ANNO_SOGLIA2, con QUOTA_SOGLIA2 delle famiglie dei casali entrate e almeno ABITANTI_SOGLIA2
+## abitanti (mai nei ANNI_DOPO_CROLLO anni dopo un crollo), o comunque al 700 a.C.: il dilemma "a chi
+## dare la cittadinanza?" (scelta che ferma il gioco). Dalla risposta e dal governo di oggi nasce la
+## forma della città-stato (era-antichita.md § 4, decisa il 26/11): Assemblea dei cittadini,
+## Consiglio delle grandi famiglie o Capo sacro della città. Poi il riepilogo e la fine del prototipo.
+const ANNO_SOGLIA2 := -900
+const QUOTA_SOGLIA2 := 0.85
+const ABITANTI_SOGLIA2 := 800.0
+const ANNI_DOPO_CROLLO := 100
+var presagi_soglia2 := 0
+var soglia2_chiesta := false
+var cittadinanza := ""         # "tutti", "antichi", "grandi"
+var governo_citta := ""
+
+
+func soglia2_pronta() -> bool:
+	return epoca == 2 and anno >= ANNO_SOGLIA2 and quota_sinecismo() >= QUOTA_SOGLIA2 and pop >= ABITANTI_SOGLIA2 and anno - anno_crollo >= ANNI_DOPO_CROLLO
+
+
+func _prova_soglia2() -> void:
+	if epoca != 2 or finito or soglia2_chiesta:
+		return
+	# I presagi, senza pause: quando la città si avvicina alle leggi.
+	if anno >= ANNO_SOGLIA2 - 100 and presagi_soglia2 < 2:
+		var vicino := quota_sinecismo() >= (0.6 if presagi_soglia2 == 0 else 0.75) and pop >= ABITANTI_SOGLIA2 * 0.75
+		if vicino:
+			presagi_soglia2 += 1
+			var t := "Le famiglie chiedono che le regole siano le stesse per tutti, scritte e dette in piazza." if presagi_soglia2 == 1 else "In piazza si discute ogni giorno: chi deve decidere, chi è della città e chi no."
+			_scrivi(t, "allarme")
+			_notifica("Presagio della città: %s" % t.to_lower().trim_suffix("."))
+	if soglia2_pronta() or anno >= ANNO_FINE_EPOCA2:
+		_chiedi_soglia2()
+
+
+func _chiedi_soglia2() -> void:
+	soglia2_chiesta = true
+	tutorial(["soglia2"], "La città si dà le leggi")
+	_decidi("soglia2", "%s: la città si dà le leggi" % anno_testo(anno),
+		"L'abitato è diventato una città: le famiglie dei casali sono entrate, gli abitati vicini guardano qui. Ora le regole si scrivono, e la prima domanda è la più dura: chi è cittadino? Chi è cittadino decide, e può avere la terra; chi non lo è lavora e paga, ma non decide.",
+		[{"id": "tutti", "testo": "A tutti i capifamiglia", "nota": "Decidono in molti: nasce un'assemblea dei cittadini. Le grandi famiglie non lo perdonano facilmente."},
+		 {"id": "antichi", "testo": "Alle famiglie di antica residenza", "nota": "Chi è venuto dai casali da poco, o dagli abitati vicini, resta fuori. Una via di mezzo, che pende come pende il governo di oggi."},
+		 {"id": "grandi", "testo": "Alle grandi famiglie", "nota": "Decidono in pochi: decisioni rapide, ricchezza a chi già l'ha. I molti esclusi pesano in silenzio."}])
+
+
+## La forma della città-stato dalla cittadinanza e dal governo di oggi.
+func forma_citta(scelta: String) -> String:
+	match scelta:
+		"tutti":
+			return "Assemblea dei cittadini"
+		"antichi":
+			return "Assemblea dei cittadini" if primo_governo == "Comunità" else "Consiglio delle grandi famiglie"
+		"grandi":
+			if primo_governo == "Casa dominante" and float(consenso["sacerdote"]) >= 55.0:
+				return "Capo sacro della città"
+			return "Consiglio delle grandi famiglie"
+	return "Consiglio delle grandi famiglie"
+
+
+func _applica_soglia2(o: String) -> void:
+	cittadinanza = o
+	governo_citta = forma_citta(o)
+	match o:
+		"tutti":
+			_cambia_consenso("anziani", -15.0)
+			_cambia_consenso("famiglie", 10.0)
+			identita["decide"] = clampf(identita["decide"] + 0.3, -1.0, 1.0)
+		"antichi":
+			_cambia_consenso("famiglie", -5.0)
+		"grandi":
+			_cambia_consenso("famiglie", -15.0)
+			_cambia_consenso("anziani", 10.0)
+			identita["decide"] = clampf(identita["decide"] - 0.3, -1.0, 1.0)
+	_scrivi("La città si dà le leggi: la cittadinanza va %s. Governa: %s." % [{"tutti": "a tutti i capifamiglia", "antichi": "alle famiglie di antica residenza", "grandi": "alle grandi famiglie"}.get(o, ""), governo_citta.to_lower()], "buono")
+	_fine_epoca2()
+
+
 # ---------- età del Ferro (voce J.9, 03/12/2026) ----------
 # Ok di Fede del 03/12/2026 (08:56) al riepilogo di Claude; numeri di Claude (P). Dalla tappa
 # dell'età del ferro (950 a.C.):
@@ -2781,6 +2860,10 @@ func _azzera_scorrerie() -> void:
 	# Una rifondazione riparte senza officina e senza recinto (il metallo e il livello di attrezzi e
 	# armi restano).
 	officine = []
+	presagi_soglia2 = 0
+	soglia2_chiesta = false
+	cittadinanza = ""
+	governo_citta = ""
 	anno_necropoli = 0
 	anno_unione = 0
 	unioni = 0
@@ -5764,6 +5847,8 @@ func _applica_scelta(tipo: String, o: String, d := {}) -> void:
 			pass
 		"unione":
 			_applica_unione(o)
+		"soglia2":
+			_applica_soglia2(o)
 		"mercanti":
 			if o == "scambiare":
 				var costo := cibo * CIBO_MERCANTI
@@ -6262,8 +6347,7 @@ func passo() -> void:
 		_segna_tempo("aggiorna_decenni", _t_aggiorna_decenni)
 	if epoca == 1 and anno >= ANNO_FINE and not finito:
 		_fine()
-	if epoca == 2 and anno >= ANNO_FINE_EPOCA2 and not finito:
-		_fine_epoca2()
+	_prova_soglia2()
 
 
 ## I due freni della crescita (30/11/2026): la terra che ha ancora cibo da dare e le case.
@@ -7400,11 +7484,33 @@ func _transizione(o: String) -> void:
 
 
 ## Fine del prototipo nell'epoca 2: dell'abitato si gioca per ora solo il fabbro.
+## Il riepilogo dell'epoca e la fine del prototipo (voce J.10): cosa la città porta nell'Antichità.
 func _fine_epoca2() -> void:
 	finito = true
-	var testo := "La città sta per darsi le leggi. %d abitanti in %d case.\nScorrerie dell'epoca: %d · Case bruciate: %d · Carestie in tutta la partita: %d\nAttrezzi di metallo: %d%% · Armi: %d%%\n\nDell'epoca dell'abitato il prototipo ha per ora l'officina del fabbro: recinto, zone, clan e scambio arriveranno. Il prototipo finisce qui." % [
-		roundi(pop), case.size(), stat["scorrerie"], stat["case_bruciate"], stat["carestie"], roundi(attrezzi * 100.0), roundi(armi * 100.0)]
-	_decidi("fine", "%s: la città si dà le leggi" % anno_testo(anno), testo, [{"id": "ok", "testo": "Resta a guardare la mappa", "nota": ""}])
+	var righe: Array[String] = []
+	righe.append("%d abitanti in %d case. Governa: %s; la cittadinanza va %s." % [roundi(pop), case.size(), (governo_citta if governo_citta != "" else "nessuna legge ancora").to_lower(), {"tutti": "a tutti i capifamiglia", "antichi": "alle famiglie di antica residenza", "grandi": "alle grandi famiglie"}.get(cittadinanza, "a chi la terrà")])
+	var tappe_viste: Array[String] = []
+	for k in mini(tappa_epoca2 + 1, TAPPE_EPOCA2.size()):
+		tappe_viste.append(String(TAPPE_EPOCA2[k]["nome"]))
+	righe.append("Le tappe vissute: %s." % ", ".join(tappe_viste))
+	var porta: Array[String] = []
+	if not strade.is_empty():
+		porta.append("le strade battute, che diventeranno gli assi della città")
+	if recinto_pronto():
+		porta.append("il recinto, futura linea delle mura")
+	if santuario_pronto():
+		porta.append("il santuario sul luogo sacro, dove sorgerà il tempio")
+	elif luogo_sacro_pronto():
+		porta.append("il luogo sacro, dove sorgerà il tempio")
+	if not tumuli.is_empty():
+		porta.append("%d tumuli lungo le vie" % tumuli.size())
+	if strati_abitato > 0:
+		porta.append("%d strati sotto le case (%.1f m)" % [strati_abitato, strati_abitato * ALTEZZA_STRATO])
+	if not porta.is_empty():
+		righe.append("Nell'Antichità la città porta: %s." % ", ".join(porta))
+	righe.append("Scorrerie dell'epoca: %d · Case bruciate: %d · Crolli: %d · Abitati vicini accolti: %d · Casali entrati: %d" % [stat["scorrerie"], stat["case_bruciate"], crolli, unioni, casali_entrati.size()])
+	righe.append("\nL'Antichità è ancora sulla carta: il prototipo finisce qui.")
+	_decidi("fine", "%s: la città si dà le leggi" % anno_testo(anno), "\n".join(righe), [{"id": "ok", "testo": "Resta a guardare la mappa", "nota": ""}])
 
 
 # ---------- cause, per i pannelli di focus (decisione di Fede del 25/11/2026) ----------

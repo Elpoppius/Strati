@@ -542,6 +542,7 @@ func _verifica_soglia(d: MappaDati) -> void:
 	_verifica_terramare(d, c)
 	_verifica_crollo(d, c)
 	_verifica_ferro(d, c)
+	_verifica_soglia2(d, c)
 	s.identita["terra"] = -0.6
 	s.disuguaglianza = 0.1
 	s.consenso["anziani"] = 70.0
@@ -652,13 +653,51 @@ func _verifica_fabbro(s: SimVillaggio, d: MappaDati) -> void:
 	controlla(iso.case_vicine_al_forno(c).size() == iso.case.filter(func(l: Vector2i) -> bool: return iso.centro_lotto(l).distance_to(c) < SimVillaggio.DISTANZA_FUOCO).size(), "le case a meno di %d m dal forno sono a rischio" % roundi(SimVillaggio.DISTANZA_FUOCO))
 	# Fine del prototipo dell'epoca 2.
 	s.anno = SimVillaggio.ANNO_FINE_EPOCA2
+	s.decisioni.clear()
 	s.passo()
-	controlla(s.finito and s.decisioni.any(func(x: Dictionary) -> bool: return x["tipo"] == "fine"), "verso il 700 a.C. il prototipo dell'epoca 2 finisce")
+	var d2: Array = s.decisioni.filter(func(x: Dictionary) -> bool: return x["tipo"] == "soglia2")
+	controlla(d2.size() == 1 and d2[0]["opzioni"].size() == 3 and not s.finito, "al 700 a.C. arriva comunque la domanda della cittadinanza")
+	if d2.size() == 1:
+		s.scegli(d2[0]["id"], "tutti")
+	controlla(s.finito and s.governo_citta == "Assemblea dei cittadini" and s.decisioni.any(func(x: Dictionary) -> bool: return x["tipo"] == "fine"), "cittadinanza a tutti: assemblea dei cittadini, poi il riepilogo e la fine")
 
 
 ## Epoca 2, il recinto e le zone dell'abitato (decisioni di Fede del 27/11/2026).
 ## Epoca 2, famiglie eminenti e comuni (decisioni di Fede del 27/11/2026, era-origini.md § 6).
 ## Il governo conta e cambia (voce J.2, Fede 01/12/2026).
+## L'evento soglia 2 (voce J.10).
+func _verifica_soglia2(d: MappaDati, sito: Vector2i) -> void:
+	var g := SimVillaggio.new(d, 56)
+	g.fonda(sito)
+	g.decisioni.clear()
+	g.epoca = 2
+	g.tappa = SimVillaggio.TAPPE.size() - 1
+	g.tappa_epoca2 = 3
+	g.pop = 1000.0
+	g.posti_zona = 800.0
+	g.disponi_case(true)
+	g.anno = -950
+	controlla(not g.soglia2_pronta(), "prima del 900 a.C. la città non si dà le leggi")
+	g.anno = -880
+	g.anno_crollo = -900
+	controlla(not g.soglia2_pronta(), "non subito dopo un crollo")
+	g.anno_crollo = -100000
+	controlla(g.quota_sinecismo() >= SimVillaggio.QUOTA_SOGLIA2 and g.soglia2_pronta(), "dal 900 a.C., con i casali entrati e la città grande, è il momento (quota %d%%)" % roundi(g.quota_sinecismo() * 100.0))
+	g._prova_soglia2()
+	var d2: Array = g.decisioni.filter(func(x: Dictionary) -> bool: return x["tipo"] == "soglia2")
+	controlla(d2.size() == 1, "la domanda della cittadinanza ferma il gioco")
+	g.primo_governo = "Casa dominante"
+	g.consenso["sacerdote"] = 70.0
+	controlla(g.forma_citta("grandi") == "Capo sacro della città" and g.forma_citta("antichi") == "Consiglio delle grandi famiglie", "con la Casa dominante e il sacerdote contento, alle grandi famiglie nasce il capo sacro")
+	g.primo_governo = "Comunità"
+	controlla(g.forma_citta("antichi") == "Assemblea dei cittadini" and g.forma_citta("grandi") == "Consiglio delle grandi famiglie", "con la Comunità l'antica residenza pende verso l'assemblea")
+	var umore_c := float(g.bonus["famiglie"])
+	g.scegli(d2[0]["id"], "grandi")
+	controlla(g.finito and g.cittadinanza == "grandi" and float(g.bonus["famiglie"]) < umore_c, "alle grandi famiglie: le comuni escluse si scontentano, e il prototipo finisce")
+	var fine: Array = g.decisioni.filter(func(x: Dictionary) -> bool: return x["tipo"] == "fine")
+	controlla(fine.size() == 1 and String(fine[0]["testo"]).contains("Antichità"), "il riepilogo dice cosa la città porta nell'Antichità")
+
+
 ## L'età del Ferro (voce J.9).
 func _verifica_ferro(d: MappaDati, sito: Vector2i) -> void:
 	var g := SimVillaggio.new(d, 55)

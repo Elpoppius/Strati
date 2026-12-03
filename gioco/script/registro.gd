@@ -69,6 +69,7 @@ const PROVE := [
 	"Terramare: recinto del bestiame, suolo che sale (R)",
 	"La terra: Cibo e risorse, maggese, mandrie, crollo",
 	"Ferro: fabbro, casa del capo, tumuli, abitati vicini",
+	"La città si dà le leggi: la cittadinanza e il riepilogo",
 ]
 
 var cartella := ""

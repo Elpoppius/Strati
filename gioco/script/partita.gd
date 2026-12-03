@@ -429,7 +429,7 @@ func _process(delta: float) -> void:
 	if sim.in_attesa() and not hud.modale_aperta():
 		_accumulo = 0.0
 		var d: Dictionary = sim.decisioni[0]
-		var tipi := {"sorgenti": "Presagio", "cometa": "Presagio", "primo_cattivo": "Momento decisivo", "affollamento": "Momento decisivo", "stranieri": "Evento", "pericolo": "Pericolo", "piena": "Evento", "abbandono": "Abbandono", "fine": "Fine del prototipo", "soglia": "Evento soglia", "epoca": "Nuova epoca", "novita": "Novità", "nuove_tecnologie": "Nuova epoca", "crollo": "Il crollo", "unione": "Presagio della città", "capo_guerra": "Momento decisivo", "mercanti": "Evento"}
+		var tipi := {"sorgenti": "Presagio", "cometa": "Presagio", "primo_cattivo": "Momento decisivo", "affollamento": "Momento decisivo", "stranieri": "Evento", "pericolo": "Pericolo", "piena": "Evento", "abbandono": "Abbandono", "fine": "Fine del prototipo", "soglia": "Evento soglia", "epoca": "Nuova epoca", "novita": "Novità", "nuove_tecnologie": "Nuova epoca", "crollo": "Il crollo", "unione": "Presagio della città", "soglia2": "Evento soglia", "capo_guerra": "Momento decisivo", "mercanti": "Evento"}
 		if d["tipo"] == "tutorial":
 			registra("pausa", "tutorial: %s" % d["titolo"])
 			hud.mostra_tutorial(d, _scelto.bind(d["id"], d["tipo"]))
@@ -1479,6 +1479,8 @@ func dati_identita() -> Dictionary:
 		t += "\nLa famiglia più antica abita la casa del capo."
 	if sim.unioni > 0:
 		t += "\nAbitati vicini uniti all'abitato: %d." % sim.unioni
+	if sim.governo_citta != "":
+		t += "\nLa città si è data le leggi: %s." % sim.governo_citta.to_lower()
 	# Il suolo che sale (voce J.7).
 	if sim.strati_abitato > 0:
 		t += "\nIl suolo dell'abitato è salito di %d strati (%.1f m)." % [sim.strati_abitato, sim.strati_abitato * SimVillaggio.ALTEZZA_STRATO]

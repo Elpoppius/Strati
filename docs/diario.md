@@ -2,6 +2,17 @@
 
 Voci più recenti in cima.
 
+## 03/12/2026 (mattina, 3) — evento soglia 2: la città si dà le leggi (voce J.10); la voce J è finita
+**Decisioni di Fede:** ok al riepilogo della J.10 (10:20).
+**Fatto** (Claude, numeri **P**):
+- **Quando:** dal 900 a.C., con l'85% delle famiglie dei casali entrate e almeno 800 abitanti (mai nei 100 anni dopo un crollo), o comunque al 700 a.C. Prima due presagi senza pause ("le famiglie chiedono che le regole siano le stesse per tutti…").
+- **Il dilemma della cittadinanza** (scelta che ferma il gioco, con la scheda del tutorial "La città si dà le leggi"): a tutti i capifamiglia → Assemblea dei cittadini; alle famiglie di antica residenza → assemblea con la Comunità, altrimenti Consiglio delle grandi famiglie; alle grandi famiglie → Consiglio delle grandi famiglie, o Capo sacro della città con la Casa dominante e il sacerdote contento. Effetti sul consenso e sull'identità.
+- **Il riepilogo finale**: forma di governo, cittadinanza, tappe vissute, cosa passa nell'Antichità (strade, recinto come mura, luogo sacro o santuario per il tempio, tumuli, strati), scorrerie, crolli, abitati accolti, casali entrati. Poi il prototipo finisce.
+- Proiezioni: `divertimento.py` conta ora le novità dell'epoca 2 che sono nel gioco: stallo fuori fascia in 9 partite su 30 (era 30 su 30).
+**Prove:** 12 verifiche superate (nuove: niente prima del 900 né dopo un crollo, momento giusto con i casali entrati, la domanda che ferma il gioco, le forme di governo secondo la scelta e il governo di oggi, consenso, riepilogo). Partite lunghe: chi legge e il profilo di Fede arrivano alle leggi nel 900 a.C. (una partita nel 731, una nel 700), il casual nel 700; le tre risposte escono tutte.
+**La voce J (epoca 2) è finita:** tappe, governo, gestione, edifici due per due, villaggio che attira, pozzo, granaio comune, santuario, ponte, approdo, scambio, mercanti, capo di guerra, terramare, terra e crollo, ferro, abitati vicini, evento soglia 2. Tutto da provare al PC.
+**Prossimo passo:** le prove di Fede al PC sull'epoca 2 intera (Pull); poi, con lui, le cose aperte (H.4, i numeri da tarare: maggese, febbri dello scambio, comandi lunghi dei capi) e la scelta del prossimo lavoro.
+
 ## 03/12/2026 (mattina, 2) — l'età del Ferro (voce J.9)
 **Decisioni di Fede:** ok al riepilogo della J.9 (08:56).
 **Fatto** (Claude, numeri **P**):

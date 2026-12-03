@@ -48,7 +48,7 @@ FASCE = {
     "spirale": (0, 50),              # anni di fila con la legna sotto 20
 }
 ATTESA_LUNGA = 150
-PROPOSTA = False                     # True: con le novità dell'epoca 2 proposte (EPOCA2_PROPOSTA)                   # oltre questi anni senza niente da fare comincia lo stallo
+PROPOSTA = True                      # dal 03/12/2026 le novità di EPOCA2_PROPOSTA sono tutte nel gioco (voce J)                   # oltre questi anni senza niente da fare comincia lo stallo
 
 # Ritardo con cui ogni profilo costruisce ciò che una tappa o l'epoca gli apre (anni; dai giocatori
 # "umani" di test/giocatore_umano.gd: il casual guarda ogni 20–50 anni e non sempre costruisce).

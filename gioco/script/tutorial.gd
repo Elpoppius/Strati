@@ -357,6 +357,14 @@ const SCHEDE := {
 		"dettaglio": "Accogliere gli abitati vicini porta molte famiglie in più nelle zone dell'abitato, se c'è posto: senza zone libere vanno altrove. È così che l'abitato diventa una città. Succede poche volte, prima che la città si dia le leggi.",
 		"avviso": "Gli abitati vicini chiedono di unirsi.",
 	},
+	# L'evento soglia 2 (voce J.10, 03/12/2026; ok di Fede, testi di Claude).
+	"soglia2": {
+		"titolo": "La città si dà le leggi",
+		"testo": "Quando le famiglie dei casali sono entrate e l'abitato è grande, la città si dà le leggi: è la fine dell'epoca dell'abitato.",
+		"domanda": "Cosa si decide?",
+		"dettaglio": "A chi dare la cittadinanza. A tutti i capifamiglia: decidono in molti, nasce un'assemblea dei cittadini, le grandi famiglie si scontentano. Alle famiglie di antica residenza: chi è arrivato da poco resta fuori, e la città pende come pende il governo di oggi. Alle grandi famiglie: decidono in pochi, e se oggi c'è la Casa dominante con il sacerdote contento nasce un capo sacro della città. Il riepilogo dice cosa la città porta nell'epoca che viene.",
+		"avviso": "La città si dà le leggi: a chi la cittadinanza?",
+	},
 	"mercanti": {
 		"titolo": "I mercanti di passaggio",
 		"testo": "Il villaggio è rimasto isolato: niente luogo di scambio. Ma ogni tanto al guado si fermano dei mercanti con il loro metallo.",
