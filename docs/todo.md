@@ -81,7 +81,7 @@ In tutto **7–10 ore di lavoro di Claude**, cioè 2–3 giornate, più le confe
 
 ## Per chi riprende: il lavoro in ordine
 
-### J. [~] Epoca 2 completa (decisioni di Fede del 01/12/2026, 10:36; ordine proposto da Claude, P)
+### J. [x] Epoca 2 completa (decisioni di Fede del 01/12/2026, 10:36; ordine proposto da Claude, P)
 Fede: il villaggio che attira sì, il ritmo dalle tappe storiche, l'evento soglia 2 anche prima del 700 a.C. quando i casali sono entrati; "l'ordine proponilo tu". Ogni voce comincia con il riepilogo a Fede e il suo ok (regola di sempre); dopo ogni voce le proiezioni (`divertimento.py`) e una prova dei giocatori "umani" anche lunga (`epoca2`). Dettaglio delle voci in `epoca2-proposte.md` § 5.
 1. [x] **Le tappe dell'epoca 2** (01/12, ok di Fede alle 10:48): Abitato, Età del bronzo (2300), Terramare (1650, con il recinto finito o comunque dal 1350), Età del ferro (950); il telaio su cui si appendono le voci sotto (`apre`). Prova › Tappa. Da provare al PC.
 2. [x] **Il governo conta** e il **pannello dell'identità** (01/12, Fede: "resto perfetto"): cosa fa bene e cosa costa ogni forma, deriva del governo in un secolo, pannello con R due volte. Più l'avviso delle tecnologie di una tappa con la domanda del tutorial (Fede, 11:21). Da provare al PC.
@@ -352,7 +352,7 @@ Solo documenti, senza toccare codice o modelli (richiesta di Fede).
 - [x] **La legnaia non tappa la legna** (27/11, pomeriggio tardi; Fede: "non posso stare solo a costruire legnaie", poi "vai"): legnaia fonte professionale (80 alberi l'anno, +150 di catasta); quando non basta le famiglie si prendono la legna da sole con il doppio della fatica, tolta ai campi. 72 partite brevi fatte. **Fatte la sera** le 12 partite fino al 700 a.C. (circa 32 minuti): carestie da 21 a 32,5 (`sessioni-giocatori.md`). Resta la prova di Fede.
 - [x] **Famiglie eminenti e comuni** (27/11, sera; proposta di Claude approvata da Fede: "ok"): divisione dal prestigio concentrato, eminenti al più 1 su 6, umore che pesa 3 volte (2 Comunità, 4 Casa dominante), cosa vogliono i due gruppi, comuni scontente al recinto a metà; rango e clan nella scheda della famiglia, casa eminente più grande. Nomi decisi da Fede: eminenti, comuni, sacerdote; clan = casata futura, per ora solo racconto. Regole in `prototipo0-godot.md`. Da provare con Fede (finestra F3). **Resta (?):** la divisione scatta quasi sempre all'inizio dell'epoca 2 (prestigio dei fondatori accumulato in 3000 anni): Fede sceglie la correzione (memoria corta del prestigio, prestigio dall'epoca 2, soglia più alta), poi si rifanno le 12 partite lunghe.
 - [~] **Carestie nelle partite lunghe**: con la legna nuova e la soglia della carestia al 15% (27/11 sera) le brevi sono scese a 1,4–2,4 a partita; **rifare le 12 partite lunghe** (`giocatore_umano.gd -- /tmp/umano_e2.txt 1 epoca2 legge,genere`, circa 30 minuti) per vedere le lunghe (con la soglia vecchia erano 35).
-- [ ] Simulazione dell'epoca 2, il resto, voce per voce: concessione dei lotti (casa del capo, tumulo), governo che conta e pannello dell'identità, capo di guerra, scambio al guado, campi a strisce dell'aratro, crollo, suolo che sale, ponte e approdo, eventi d'epoca, funzioni nuove degli edifici del villaggio.
+- [x] Simulazione dell'epoca 2, il resto, voce per voce (fatta con la voce J, 01–03/12/2026; il suolo che sale non si vede ancora sulla mappa): concessione dei lotti (casa del capo, tumulo), governo che conta e pannello dell'identità, capo di guerra, scambio al guado, campi a strisce dell'aratro, crollo, suolo che sale, ponte e approdo, eventi d'epoca, funzioni nuove degli edifici del villaggio.
 - Recinto o palizzata, con terrapieno e fossato: la regolazione dello spazio della seconda epoca (decisioni di Fede del 24 e 25/11/2026).
 - Gruppi eminenti, comuni, sacerdote (27/11); famiglie eminenti e comuni che nascono dalla disuguaglianza creata dal giocatore, con attenzione agli equilibri di potere (`era-origini.md` § 6).
 - Decisi e scartati: prologo nomade **bocciato** (25/11/2026); inizio al 6000 a.C. (i primi quattro secoli per mettere le pedine).
@@ -365,7 +365,7 @@ Solo documenti, senza toccare codice o modelli (richiesta di Fede).
 **Ordine proposto (P):** 1 (carta) → 0 (prerequisiti) → 2 (sistemi, solo il minimo per l'epoca 3) → 3 (evento soglia 2) → 4 (epoca 3) → prova di Fede → 2 (il resto) → 5 → 6 → 7. I modelli (8) in parallelo, come per l'epoca 2.
 
 ### 0. [ ] Prerequisiti dall'epoca 2
-1. [ ] Epoca 2, il resto (voce in "Per l'abitato protourbano"; rivista il 01/12 in `epoca2-proposte.md` § 5, con il villaggio che attira al posto della concessione): concessione dei lotti, governo e pannello dell'identità, capo di guerra, scambio al guado, campi a strisce, crollo, suolo che sale, ponte e approdo. In particolare **i casali che confluiscono nel recinto** (strada verso l'evento soglia 2) e il **recinto come linea delle future mura**.
+1. [x] Epoca 2, il resto (fatto con la voce J, 01–03/12/2026; voce in "Per l'abitato protourbano"; rivista il 01/12 in `epoca2-proposte.md` § 5, con il villaggio che attira al posto della concessione): concessione dei lotti, governo e pannello dell'identità, capo di guerra, scambio al guado, campi a strisce, crollo, suolo che sale, ponte e approdo. In particolare **i casali che confluiscono nel recinto** (strada verso l'evento soglia 2) e il **recinto come linea delle future mura**.
 2. [~] Costo dell'anno (voce I.9): da 26 a 18–19 ms nel villaggio grande (01/12). L'Antichità va dal 700 a.C. al 550 d.C. (circa 1250 anni) con città più grandi. Il tempo dell'Antichità: **un anno per passo** (Fede, 01/12).
 3. [x] Divisione eminenti/comuni all'inizio dell'epoca 2: il prestigio conta dall'epoca 2 (Fede, 01/12), con una soglia minima.
 4. [ ] Prestazioni con migliaia di abitanti e centinaia di edifici: case, traffico, figure (tetto e scala delle figure da rivedere).
@@ -376,7 +376,10 @@ Solo documenti, senza toccare codice o modelli (richiesta di Fede).
 3. [ ] **(?)** Domande aperte (§ 9): i non cittadini senza diritti (servitù compresa) come gruppo con lavoro e senza voce, nel tono dei pilastri; durata delle due epoche in passi e minuti.
 4. [x] Scala del reticolo: **reticolo fisso** sulla griglia dei lotti da 20 m, meno omogeneo con le case girate a caso di un quarto (Fede, 01/12; le case ruotate sono già nell'abitato). Resta da disegnare l'isolato (quanti lotti) nell'epoca 3.
 5. [ ] **(?)** Traguardi dell'Antichità, come `era-origini.md` § 9: pause, notifiche, bilancio, tensione tra i gruppi, quanto grande la città per profilo.
-6. [ ] Evento soglia 2 sulla carta (`era-origini.md` § 7 ha solo finestra e dilemma): condizione d'innesco, presagi, esiti della cittadinanza, riepilogo.
+6. [x] Evento soglia 2 (fatto nel gioco con la voce J.10, 03/12/2026; regole in `prototipo0-godot.md`) (`era-origini.md` § 7 ha solo finestra e dilemma): condizione d'innesco, presagi, esiti della cittadinanza, riepilogo.
+
+### 1b. [~] Modelli dell'Antichità
+1. [~] **Prova di stile** (03/12/2026, Fede: "vai"; proposta di Claude, da guardare con Fede): casa a corte bassa, ad atrio, alta con le botteghe, cantiere; tratto di mura di selenite, porta con le torri, cantiere delle mura. Script `strumenti/blender/antichita.py`, dettagli in `asset.md`, foto `docs/immagini/antichita-prova-stile-03-12.jpg`. Dopo il parere di Fede, gli altri edifici dell'epoca 3 nell'ordine delle tappe.
 
 ### 2. [ ] Sistemi nuovi comuni (servono a tutte le epoche dopo)
 1. [ ] **Campi del lotto** (`epoche-future.md` § 9): accesso, sicurezza, decoro, valore in epoca 3; salute già dal reticolo con le canalette; disturbo e memoria in epoca 4. Valori sulla griglia dei lotti, scritti dagli edifici (raggio) e letti da zone, gruppi e dinamica calda; una mappa tematica per campo.

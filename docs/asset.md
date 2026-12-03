@@ -231,3 +231,22 @@ Regola di Fede: gli edifici che non sono case occupano almeno due lotti per due 
 - `luogo_sacro` (`luogo_sacro_cortile`, `villaggio.py`): il cerchio di pali con la pietra; recinto basso di pali e graticcio con l'ingresso (`_palizzata_bassa`), il fuoco dei riti, le offerte, tre pietre minori, i ceppi.
 - `torre_avvistamento` (`torre_cortile`): la torre; palizzata bassa, due cataste per i fuochi di segnalazione, il bivacco di guardia, la rastrelliera con le lance.
 - `santuario`, `granaio_comune`, `pozzo`, `recinto_bestiame` (`*_cortile`, `protourbano.py`): offerte e stele; fosse-silo, aia con i covoni; selciato largo, abbeveratoio, brocche e panca; covoni di fieno e abbeveratoio. Non ancora nel gioco (voce J.4 e J.7).
+
+## Prova di stile dell'Era dell'Antichità (03/12/2026)
+Fede, alla domanda sui modelli della seconda era: "vai". Proposta di Claude, **tutta da guardare con Fede** (materiali, colori, misure). Script `strumenti/blender/antichita.py`, modelli in `gioco/asset/antichita/` (non ancora nel gioco: servono le meccaniche dell'epoca 3). Foto `docs/immagini/antichita-prova-stile-03-12.jpg` (`test/foto_cantieri.gd -- uscita 85 0 antichita`, oppure `antichita:case` e `antichita:mura` più vicini).
+
+**Riferimenti** (area emiliana): le case di Marzabotto, città fondata con il reticolo (zoccolo di ciottoli di fiume, muri di mattoni crudi intonacati, tegole piane e coppi, antefisse di cotto lungo la gronda, stanze attorno a una corte con il pozzo); la casa ad atrio con l'apertura nel tetto e la vasca della pioggia; le mura di blocchi di selenite di Bologna (sulla mappa i gessi), con il terrapieno dietro e le porte ad arco fra due torri.
+
+**Texture nuove** (`texture_procedurali.py gioco/asset/texture antichita`): `tegole` (quattro colonne e quattro corsi ogni 2 m, coppi tondi sui giunti, toni di cotto diversi, pochi licheni), `mattoni_crudi` (0,42 x 0,12 m con paglia e colature), `intonaco_calce` (calce e argilla chiara sopra i mattoni, con le crepe e qualche chiazza caduta), `ciottoli` (sassi tondi e allungati nella malta di fango), `selenite` (blocchi squadrati a secco in corsi da 0,6 m, grigi con i riflessi del cristallo, macchie ocra e colature). Le tegole hanno le loro UV (`uv_falde`): la gronda di ogni corso sempre verso valle.
+
+| Modello | Misure (m) | Cosa |
+|---|---|---|
+| `casa_corte` | 18,8 x 17,4 x 5,1 | casa a corte bassa (densità 1) su un lotto da 20 m: ali di 4,5 m attorno a una corte di 7 x 7, tetto ad anello di tegole (22°) che scola fuori e nella corte, antefisse, teste delle travi sotto la gronda, porta sulla via (+x) con soglia di pietra e corridoio, finestre piccole e alte; nella corte pozzo con la carrucola, tre dolii interrati, focolare, canaletta di scolo; dietro la tettoia della legna |
+| `casa_corte_b` | 17,4 x 17,4 x 5,1 | variante ad atrio, intonaco ocra: il tetto sporge sulla corte fino a lasciare un'apertura di 3 x 3 m sopra la vasca della pioggia, quattro pilastri e le travi di legno; porta spostata di lato |
+| `casa_corte_alta` | 17,5 x 17,4 x 8,0 | densità 2, intonaco rosa: il piano sopra (fascia di travi del solaio), due botteghe sulla via con l'imposta alzata a tettoia, il banco e i vasi |
+| `cantiere_casa_corte` | 22,7 x 16,2 x 4,9 | zoccolo finito, muri di mattoni crudi a metà (più alti verso la via), ponteggio di pali e tavole sul fronte, le prime travi del tetto; davanti i mattoni stesi a seccare, la fossa del fango con la paglia, pile di mattoni e di tegole nella corte |
+| `mura_tratto` | 10,0 x 9,2 x 8,0 | tratto di 10 m (come il recinto), fuori verso -y: blocchi di selenite alti 6 m con la scarpa, la risega alla base, parapetto merlato, camminamento di terra battuta, il terrapieno dietro |
+| `mura_porta` | 20,0 x 11,3 x 11,4 | due tratti: due torri quadrate di 6 m che sporgono fuori, con le feritoie e il tetto di tegole; fra loro il passaggio largo 4,4 m con l'arco di undici conci, la volta, il lastricato, i battenti aperti verso la città |
+| `cantiere_mura_tratto` | 10,0 x 8,2 x 6,3 | i primi corsi a due altezze, la rampa di terra, i blocchi in attesa, la capra di tre pali con un blocco appeso |
+
+Da decidere con Fede: i colori (intonaco bianco, ocra, rosa; selenite grigia; cotto rosso), l'altezza delle mura rispetto alle case, la porta ad arco o ad architrave, il tetto sulle torri, le misure della casa sul lotto. Mancano ancora gli altri edifici dell'epoca 3 (`epoca3-proposte.md` § 6): domus, botteghe, fornace, cava, mercato, osteria, magazzini, cisterna, porto, tempio, luogo delle assemblee, cippi.

@@ -481,13 +481,227 @@ TEXTURE_ANIMALI = [("pelo", pelo), ("lana", lana)]
 TEXTURE_CIOCCHE = [("ciocche", ciocche), ("ciocche_lana", ciocche_lana)]
 
 
+# ---------- Era dell'Antichità (prova di stile del 03/12/2026, proposta di Claude) ----------
+# Riferimenti: le case a corte di Marzabotto (zoccolo di ciottoli di fiume, muri di mattoni crudi
+# intonacati, tetti di tegole piane e coppi) e le mura di blocchi di selenite di Bologna (i gessi
+# della mappa). Ogni texture copre TILE_ANTICHITA metri e si ripete senza bordi.
+
+def _voronoi(rng, n, lato):
+    """Distanza dal punto più vicino e dal secondo, e indice del più vicino (ripetibile sui bordi)."""
+    punti = rng.random((n, 2)) * lato
+    yy, xx = np.mgrid[0:lato, 0:lato].astype(float)
+    d1 = np.full((lato, lato), 1e9); d2 = np.full((lato, lato), 1e9); idx = np.zeros((lato, lato), int)
+    for k, (px, py) in enumerate(punti):
+        for ox in (-lato, 0, lato):
+            for oy in (-lato, 0, lato):
+                dd = np.hypot(xx - px - ox, yy - py - oy)
+                vicino = dd < d1
+                d2 = np.where(vicino, d1, np.minimum(d2, dd))
+                idx = np.where(vicino, k, idx)
+                d1 = np.minimum(d1, dd)
+    return d1, d2, idx
+
+
+def tegole():
+    """Tetto di tegole piane e coppi visto dall'alto: quattro colonne e quattro corsi per ripetizione
+    (u attraverso la falda, v lungo la pendenza, la gronda verso v alto). La tegola piana è larga e
+    un po' concava, il coppo stretto e tondo copre il giunto fra due colonne. Ogni pezzo ha il suo
+    tono di cotto: rossi, aranci, qualche bruno bruciato e qualche macchia di licheni."""
+    rng = np.random.default_rng(70)
+    L = LATO
+    col_w, riga_h = L // 4, L // 4
+    yy, xx = np.mgrid[0:L, 0:L].astype(float)
+    u = xx % col_w / col_w            # 0-1 dentro la colonna
+    v = yy % riga_h / riga_h          # 0-1 dentro il corso (0 in alto, 1 alla gronda del corso)
+    ci = (xx // col_w).astype(int); ri = (yy // riga_h).astype(int)
+    toni = np.array([[0.70, 0.36, 0.22], [0.74, 0.42, 0.25], [0.64, 0.32, 0.20], [0.78, 0.47, 0.30],
+                     [0.55, 0.30, 0.20], [0.68, 0.40, 0.27]])
+    scelta_t = rng.integers(len(toni), size=(4, 4)); scelta_c = rng.integers(len(toni), size=(4, 4))
+    luce_t = rng.uniform(0.88, 1.1, size=(4, 4)); luce_c = rng.uniform(0.9, 1.12, size=(4, 4))
+    n = fbm(L, 8, 4, 71); fine = fbm(L, 64, 2, 72)
+    # Tegola piana: concava (più scura al centro), il bordo rialzato chiaro ai lati.
+    tegola = toni[scelta_t[ri, ci]] * (luce_t[ri, ci] * (0.92 + 0.08 * np.abs(u - 0.5) * 2))[..., None]
+    # Coppo: sta sul giunto (u vicino a 0 o 1), largo il 30% della colonna; tondo.
+    w = np.minimum(u, 1 - u) / 0.19     # 0 sul giunto, 1 al bordo del coppo
+    ci_c = np.where(u < 0.5, ci, (ci + 1) % 4)
+    tondo = np.sqrt(np.clip(1 - w * w, 0, 1))
+    coppo = toni[scelta_c[ri, ci_c]] * (luce_c[ri, ci_c] * (0.45 + 0.75 * tondo ** 1.5))[..., None]
+    img = np.where((w < 1)[..., None], coppo, tegola)
+    # Ombra del coppo sulla tegola accanto, e il corso sopra che si sovrappone (gronda di ogni corso).
+    ombra = np.clip(1 - (w - 1) / 0.35, 0, 1) * (w >= 1)
+    img = img * (1 - 0.28 * ombra)[..., None]
+    gronda_corso = np.clip((v - 0.9) / 0.1, 0, 1)
+    labbro = np.clip(1 - np.abs(v - 0.88) / 0.025, 0, 1)
+    img = img * (1 - 0.45 * gronda_corso)[..., None] + 0.08 * labbro[..., None]
+    # Terra e polvere, toni sparsi, licheni grigio-verdi a chiazze.
+    img = img * (0.86 + 0.24 * n + 0.08 * (fine - 0.5))[..., None]
+    licheni = np.clip((fbm(L, 10, 3, 73) - 0.68) * 5, 0, 1)[..., None] * 0.4
+    img = img * (1 - licheni) + np.array([0.56, 0.58, 0.48]) * licheni * (0.8 + 0.3 * fine[..., None])
+    return np.clip(img, 0, 1)
+
+
+def mattoni_crudi(intonaco=False):
+    """Muro di mattoni crudi (argilla e paglia seccate al sole), 0,42 x 0,12 m con giunti di fango;
+    spigoli consumati, colature verticali della pioggia. Sei mattoni per fila, diciotto file."""
+    rng = np.random.default_rng(80)
+    L = LATO
+    file, per_fila = 18, 6
+    h, w = L / file, L / per_fila
+    yy, xx = np.mgrid[0:L, 0:L].astype(float)
+    r = (yy // h).astype(int)
+    sx = xx + (r % 2) * w / 2
+    c = (sx // w).astype(int) % per_fila
+    fu = (sx % w) / w; fv = (yy % h) / h
+    toni = rng.uniform(0.85, 1.12, size=(file, per_fila))
+    tinte = np.array([[0.62, 0.48, 0.32], [0.58, 0.44, 0.29], [0.66, 0.53, 0.36], [0.55, 0.42, 0.30]])
+    t = rng.integers(len(tinte), size=(file, per_fila))
+    n = fbm(L, 6, 5, 81); fine = fbm(L, 48, 3, 82)
+    mattone = tinte[t[r, c]] * (toni[r, c] * (0.86 + 0.22 * n + 0.12 * (fine - 0.5)))[..., None]
+    # Giunti di fango un po' rientrati; spigoli arrotondati e irregolari.
+    bordo = np.minimum(np.minimum(fu, 1 - fu) * w, np.minimum(fv, 1 - fv) * h)
+    irregolare = 2.2 + 1.6 * fbm(L, 32, 2, 83)
+    giunto = np.clip(1 - (bordo - 0.5) / irregolare, 0, 1)
+    fango = np.array([0.50, 0.40, 0.29]) * (0.8 + 0.3 * fine[..., None])
+    img = mattone * (1 - giunto[..., None]) + fango * giunto[..., None] * 0.85
+    # Luce in alto sul mattone, ombra sotto (il giunto rientra).
+    img = img * (1 + 0.08 * np.clip(1 - fv / 0.2, 0, 1) - 0.12 * np.clip((fv - 0.8) / 0.2, 0, 1))[..., None]
+    # Paglia nell'impasto.
+    pagliuzze = fili(rng, 1400, L, [(190, 160, 100), (176, 144, 88)], lung=(2, 5), spessore=(0.6, 1.0),
+                     luce=(0.9, 1.05), inclinazione=1.6)
+    maschera = (pagliuzze.max(axis=-1, keepdims=True) > 0.25) * 0.55
+    img = img * (1 - maschera) + pagliuzze * maschera
+    # Colature: strisce verticali appena più scure.
+    colature = np.clip((rumore_anisotropo(L, 40, 3, 84) - 0.6) * 3, 0, 1)[..., None]
+    img = img * (1 - 0.15 * colature)
+    if not intonaco:
+        return np.clip(img, 0, 1)
+    # Intonaco di calce e argilla chiara sopra: steso a mano, con le crepe, e a chiazze caduto dove
+    # si vedono i mattoni sotto.
+    calce = np.array([0.86, 0.80, 0.68])
+    stesa = calce * (0.9 + 0.16 * fbm(L, 5, 5, 85)[..., None] + 0.05 * (fine[..., None] - 0.5))
+    tono = np.clip((fbm(L, 3, 3, 86) - 0.5) * 2.5, -1, 1)[..., None]
+    stesa = stesa * (1 + 0.05 * tono) + np.array([0.06, 0.03, -0.01]) * np.clip(tono, 0, 1)
+    caduto = np.clip((fbm(L, 5, 5, 87) - 0.71) * 9, 0, 1)
+    bordo_caduto = np.clip(1 - np.abs(fbm(L, 5, 5, 87) - 0.71) / 0.012, 0, 1)
+    d1, d2, _ = _voronoi(rng, 60, L)
+    crepe = np.clip(1.0 - (d2 - d1) / 1.1, 0, 1) * np.clip((fbm(L, 6, 3, 88) - 0.62) * 4, 0, 1)
+    stesa = stesa * (1 - 0.25 * crepe)[..., None]
+    sporco = np.clip((fbm(L, 4, 4, 89) - 0.45) * 2, 0, 1)[..., None]
+    stesa = stesa * (1 - 0.12 * sporco) + np.array([0.04, 0.02, 0.0]) * sporco
+    img = stesa * (1 - caduto[..., None]) + img * caduto[..., None]
+    img = img * (1 - 0.18 * bordo_caduto)[..., None]
+    return np.clip(img, 0, 1)
+
+
+def intonaco_calce():
+    return mattoni_crudi(intonaco=True)
+
+
+def ciottoli():
+    """Zoccolo di ciottoli di fiume murati con il fango: tondi, un po' allungati e posati di piatto,
+    grigi, ocra e bianchicci, con la malta di fango che si vede fra uno e l'altro."""
+    rng = np.random.default_rng(90)
+    L = LATO
+    # Griglia mossa (file sfalsate): i sassi stanno fitti, senza buchi di malta troppo larghi.
+    file, per_fila = 12, 9
+    punti = []
+    for r_ in range(file):
+        for c_ in range(per_fila):
+            punti.append(((c_ + 0.5 * (r_ % 2) + rng.uniform(-0.3, 0.3)) * L / per_fila % L,
+                          (r_ + rng.uniform(-0.25, 0.25)) * L / file % L))
+    punti = np.array(punti)
+    n_s = len(punti)
+    # Distanze in uno spazio schiacciato in altezza: i sassi vengono più larghi che alti.
+    sy = 1.3
+    vicini = np.full(n_s, 1e9)
+    for a in range(n_s):
+        for b in range(n_s):
+            if a == b:
+                continue
+            dx = (punti[a, 0] - punti[b, 0] + L / 2) % L - L / 2
+            dy = ((punti[a, 1] - punti[b, 1] + L / 2) % L - L / 2) * sy
+            vicini[a] = min(vicini[a], math.hypot(dx, dy))
+    raggio = vicini / 2 * rng.uniform(1.15, 1.45, size=n_s)
+    yy, xx = np.mgrid[0:L, 0:L].astype(float)
+    d1 = np.full((L, L), 1e9); d2 = np.full((L, L), 1e9); idx = np.zeros((L, L), int)
+    for k, (px, py) in enumerate(punti):
+        dx = (xx - px + L / 2) % L - L / 2
+        dy = ((yy - py + L / 2) % L - L / 2) * sy
+        dd = np.hypot(dx, dy)
+        vicino = dd < d1
+        d2 = np.where(vicino, d1, np.minimum(d2, dd)); idx = np.where(vicino, k, idx); d1 = np.minimum(d1, dd)
+    tinte = np.array([[0.58, 0.56, 0.52], [0.66, 0.62, 0.55], [0.52, 0.50, 0.48], [0.70, 0.66, 0.58],
+                      [0.60, 0.52, 0.42], [0.46, 0.45, 0.44]])
+    t = rng.integers(len(tinte), size=n_s); luce = rng.uniform(0.85, 1.15, size=n_s)
+    r = raggio[idx]
+    q = np.clip(d1 / r, 0, 1)
+    tondo = np.sqrt(np.clip(1 - q * q, 0, 1))
+    n = fbm(L, 16, 3, 91)
+    sasso = tinte[t[idx]] * (luce[idx] * (0.45 + 0.6 * tondo) * (0.9 + 0.2 * n))[..., None]
+    # Malta fuori dal sasso e sul confine fra due sassi.
+    fuori = np.clip((q - 0.93) / 0.07, 0, 1)
+    confine = np.clip(1 - (d2 - d1 - 2.0) / 2.5, 0, 1)
+    giunto = np.maximum(fuori, confine)[..., None]
+    malta = np.array([0.46, 0.38, 0.28]) * (0.7 + 0.35 * fbm(L, 24, 3, 92))[..., None]
+    return np.clip(sasso * (1 - giunto) + malta * giunto, 0, 1)
+
+
+def selenite():
+    """Blocchi squadrati di selenite (il gesso cristallino dei colli), a secco: quattro corsi per
+    ripetizione, blocchi di lunghezza diversa sfalsati; grigio chiaro con i riflessi del cristallo,
+    vene, macchie ocra e il bordo di ogni blocco appena smussato."""
+    rng = np.random.default_rng(100)
+    L = LATO
+    corsi = 4
+    h = L / corsi
+    img = np.zeros((L, L, 3))
+    yy, xx = np.mgrid[0:L, 0:L].astype(float)
+    n = fbm(L, 6, 5, 101); fine = fbm(L, 64, 2, 102)
+    vene = np.abs(fbm(L, 12, 4, 103) - 0.5) * 2
+    for k in range(corsi):
+        # Lunghezze dei blocchi del corso (in pixel), che sommano al lato.
+        lung = []
+        while sum(lung) < L - 150:
+            lung.append(int(rng.uniform(150, 260)))
+        lung.append(L - sum(lung))
+        sfasa = int(rng.uniform(0, L))
+        x0 = 0
+        for j, lj in enumerate(lung):
+            tono = rng.uniform(0.86, 1.08)
+            tinta = np.array([0.64, 0.63, 0.60]) * tono + np.array([0.04, 0.02, -0.02]) * rng.uniform(-1, 1.5)
+            fu = ((xx - sfasa - x0) % L) / lj
+            dentro = (fu < 1) & (yy >= k * h) & (yy < (k + 1) * h)
+            fv = (yy - k * h) / h
+            bordo = np.minimum(np.minimum(fu, 1 - fu) * lj, np.minimum(fv, 1 - fv) * h)
+            smusso = np.clip(bordo / 6.0, 0, 1)
+            luce = 1 + 0.10 * np.clip(1 - fv * h / 8, 0, 1) - 0.18 * np.clip(1 - (1 - fv) * h / 8, 0, 1)
+            blocco = tinta * ((0.55 + 0.45 * smusso) * luce)[..., None]
+            img = np.where(dentro[..., None], blocco, img)
+            x0 += lj
+    img = img * (0.86 + 0.22 * n + 0.07 * (fine - 0.5))[..., None]
+    img = img * (1 - 0.07 * np.clip(1 - vene / 0.04, 0, 1))[..., None]
+    # Riflessi del cristallo: puntini chiari sparsi.
+    brilli = (np.random.default_rng(104).random((L, L)) > 0.994) * 0.25
+    img = img + brilli[..., None]
+    ocra = np.clip((fbm(L, 5, 4, 105) - 0.5) * 3.0, 0, 1)[..., None] * 0.6
+    img = img * (1 - ocra) + img * np.array([1.05, 0.9, 0.72]) * ocra
+    # Colature scure dell'acqua sotto i giunti dei corsi.
+    colature = np.clip((rumore_anisotropo(L, 36, 3, 106) - 0.58) * 3, 0, 1) * (0.4 + 0.6 * ((yy % h) / h))
+    img = img * (1 - 0.18 * colature)[..., None]
+    return np.clip(img, 0, 1)
+
+
+TEXTURE_ANTICHITA = [("tegole", tegole), ("mattoni_crudi", mattoni_crudi), ("intonaco_calce", intonaco_calce),
+                     ("ciottoli", ciottoli), ("selenite", selenite)]
+
+
 TEXTURE_PROTOURBANO = [("intonaco", intonaco), ("terra", terra)]
 
 
 def main(uscita):
     os.makedirs(uscita, exist_ok=True)
     for nome, fn in [("paglia", paglia), ("argilla", argilla), ("legno", legno), ("corteccia", corteccia),
-                     ("pietra", pietra), ("erba", erba), ("erba_secca", erba_secca), ("macchie", macchie)] + TEXTURE_ANIMALI + TEXTURE_PROTOURBANO:
+                     ("pietra", pietra), ("erba", erba), ("erba_secca", erba_secca), ("macchie", macchie)] + TEXTURE_ANIMALI + TEXTURE_PROTOURBANO + TEXTURE_ANTICHITA:
         salva(fn(), os.path.join(uscita, nome + ".png"))
     for nome, fn in TEXTURE_CIOCCHE:
         fn().save(os.path.join(uscita, nome + ".png"))
@@ -500,6 +714,10 @@ if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[2] == "protourbano":
         # Solo le texture nuove dell'abitato protourbano (27/11/2026).
         for nome, fn in TEXTURE_PROTOURBANO:
+            salva(fn(), os.path.join(sys.argv[1], nome + ".png"))
+    elif len(sys.argv) > 2 and sys.argv[2] == "antichita":
+        # Solo le texture dell'Era dell'Antichità (prova di stile del 03/12/2026).
+        for nome, fn in TEXTURE_ANTICHITA:
             salva(fn(), os.path.join(sys.argv[1], nome + ".png"))
     elif len(sys.argv) > 2 and sys.argv[2] == "animali":
         # Solo le texture degli animali, senza riscrivere le altre.

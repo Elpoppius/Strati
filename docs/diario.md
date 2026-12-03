@@ -2,6 +2,16 @@
 
 Voci più recenti in cima.
 
+## 03/12/2026 (pomeriggio) — prova di stile dell'Era dell'Antichità
+**Decisioni di Fede:** alla domanda "come sei messo coi modelli della seconda era?" (nessun modello dell'Antichità ancora; quelli dell'epoca 2 tutti fatti) e alla proposta di una prova di stile, "vai" (14:33).
+**Fatto** (Claude, tutto **P**, da guardare con Fede):
+- **Texture nuove:** tegole e coppi, mattoni crudi, intonaco di calce sui mattoni, ciottoli di fiume, blocchi di selenite (i gessi della mappa).
+- **Modelli** (`strumenti/blender/antichita.py`, `gioco/asset/antichita/`): casa a corte bassa sul lotto da 20 m (corte con pozzo, dolii, focolare; tetto di tegole ad anello con le antefisse), variante ad atrio con la vasca della pioggia, casa alta con il piano e due botteghe sulla via, cantiere della casa (muri di mattoni a metà, ponteggio, mattoni a seccare); tratto di mura di selenite con la scarpa, i merli e il terrapieno dietro, porta con due torri e l'arco, cantiere delle mura con la capra. Riferimenti: Marzabotto, la casa ad atrio, le mura di selenite di Bologna.
+- Foto nel gioco accanto a una casa su impalcato dell'epoca 2: `docs/immagini/antichita-prova-stile-03-12.jpg` (`test/foto_cantieri.gd -- uscita 85 0 antichita`).
+- Pulizia di `todo.md`: segnate fatte le voci sull'epoca 2 rimaste aperte (voce J, prerequisiti dell'Antichità, evento soglia 2); nuova voce 1b "Modelli dell'Antichità".
+**Prove:** 12 verifiche superate (`verifica_asset.gd` controlla anche la cartella `antichita`).
+**Prossimo passo:** il parere di Fede sulla prova di stile (colori, misure, mura e porta); poi gli altri edifici dell'epoca 3 nell'ordine delle tappe, o il lavoro che Fede sceglie fra quelli proposti alle 12:03 (prove al PC dell'epoca 2, prestazioni, Antichità sulla carta, sistemi comuni).
+
 ## 03/12/2026 (mattina, 3) — evento soglia 2: la città si dà le leggi (voce J.10); la voce J è finita
 **Decisioni di Fede:** ok al riepilogo della J.10 (10:20).
 **Fatto** (Claude, numeri **P**):

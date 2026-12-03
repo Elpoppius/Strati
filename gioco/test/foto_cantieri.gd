@@ -78,6 +78,24 @@ func _process(_d: float) -> bool:
 			_posa("cantiere_approdo", c.x + 14.0, c.z - 8.0, p)
 			_posa("ponte", c.x + 18.0, c.z + 14.0, p)
 			_posa("cantiere_ponte", c.x + 18.0, c.z + 24.0, p)
+		elif args.size() > 3 and args[3].begins_with("antichita"):
+			# Prova di stile dell'Era dell'Antichità (03/12/2026): le case a corte su lotti da 20 m
+			# (bassa, ad atrio, alta con le botteghe, cantiere), dietro le mura di selenite con la porta
+			# e un tratto in cantiere; davanti, per confronto, una casa su impalcato dell'epoca 2.
+			# "antichita:case" solo le case, "antichita:mura" solo le mura, più vicine.
+			var p := "res://asset/antichita"
+			var parte: String = args[3].get_slice(":", 1) if args[3].contains(":") else ""
+			u.costruisci(u.celle_nel_cerchio(c.x, c.z, 90.0), "capanna", false)
+			if parte != "mura":
+				var case := ["casa_corte", "casa_corte_b", "casa_corte_alta", "cantiere_casa_corte"]
+				for k in case.size():
+					_posa(case[k], c.x + (k - 1.5) * 21.0, c.z + (0.0 if parte == "case" else 6.0), p)
+				_posa("casa_impalcato_media", c.x - 31.5, c.z + (19.0 if parte == "case" else 25.0), "res://asset/protourbano", 90.0)
+			if parte != "case":
+				var zm := c.z - (0.0 if parte == "mura" else 20.0)
+				# Fuori dalle mura verso nord (-z): i modelli hanno l'esterno verso -y di Blender.
+				for e in [["mura_tratto", -25.0], ["mura_tratto", -15.0], ["mura_porta", 0.0], ["mura_tratto", 15.0], ["cantiere_mura_tratto", 25.0]]:
+					_posa(e[0], c.x + float(e[1]), zm, p, 180.0)
 		elif args.size() > 3 and args[3] == "lotto2":
 			# Secondo lotto dell'epoca 2 (27/11/2026): in alto gli edifici finiti, sotto i cantieri.
 			var p := "res://asset/protourbano"

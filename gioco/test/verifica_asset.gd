@@ -2,7 +2,7 @@ extends SceneTree
 ## Verifica gli asset 3D: si caricano, poggiano sul suolo (base a quota 0) e hanno misure plausibili.
 ## Uso: godot --headless --path gioco -s res://test/verifica_asset.gd
 
-const CARTELLE := ["res://asset/prove_stile", "res://asset/villaggio", "res://asset/persone", "res://asset/protourbano"]
+const CARTELLE := ["res://asset/prove_stile", "res://asset/villaggio", "res://asset/persone", "res://asset/protourbano", "res://asset/antichita"]
 const ALTEZZA_MAX := 20.0
 const LATO_MAX := 34.0  # la casa del capo con il cortile arriva a 27 m, l'officina su due lotti per due a 30 (01/12/2026)
 
