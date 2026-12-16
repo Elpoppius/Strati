@@ -2,6 +2,16 @@
 
 Voci più recenti in cima.
 
+## 16/12/2026 (4) — la revisione R.2 e il pannello gestionale
+**Fede, 12:20:** "le 4 proposte sono ok" (le risposte di Claude sui pilastri, `revisione-sistemi.md` § 8.5: interruttori delle fonti tolti, flessione che rallenta soltanto, caccia e pesca a livelli, senza legna le case non salgono) e "è importante che il pannello delle politiche si strutturi come un pannello gestionale, in modo da gestire le varie politiche" (**D**).
+**Fatto** (§ 8.6 e § 8.7, numeri e forma del pannello **P**):
+- **Pannello gestionale:** la Gestione (P) è fatta per aree (Riepilogo, Cibo, Legna, Persone e case, Gruppi di potere, Pericoli e presagi, Proiezioni); ogni area ha i suoi dati e accanto le sue regole; il Riepilogo ha una tessera per area con il dato che conta, come va, le regole in vigore e "Apri".
+- **Cibo:** filiera (campi, animali, pesca, caccia, mangiato, va a male, macellati, saldo); flessione senza morti; carestia con la causa; avviso con causa e rimedio (al più ogni 100 anni); interruttori delle fonti tolti; caccia e pesca a tre livelli, anche sulla mappa 5.
+- **Legna:** filiera (legnaie, catasta, case da rifare, case nuove e cantieri, bosco); con la catasta vuota le case non salgono.
+- **Prove:** 12 verifiche; partite brevi e lunghe stabili; gli anni di flessione salgono (la città si ferma al limite dei campi invece di calare): da guardare in prova.
+**Decisioni:** di Fede quelle sopra; di Claude (P) la forma del pannello, i testi delle cause e dei rimedi, l'avviso ogni 100 anni.
+**Prossimo passo:** prova di Fede al PC (Gestione con P, le aree e il Riepilogo; i pannelli Cibo e Legna; le mappe 9, 0 e 5); poi la voce R.3, la politica a tre tendenze, che entrerà nelle stesse aree.
+
 ## 16/12/2026 (3) — la revisione R.1 nel codice
 **Fede, 11:01:** risposte alle domande del § 7.6 di `revisione-sistemi.md`: la selvaggina resta come condizione negativa del campo; quattro livelli delle case, che danno prestigio e attrattiva ma non più abitanti; le famiglie eminenti sono le case al livello 4; la strada si traccia dall'epoca 2 (**D**).
 **Fatto** (dettaglio in `revisione-sistemi.md` § 7.7, numeri **P**):

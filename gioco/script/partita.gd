@@ -172,8 +172,8 @@ func avvia(s: Node, seme_voluto: int = -1) -> void:
 		{"id": "carica", "icona": "carica", "testo": "Riprendi una partita salvata", "breve": "Carica", "tasto": "F8", "strumento": false},
 		{"id": "impostazioni", "icona": "impostazioni", "testo": "Impostazioni del gioco", "breve": "Impostazioni", "tasto": "F10", "strumento": false},
 	], "strumenti")
-	hud.aggiungi_menu("politiche_menu", "Politiche", "Le regole del villaggio.", [
-		{"id": "politiche", "icona": "politiche", "testo": "Politiche del villaggio", "breve": "Politiche", "tasto": "P", "strumento": false},
+	hud.aggiungi_menu("politiche_menu", "Gestione", "Il pannello di gestione: lo stato del villaggio, area per area, e le sue regole.", [
+		{"id": "politiche", "icona": "politiche", "testo": "Gestione del villaggio: riepilogo, aree e regole", "breve": "Gestione", "tasto": "P", "strumento": false},
 	], "gestione")
 	# Ammodernamento (decisione di Fede): stesso livello delle politiche, un tasto per settore.
 	# Ora l'agricolo; poi viario (strade), abitativo… Il tasto c'è già, spento finché non c'è niente
@@ -182,13 +182,7 @@ func avvia(s: Node, seme_voluto: int = -1) -> void:
 		{"id": "amm_agricolo", "icona": "ammodernamento_agricolo", "testo": "Ammodernamento agricolo: rifà i campi vecchi con la tecnica dell'epoca, un po' ogni anno: chi li rifà quell'anno non li lavora",
 		 "breve": "Agricolo", "tasto": "", "strumento": false},
 	], "gestione")
-	hud.aggiungi_politiche([
-		{"id": "fonti", "tema": "Cibo e terra", "titolo": "Fonti di cibo",
-		 "descrizione": "Da dove il villaggio prende il cibo. Una fonte spenta non si lavora: le sue braccia passano alle altre. Almeno una resta accesa.",
-		 "interruttori": [
-			{"id": "agricoltura", "testo": "Agricoltura"},
-			{"id": "caccia", "testo": "Caccia e raccolta"},
-			{"id": "pesca", "testo": "Pesca"}]},
+	_politiche_def = [
 		{"id": "raccolto", "tema": "Cibo e terra", "titolo": "Divisione del raccolto",
 		 "descrizione": "Chi tiene il frutto dei campi.",
 		 "opzioni": [
@@ -219,7 +213,8 @@ func avvia(s: Node, seme_voluto: int = -1) -> void:
 			{"id": "razionare", "testo": "Razionare", "nota": "Per tre anni si mangia meno e si accumula: la siccità pesa meno, ma salute e consenso calano un poco."},
 			{"id": "ignorare", "testo": "Non darci peso", "nota": "Nessun costo oggi; se la siccità arriva, morde di più e gli anziani perdono credito."},
 			{"id": "caso", "testo": "Caso per caso", "nota": "A ogni presagio il tempo si ferma e gli anziani decidono."}]},
-	])
+	]
+	hud.aggiungi_politiche(_politiche_def)
 	hud.interruttore_scelto.connect(func(_politica: String, fonte: String, accesa: bool) -> void:
 		if not sim.imposta_fonte(fonte, accesa):
 			hud.imposta_messaggio("Almeno una fonte di cibo resta accesa.")
@@ -232,8 +227,10 @@ func avvia(s: Node, seme_voluto: int = -1) -> void:
 			hud.mostra_focus(dati_focus(nome)))
 	hud.mappa_richiesta.connect(func(m: int) -> void: scena.imposta_modo(m))
 	hud.scheda_gestione_scelta.connect(riempi_scheda_gestione)
-	# Un clic su una fonte nel blocco Info apre le politiche (lì si accende e si spegne).
-	hud.fonte_scelta.connect(func(_id: String) -> void: hud.apri_politiche(true))
+	# Un clic su una fonte nel blocco Info apre la gestione del cibo (revisione R.2).
+	hud.fonte_scelta.connect(func(_id: String) -> void:
+		hud._scheda_gestione = "Cibo"
+		hud.apri_politiche(true))
 	hud.politica_scelta.connect(func(id: String, valore: String) -> void:
 		var fatta := sim.imposta_politica(id, valore)
 		registra("gioco", "politica %s: %s%s" % [id, valore, "" if fatta else " (non cambiata)"])
@@ -917,7 +914,7 @@ func aggiorna_hud() -> void:
 			 "suggerimento": "Raccolto di quest'anno / raccolto se si lavorassero tutti i campi (%d campi, %d lavorati)." % [sim.campi.size(), sim.ultimi_lavorati]},
 			{"id": "caccia", "nome": "Caccia", "preso": sim.ultima_caccia, "offerta": sim.offerta_caccia, "accesa": sim.fonti["caccia"],
 			 "allarme": sim.selvaggina < SimVillaggio.SOGLIA_SELVAGGINA, "freccia": freccia,
-			 "suggerimento": "Cibo da caccia e raccolta quest'anno / quanto offrono i boschi (senza posta di caccia un terzo). Selvaggina al %d%%%s. Rosso: si caccia troppo; un clic apre le politiche per sospendere la caccia." % [roundi(sim.selvaggina * 100.0),
+			 "suggerimento": "Cibo da caccia e raccolta quest'anno / quanto offrono i boschi (senza posta di caccia un terzo). Selvaggina al %d%%%s. Rosso: si caccia troppo, la selvaggina cala; un clic apre la gestione del cibo." % [roundi(sim.selvaggina * 100.0),
 				" (in calo)" if sim.andamento_selvaggina < -0.03 else (" (in crescita)" if sim.andamento_selvaggina > 0.03 else "")]},
 			{"id": "pesca", "nome": "Pesca", "preso": sim.ultima_pesca, "offerta": sim.offerta_pesca, "accesa": sim.fonti["pesca"],
 			 "suggerimento": "Cibo dalla pesca quest'anno / quanto offrono fiume, torrenti e paludi vicini (senza capanno da pesca un terzo)."},
@@ -925,11 +922,6 @@ func aggiorna_hud() -> void:
 			 "suggerimento": "Cibo dagli animali quest'anno (latte, formaggio, qualche bestia) / quanto ne darebbe la mandria piena che il pascolo può nutrire. Il letame concima i campi entro 200 m dal pascolo: ora +%d%%." % roundi(sim.concime * 100.0)}] if sim.sbloccato("pascolo") else []))
 	else:
 		hud.imposta_fonti([])
-	var accese: Array[String] = []
-	for f in SimVillaggio.FONTI:
-		if sim.fonti[f]:
-			accese.append({"agricoltura": "campi", "caccia": "caccia e raccolta", "pesca": "pesca"}[f])
-	hud.imposta_interruttori("fonti", sim.fonti, "Il cibo viene da: %s." % ", ".join(accese))
 	scena.aggiorna_zone_taglio()
 	aggiorna_mappe_tematiche()
 	# Le schede di legnaia e officina si aggiornano da sole a ogni anno (30/11/2026: la scheda del
@@ -1188,15 +1180,29 @@ func dati_focus(nome: String) -> Dictionary:
 			d["mappa"] = 6
 			d["testo_mappa"] = "Mostra abitato e contado"
 		"Cibo":
+			# La filiera del cibo (revisione R.2, Fede 16/12/2026): da dove viene, dove va, cosa manca.
 			d["valore"] = "%d" % roundi(sim.cibo)
 			d["allarme"] = sim.cibo < sim.pop * 0.3
-			d["descrizione"] = "Scorte per %.1f mesi. Il granaio %s." % [sim.mesi_di_scorta(), "le conserva" if sim.granaio_pronto() else ("è in costruzione" if sim.granaio.x >= 0 else "manca: un quarto delle scorte si guasta ogni anno")]
-			d["parti"] = [["Campi", sim.ultimo_raccolto / maxf(1.0, sim.raccolto_potenziale), "%d / %d" % [roundi(sim.ultimo_raccolto), roundi(sim.raccolto_potenziale)]],
-				["Caccia e raccolta", sim.ultima_caccia / maxf(1.0, sim.offerta_caccia), "%d / %d" % [roundi(sim.ultima_caccia), roundi(sim.offerta_caccia)]],
-				["Pesca", sim.ultima_pesca / maxf(1.0, sim.offerta_pesca), "%d / %d" % [roundi(sim.ultima_pesca), roundi(sim.offerta_pesca)]]]
+			var prodotto := sim.ultimo_raccolto + sim.ultima_caccia + sim.ultima_pesca + sim.cibo_animali
+			var saldo := prodotto - sim.ultimo_consumo - sim.ultimo_guasto
+			var granaio := "il granaio le conserva" if sim.granaio_pronto() else ("il granaio è in costruzione" if sim.granaio.x >= 0 else "senza granaio un terzo va a male ogni anno")
+			d["descrizione"] = "Scorte per %.1f mesi; %s. %s" % [sim.mesi_di_scorta(), granaio,
+				("Si produce più di quanto si mangia." if prodotto >= sim.ultimo_consumo else "Si mangia più di quanto si produce: %s." % sim._causa_fame(prodotto))]
+			var righe: Array = [
+				["Campi", "+%d · %d campi" % [roundi(sim.ultimo_raccolto), sim.campi.size()], "Il raccolto dell'anno. Ogni campo rende secondo le sue condizioni: mappa Resa dei campi (9)."],
+				["Animali", "+%d · %d capi" % [roundi(sim.cibo_animali), roundi(sim.capi)], "Latte, formaggio e qualche bestia. Il letame concima i campi vicini al pascolo."] if sim.sbloccato("pascolo") else [],
+				["Pesca", "+%d · pesce %s" % [roundi(sim.ultima_pesca), SimVillaggio.nome_luogo(_media_scorte(false), false)], "Dai capanni sulla riva; il pesce si legge sulla mappa Caccia e pesca (5)."],
+				["Caccia", "+%d · selvaggina %s" % [roundi(sim.ultima_caccia), SimVillaggio.nome_luogo(sim.selvaggina, true)], "Dalle poste al margine del bosco; troppe poste vicine la impoveriscono."],
+				["Mangiato", "−%d · %d abitanti" % [roundi(sim.ultimo_consumo), roundi(sim.pop)], "Ogni abitante mangia una parte l'anno."],
+				["Va a male", "−%d" % roundi(sim.ultimo_guasto), "Senza granaio si guasta il 30% delle scorte l'anno, con il granaio il 10%, con il granaio comune il 5%."],
+			]
+			if sim.ultimi_macellati > 0:
+				righe.append(["Macellati", "%d capi" % sim.ultimi_macellati, "Nelle annate cattive le famiglie macellano quanto serve, fino a metà della mandria."])
+			righe.append(["Saldo", ("+%d" if saldo >= 0.0 else "%d") % roundi(saldo), "Quanto crescono o calano le scorte quest'anno."])
+			d["righe"] = righe.filter(func(r: Array) -> bool: return not r.is_empty())
 			d["serie"] = serie_di.call("cibo", 1.0)
-			d["mappa"] = 2
-			d["testo_mappa"] = "Mostra la fertilità del suolo"
+			d["mappa"] = 8
+			d["testo_mappa"] = "Mostra la resa dei campi"
 		"Salute":
 			d["valore"] = str(roundi(sim.salute))
 			d["allarme"] = sim.salute < 45.0
@@ -1209,13 +1215,20 @@ func dati_focus(nome: String) -> Dictionary:
 			d.merge(rapporti_di_forza(), true)
 			d["serie"] = serie_di.call("legittimita", 1.0)
 		"Legna":
+			# La filiera della legna (revisione R.2, Fede 16/12/2026): legnaie → catasta → case e cantieri.
 			d["valore"] = str(floori(sim.legna))
-			d["allarme"] = sim.legna < SimVillaggio.COSTO_CASA and sim.ultima_legna < sim.consumo_legna
-			d["descrizione"] = "Metri cubi. La legna serve a costruire: la portano i boscaioli delle legnaie, un albero alla volta dal più vicino. Una casa nuova ne chiede %d, il granaio %d; le case si rifanno ogni %d anni." % [roundi(SimVillaggio.COSTO_CASA), roundi(SimVillaggio.COSTO_GRANAIO), SimVillaggio.ANNI_VITA_CASA]
-			d["parti"] = [["Catasta", clampf(sim.legna / maxf(1.0, sim.massimo_legna()), 0.0, 1.0), "%d / %d" % [floori(sim.legna), roundi(sim.massimo_legna())]],
-				["Tronchi / ciò che si può tagliare", sim.tronchi_legna / maxf(1.0, sim.capacita_taglio), "%d / %d" % [roundi(sim.tronchi_legna), roundi(sim.capacita_taglio)]],
-				["Case da rifare", clampf(sim.consumo_legna / maxf(1.0, sim.capacita_taglio), 0.0, 1.0), "%d l'anno" % roundi(sim.consumo_legna)],
-				["Bosco rimasto attorno", 1.0 - sim.disboscamento, "%d%%" % roundi((1.0 - sim.disboscamento) * 100.0)]]
+			var vuota := sim.legna < SimVillaggio.COSTO_CASA
+			d["allarme"] = vuota and sim.ultima_legna < sim.consumo_legna
+			var rifare := sim.case.size() * SimVillaggio.COSTO_CASA / float(SimVillaggio.ANNI_VITA_CASA)
+			d["descrizione"] = "Metri cubi. La legna serve a costruire: la portano i boscaioli delle legnaie, un albero alla volta dal più vicino. %s" % (
+				"La catasta è quasi vuota: non si fanno case nuove e le case non salgono di livello." if vuota else "Una casa nuova ne chiede %d; le case si rifanno ogni %d anni." % [roundi(SimVillaggio.COSTO_CASA), SimVillaggio.ANNI_VITA_CASA])
+			d["righe"] = [
+				["Legnaie", "%d · +%d quest'anno" % [sim.legnaie.size(), roundi(sim.ultima_legna)], "Quanto hanno portato i boscaioli; la zona di taglio si vede sulla mappa Caccia e pesca (5)."],
+				["Catasta", "%d / %d" % [floori(sim.legna), roundi(sim.massimo_legna())], "Quando è piena i boscaioli tornano ai campi."],
+				["Case da rifare", "−%d l'anno" % roundi(rifare), "%d case, ognuna rifatta ogni %d anni." % [sim.case.size(), SimVillaggio.ANNI_VITA_CASA]],
+				["Case nuove e cantieri", "−%d" % roundi(maxf(0.0, sim.consumo_legna - rifare)), "La legna spesa quest'anno per costruire."],
+				["Bosco attorno", "%d%%" % roundi((1.0 - sim.disboscamento) * 100.0), "Senza risemina il bosco tagliato torna da solo in molti anni."],
+			]
 			d["serie"] = serie_di.call("legna", 1.0)
 			d["mappa"] = 5
 			d["testo_mappa"] = "Mostra boschi, selvaggina e zone di taglio"
@@ -1253,17 +1266,124 @@ func riempi_scheda_gestione(nome: String) -> void:
 		return
 	var pannelli: Array = []
 	match nome:
+		"Riepilogo":
+			pannelli = dati_riepilogo()
+		"Cibo":
+			pannelli = [dati_focus("Cibo")]
+			if sim.sbloccato("pascolo"):
+				pannelli.append(dati_focus("Animali"))
+		"Legna":
+			pannelli = [dati_focus("Legna")]
+		"Persone e case":
+			pannelli = [dati_focus("Popolazione"), dati_case(), dati_focus("Salute")]
 		"Gruppi di potere":
 			pannelli = [dati_focus("Consenso")]
 			if sim.primo_governo != "":
 				pannelli.append(dati_focus("Identità"))
-		"Persone":
-			pannelli = [dati_focus("Popolazione"), dati_focus("Abbondanza"), dati_focus("Salute")]
-		"Cibo e risorse":
-			pannelli = [dati_focus("Cibo"), dati_focus("Legna"), dati_focus("Animali")]
+		"Pericoli e presagi":
+			pannelli = [dati_pericoli()]
 		"Proiezioni":
 			pannelli = [dati_proiezioni()]
 	hud.riempi_scheda_gestione(pannelli)
+
+
+var _politiche_def: Array = []
+
+
+## La scelta di oggi di una politica, in parole ("" se non è ancora aperta).
+func regola_in_parole(id: String) -> String:
+	if not sim.sbloccato(id):
+		return ""
+	for v in _politiche_def:
+		if v["id"] == id:
+			for o in v["opzioni"]:
+				if o["id"] == sim.politica(id):
+					return "%s: %s" % [v["titolo"], String(o["testo"]).to_lower()]
+	return ""
+
+
+## Il riepilogo del pannello gestionale (Fede, 16/12/2026): una tessera per area, con il dato che
+## conta, come sta e le regole in vigore; "Apri" porta all'area.
+func dati_riepilogo() -> Array:
+	var tessere: Array = []
+	var regole := func(ids: Array) -> Array:
+		var r: Array = []
+		for id in ids:
+			var t := regola_in_parole(id)
+			if t != "":
+				r.append(["Regola", t, ""])
+		return r
+	# Cibo
+	var saldo := sim.ultimo_raccolto + sim.ultima_caccia + sim.ultima_pesca + sim.cibo_animali - sim.ultimo_consumo
+	var stato_cibo := ("si produce più di quanto si mangia (+%d l'anno)" % roundi(saldo)) if saldo >= 0.0 else ("si mangia più di quanto si produce: %s" % sim._causa_fame(saldo + sim.ultimo_consumo))
+	tessere.append({"titolo": "Cibo", "stretta": true, "scheda": "AREA", "senza_perche": true, "valore": "%.1f mesi" % sim.mesi_di_scorta(), "allarme": saldo < 0.0 and sim.mesi_di_scorta() < 6.0,
+		"descrizione": stato_cibo, "righe": regole.call(["raccolto"]), "scelte": [{"id": "area:Cibo", "testo": "Apri"}]})
+	# Legna
+	var vuota := sim.legna < SimVillaggio.COSTO_CASA
+	tessere.append({"titolo": "Legna", "stretta": true, "scheda": "AREA", "senza_perche": true, "valore": "%d / %d" % [floori(sim.legna), roundi(sim.massimo_legna())], "allarme": vuota,
+		"descrizione": "catasta quasi vuota: non si fanno case nuove e le case non salgono" if vuota else "%d legnaie; la catasta regge" % sim.legnaie.size(),
+		"righe": [], "scelte": [{"id": "area:Legna", "testo": "Apri"}]})
+	# Persone e case
+	tessere.append({"titolo": "Persone e case", "stretta": true, "scheda": "AREA", "senza_perche": true, "valore": "%d abitanti" % roundi(sim.pop), "allarme": sim.salute < 45.0,
+		"descrizione": "%d case, livello medio %s; salute %d" % [sim.case.size(), String.num(sim.livello_medio_case(), 1).replace(".", ","), roundi(sim.salute)],
+		"righe": regole.call(["stranieri", "affollati"]), "scelte": [{"id": "area:Persone e case", "testo": "Apri"}]})
+	# Gruppi di potere
+	tessere.append({"titolo": "Gruppi di potere", "stretta": true, "scheda": "AREA", "senza_perche": true, "valore": "consenso %d" % roundi(sim.legittimita), "allarme": sim.legittimita < SimVillaggio.LEGITTIMITA_FERMA,
+		"descrizione": ("governo: %s" % sim.primo_governo) if sim.primo_governo != "" else "gli anziani guidano il villaggio",
+		"righe": [], "scelte": [{"id": "area:Gruppi di potere", "testo": "Apri"}]})
+	# Pericoli e presagi
+	var rischio := float(sim.calcola_rischio_scorrerie()["p"]) if sim.sbloccato("pericolo") or sim.stat["scorrerie"] > 0 else 0.0
+	tessere.append({"titolo": "Pericoli e presagi", "stretta": true, "scheda": "AREA", "senza_perche": true, "valore": _parola_rischio(rischio), "allarme": sim.in_allerta(),
+		"descrizione": "segni di pericolo sulle colline" if sim.in_allerta() else "nessun segno di pericolo",
+		"righe": regole.call(["pericolo", "sorgenti"]), "scelte": [{"id": "area:Pericoli e presagi", "testo": "Apri"}]})
+	return tessere
+
+
+## La scorta media di pesce (0–1) dei capanni, o 1 se non ce ne sono.
+func _media_scorte(caccia: bool) -> float:
+	var elenco: Array = sim.poste if caccia else sim.capanni
+	if elenco.is_empty():
+		return sim.selvaggina if caccia else 1.0
+	var t := 0.0
+	for e in elenco:
+		t += sim.scorta_attorno(e)
+	return t / elenco.size()
+
+
+func _parola_rischio(p: float) -> String:
+	return "rischio basso" if p < 0.01 else ("rischio medio" if p < 0.03 else "rischio alto")
+
+
+## Le case con i livelli (revisione R.1) nel pannello gestionale.
+func dati_case() -> Dictionary:
+	var righe: Array = []
+	for lv in range(4, 0, -1):
+		var nome := "eminente" if lv == 4 and sim.epoca >= 2 else String(SimVillaggio.NOMI_LIVELLO_CASA[lv])
+		righe.append(["Livello %d" % lv, "%s · %d%% delle case" % [nome, sim.quota_case_livello(lv)], ""])
+	var ferme := ""
+	if sim.legittimita < SimVillaggio.LEGITTIMITA_FERMA:
+		ferme = " Ora non salgono: il consenso è basso."
+	elif sim.anno_flessione >= sim.anno - 1:
+		ferme = " Ora non salgono: quest'anno è mancato cibo."
+	elif sim.legna < SimVillaggio.COSTO_CASA:
+		ferme = " Ora non salgono: manca legna."
+	return {"titolo": "Case", "valore": "livello medio %s" % String.num(sim.livello_medio_case(), 1).replace(".", ","),
+		"descrizione": "Le case salgono con acqua e via, poi luogo sacro e granaio, poi strada e servizi." + ferme,
+		"righe": righe, "mappa": 9, "testo_mappa": "Mostra il livello delle case"}
+
+
+## Pericoli e presagi nel pannello gestionale.
+func dati_pericoli() -> Dictionary:
+	var righe: Array = []
+	var r: Dictionary = sim.calcola_rischio_scorrerie()
+	righe.append(["Scorrerie", _parola_rischio(float(r["p"])), "La probabilità di una scorreria nei prossimi anni: la attirano la mandria e le scorte, la frenano le case raccolte, l'altura e la torre."])
+	if not sim.ultima_scorreria.is_empty():
+		righe.append(["L'ultima", SimVillaggio.anno_testo(int(sim.ultima_scorreria["anno"])), ""])
+	righe.append(["Torre", "sì" if sim.torre.x >= 0 else "no", "La torre di avvistamento dà i segni prima: si perde meno."])
+	righe.append(["Siccità", ("in corso (%d anni)" % sim.siccita) if sim.siccita > 0 else "no", "Le sorgenti basse la annunciano; i campi vicini all'acqua reggono."])
+	return {"titolo": "Pericoli", "valore": _parola_rischio(float(r["p"])), "allarme": sim.in_allerta(),
+		"descrizione": "Segni di pericolo sulle colline: decidi cosa si fa." if sim.in_allerta() else "Nessun segno di pericolo.",
+		"righe": righe, "mappa": 6, "testo_mappa": "Mostra l'abitato e il contado"}
 
 
 ## Il villaggio che attira (voce J.3): quanti casali ci sono e quanti chiedono di entrare.
@@ -1998,7 +2118,7 @@ func _lettura_edificio_risorse(cmd: String, punto: Vector2) -> Array:
 		var e: Dictionary = elenco[k]
 		var scorta := sim.scorta_attorno(e)
 		return [[("Posta di caccia" if caccia else "Capanno da pesca"), sim.stato_edificio(e), 1.0 if int(e["cantiere"]) <= 0 else 0.3, false],
-			["Selvaggina attorno" if caccia else "Pesce del tratto", "%d%%" % roundi(scorta * 100.0), scorta, scorta < 0.4],
+			["Selvaggina attorno" if caccia else "Pesce del tratto", SimVillaggio.nome_luogo(scorta, caccia), scorta, SimVillaggio.livello_luogo(scorta) == 0],
 			["Resa", "%d / %d l'anno" % [roundi(float(e["preso"])), roundi(float(e["offerta"]))], float(e["offerta"]) / capacita, false]]
 	var posa := posa_edificio(cmd, punto)
 	if posa["motivo"] != "":
@@ -2010,10 +2130,10 @@ func _lettura_edificio_risorse(cmd: String, punto: Vector2) -> Array:
 	var voci: Array = []
 	if caccia:
 		voci.append(["Bosco attorno", "fitto" if stima["risorsa"] > 0.6 else ("rado" if stima["risorsa"] > 0.3 else "poco"), stima["risorsa"], stima["risorsa"] <= 0.3])
-		voci.append(["Selvaggina", "%d%%" % roundi(stima["scorta"] * 100.0), stima["scorta"], stima["scorta"] < 0.4])
+		voci.append(["Selvaggina", SimVillaggio.nome_luogo(stima["scorta"], true), stima["scorta"], SimVillaggio.livello_luogo(stima["scorta"]) == 0])
 	else:
 		voci.append(["Acqua", "fiume" if posa["acqua"] == "fiume" else "torrente", 1.0 if posa["acqua"] == "fiume" else 0.4, false])
-		voci.append(["Pesce del tratto", "%d%%" % roundi(stima["scorta"] * 100.0), stima["scorta"], stima["scorta"] < 0.4])
+		voci.append(["Pesce del tratto", SimVillaggio.nome_luogo(stima["scorta"], false), stima["scorta"], SimVillaggio.livello_luogo(stima["scorta"]) == 0])
 	voci.append(["Resa stimata", "%d l'anno" % roundi(stima["resa"]), stima["resa"] / capacita, stima["resa"] < capacita * 0.3])
 	if stima["vicini"] > 0:
 		voci.append(["Vicini", ("%d poste" if caccia else "%d capanni") % stima["vicini"] if stima["vicini"] > 1 else ("una posta" if caccia else "un capanno"), 0.5, false])
@@ -2470,6 +2590,10 @@ func dati_legnaia(k: int) -> Dictionary:
 
 
 func _scelta_focus(id: String) -> void:
+	# Dal riepilogo della gestione: si apre l'area (pannello gestionale, 16/12/2026).
+	if id.begins_with("area:"):
+		scena.hud.mostra_scheda_gestione(id.substr(5))
+		return
 	if granaio_comune_aperto:
 		registra("gioco", "scheda granaio comune: %s" % id)
 		sim.scegli_chiavi_granaio(id)

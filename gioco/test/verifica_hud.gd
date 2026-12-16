@@ -78,16 +78,20 @@ func _process(_d: float) -> bool:
 	controlla(not h._politiche.has("ammodernamento") and h._menu["ammodernamento"]["blocco"] == "gestione", "l'ammodernamento è una scheda di Gestione, allo stesso livello delle politiche")
 	controlla(h._menu_di.get("amm_agricolo", "") == "ammodernamento" and (h._righe_azioni["amm_agricolo"] as Button).disabled, "il tasto Agricolo c'è già, spento finché non ci sono campi vecchi")
 	(h._righe_azioni["politiche"] as Button).emit_signal("pressed")
-	controlla(h.politiche_aperte(), "il tasto Politiche apre il pannello")
-	# Finestra di gestione (Fede, 01/12/2026): le politiche per tema e le altre schede.
-	controlla(h._colonne_temi.size() >= 3 and h._vista_politiche.visible, "le politiche stanno in colonne per tema (%d)" % h._colonne_temi.size())
+	controlla(h.politiche_aperte(), "il tasto Gestione apre il pannello")
+	# Pannello gestionale (Fede, 16/12/2026): riepilogo e aree, ognuna con i suoi dati e le sue regole.
+	controlla(h._colonne_temi.size() >= 3, "le regole stanno in colonne per tema (%d)" % h._colonne_temi.size())
 	var schede_ok := true
 	for nome in Hud.SCHEDE_GESTIONE:
 		h.mostra_scheda_gestione(nome)
-		if nome != "Politiche" and (h._vista_politiche.visible or h._vista_schede.get_child_count() == 0):
+		if h._vista_schede.get_child_count() == 0:
 			schede_ok = false
-	h.mostra_scheda_gestione("Politiche")
-	controlla(schede_ok and h._vista_politiche.visible, "ogni scheda della gestione si riempie (gruppi di potere, persone, cibo e risorse, proiezioni)")
+			print("   scheda vuota: ", nome)
+	controlla(schede_ok, "ogni area della gestione si riempie (%s)" % ", ".join(Hud.SCHEDE_GESTIONE))
+	h.mostra_scheda_gestione("Cibo")
+	controlla(h._colonne_temi["Cibo e terra"].get_parent() == h._vista_schede, "l'area Cibo ha accanto le sue regole")
+	h.mostra_scheda_gestione("Riepilogo")
+	controlla(h._colonne_temi["Cibo e terra"].get_parent() != h._vista_schede and h._vista_schede.get_child_count() >= 1, "il riepilogo lascia le regole nelle loro aree")
 	controlla(h.politica("raccolto") == sim.politica("raccolto") and h.politica("stranieri") == sim.politica("stranieri"), "il pannello mostra le politiche in vigore")
 	(h._politiche["raccolto"]["opzioni"]["famiglie"] as Button).emit_signal("pressed")
 	controlla(sim.politica("raccolto") == "famiglie" and h.politica("raccolto") == "famiglie", "scegliere un'opzione nel pannello cambia la politica")

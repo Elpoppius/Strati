@@ -142,15 +142,22 @@ var _pannello_politiche: Control  # la finestra di gestione (velo con la finestr
 ## pannello mettiamo anche la possibilità di visionare il resto: gruppi di potere, cibo, proiezioni"):
 ## al centro dello schermo, schede in alto; la prima sono le politiche, divise per tema in colonne,
 ## le altre mostrano i pannelli degli indicatori uno accanto all'altro. L'HUD resta l'anteprima.
-const SCHEDE_GESTIONE := ["Politiche", "Gruppi di potere", "Persone", "Cibo e risorse", "Proiezioni"]
+## Il pannello gestionale (Fede, 16/12/2026: "il pannello delle politiche si strutturi come un
+## pannello gestionale, in modo da gestire le varie politiche"): un riepilogo, poi un'area per ogni
+## cosa da governare, con i suoi dati (le filiere) e le sue regole accanto.
+const SCHEDE_GESTIONE := ["Riepilogo", "Cibo", "Legna", "Persone e case", "Gruppi di potere", "Pericoli e presagi", "Proiezioni"]
+## Le regole di ogni area: il tema delle politiche che vi si governa.
+const TEMI_AREE := {"Cibo": "Cibo e terra", "Persone e case": "Persone", "Pericoli e presagi": "Pericoli e presagi"}
 const LARGHEZZA_TEMA := 340
+## Il pannello gestionale (16/12/2026): tre colonne da 364 una accanto all'altra.
+const LARGHEZZA_GESTIONE := 1140
 signal scheda_gestione_scelta(nome: String)
-var _scheda_gestione := "Politiche"
+var _scheda_gestione := "Riepilogo"
 var _tasti_schede := {}
 var _vista_politiche: VBoxContainer
 var _temi_politiche: HBoxContainer
 var _colonne_temi := {}
-var _vista_schede: HBoxContainer
+var _vista_schede: HFlowContainer
 var _riga_governo: Label
 var _lettura_strumento: GridContainer
 var _voci_strumento: Array = []
@@ -1129,7 +1136,7 @@ func _crea_politiche(radice: Control) -> void:
 	fuori.add_child(linea)
 	_scorri_politiche = ScrollContainer.new()
 	_scorri_politiche.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_scorri_politiche.custom_minimum_size = Vector2(3 * LARGHEZZA_TEMA + 40, 520)
+	_scorri_politiche.custom_minimum_size = Vector2(LARGHEZZA_GESTIONE + 20, 520)
 	fuori.add_child(_scorri_politiche)
 	var contenuto := VBoxContainer.new()
 	contenuto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1161,8 +1168,10 @@ func _crea_politiche(radice: Control) -> void:
 	_temi_politiche.add_theme_constant_override("separation", 16)
 	_vista_politiche.add_child(_temi_politiche)
 	# Le altre schede: i pannelli degli indicatori uno accanto all'altro.
-	_vista_schede = HBoxContainer.new()
-	_vista_schede.add_theme_constant_override("separation", 16)
+	_vista_schede = HFlowContainer.new()
+	_vista_schede.add_theme_constant_override("h_separation", 16)
+	_vista_schede.add_theme_constant_override("v_separation", 16)
+	_vista_schede.custom_minimum_size.x = LARGHEZZA_GESTIONE
 	_vista_schede.visible = false
 	contenuto.add_child(_vista_schede)
 
@@ -1176,7 +1185,7 @@ func _colonna_tema(tema: String) -> VBoxContainer:
 	col.custom_minimum_size.x = LARGHEZZA_TEMA
 	_temi_politiche.add_child(col)
 	var t := Label.new()
-	t.text = tema.to_upper()
+	t.text = "LE REGOLE · " + tema.to_upper()
 	t.add_theme_font_override("font", _carattere(true, 1.6))
 	t.add_theme_font_size_override("font_size", 11)
 	t.add_theme_color_override("font_color", GRIGIO)
@@ -1197,10 +1206,10 @@ func mostra_scheda_gestione(nome: String) -> void:
 	_scheda_gestione = nome
 	for k in _tasti_schede:
 		(_tasti_schede[k] as Button).set_pressed_no_signal(k == nome)
-	_vista_politiche.visible = nome == "Politiche"
-	_vista_schede.visible = nome != "Politiche"
-	if nome != "Politiche":
-		scheda_gestione_scelta.emit(nome)
+	# Le colonne delle regole restano nella vista delle politiche, nascosta: ogni area prende la sua.
+	_vista_politiche.visible = false
+	_vista_schede.visible = true
+	scheda_gestione_scelta.emit(nome)
 
 
 func scheda_gestione() -> String:
@@ -1212,7 +1221,10 @@ func scheda_gestione() -> String:
 func riempi_scheda_gestione(pannelli: Array) -> void:
 	for c in _vista_schede.get_children():
 		_vista_schede.remove_child(c)
-		c.queue_free()
+		if c in _colonne_temi.values():
+			_temi_politiche.add_child(c)  # torna al suo posto, non si cancella
+		else:
+			c.queue_free()
 	if _pannello_focus == null:
 		_crea_focus()
 	var vera := _colonna_focus
@@ -1228,6 +1240,12 @@ func riempi_scheda_gestione(pannelli: Array) -> void:
 		_righe_larghe = false
 	_colonna_focus = vera
 	_in_gestione = false
+	# Le regole dell'area, accanto ai suoi dati.
+	var tema: String = TEMI_AREE.get(_scheda_gestione, "")
+	if tema != "" and _colonne_temi.has(tema):
+		var col_t: VBoxContainer = _colonne_temi[tema]
+		col_t.get_parent().remove_child(col_t)
+		_vista_schede.add_child(col_t)
 
 
 var _in_gestione := false

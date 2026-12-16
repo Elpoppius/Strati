@@ -135,10 +135,7 @@ func _gioca(d: MappaDati, sito: Vector2i, k: int, seme: int) -> Dictionary:
 				if sim.politica("raccolto") != voluto:
 					sim.imposta_politica("raccolto", voluto)
 			if k >= 7:
-				if sim.fonti["caccia"] and sim.selvaggina < 0.35:
-					sim.imposta_fonte("caccia", false)
-				elif not sim.fonti["caccia"] and sim.selvaggina > 0.6:
-					sim.imposta_fonte("caccia", true)
+				pass  # gli interruttori delle fonti sono tolti (revisione R.2, 16/12/2026)
 		sim.passo()
 		massima = maxf(massima, sim.pop)
 		for s in SOGLIE:

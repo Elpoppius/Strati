@@ -792,16 +792,17 @@ func _process(_d: float) -> bool:
 	# Fonti di cibo nel blocco Info (Fede): da dove si attinge e quanto si usa di ciò che c'è.
 	controlla(h._sezione_fonti.visible and h._fonti_info.has("agricoltura") and h._fonti_info.has("caccia") and h._fonti_info.has("pesca")
 		and (h._fonti_info["caccia"]["valore"] as Label).text.contains("/"), "le fonti di cibo si leggono nel blocco Info: caccia " + (h._fonti_info["caccia"]["valore"] as Label).text)
-	# Spegnere la caccia dalle politiche: la caccia non dà più cibo, almeno una fonte resta accesa.
-	h.interruttore_scelto.emit("fonti", "caccia", false)
-	controlla(not sim.fonti["caccia"] and not h.interruttore("fonti", "caccia") and (h._fonti_info["caccia"]["valore"] as Label).text == "spenta", "la caccia si spegne dalle politiche e il blocco Info lo mostra")
-	h.interruttore_scelto.emit("fonti", "pesca", false)
-	h.interruttore_scelto.emit("fonti", "agricoltura", false)
-	controlla(sim.fonti["agricoltura"], "almeno una fonte di cibo resta accesa")
-	h.interruttore_scelto.emit("fonti", "caccia", true)
-	h.interruttore_scelto.emit("fonti", "pesca", true)
+	# Gli interruttori delle fonti sono tolti (revisione R.2): un clic su una fonte apre la gestione
+	# del cibo.
 	h.fonte_scelta.emit("caccia")
-	controlla(h.politiche_aperte(), "un clic su una fonte apre le politiche")
+	controlla(h.politiche_aperte() and h.scheda_gestione() == "Cibo", "un clic su una fonte apre la gestione del cibo")
+	var tessere := p.dati_riepilogo()
+	controlla(tessere.size() >= 5 and tessere.all(func(t: Dictionary) -> bool: return not (t["scelte"] as Array).is_empty()), "il riepilogo della gestione ha una tessera per area, con Apri")
+	var filiera: Dictionary = p.dati_focus("Cibo")
+	controlla((filiera["righe"] as Array).any(func(r: Array) -> bool: return r[0] == "Va a male") and (filiera["righe"] as Array).any(func(r: Array) -> bool: return r[0] == "Saldo"), "la filiera del cibo dice entrate, uscite e saldo")
+	p._scelta_focus("area:Legna")
+	controlla(h.scheda_gestione() == "Legna", "dal riepilogo si apre un'area")
+	h.apri_politiche(false)
 	h.apri_politiche(false)
 	controlla(h._valori_indicatori.has("Popolazione") and h._valori_indicatori["Popolazione"].text == str(roundi(sim.pop)), "gli indicatori seguono la simulazione")
 	controlla(h._cronaca.text != "—", "la cronaca si riempie")

@@ -21,7 +21,7 @@ extends RefCounted
 ## falsi" è tecnico): si dicono il comando e il costo, niente percentuali né gergo.
 
 ## Le schede che apre la fondazione, nell'ordine in cui si mostrano.
-const DOPO_FONDAZIONE := ["zona", "campi", "legnaia", "sentiero", "capanno", "posta", "fonti"]
+const DOPO_FONDAZIONE := ["zona", "campi", "legnaia", "sentiero", "capanno", "posta"]
 
 const SCHEDE := {
 	"fondare": {
@@ -86,14 +86,6 @@ const SCHEDE := {
 		"avviso": "Posta di caccia (T): al margine del bosco si torna con più selvaggina.",
 		"tipo": "info",
 	},
-	"fonti": {
-		"titolo": "Fonti di cibo",
-		"testo": "Il villaggio mangia ciò che dà la terra, il bosco e il fiume. Puoi decidere dove mandare le braccia.",
-		"domanda": "Come si sceglie dove lavorare?",
-		"dettaglio": "In Gestione, tra le Politiche (P). Se le famiglie smettono di cacciare, o di pescare, o di coltivare, le loro braccia vanno nelle altre fatiche; almeno una resta sempre. Cambiare le abitudini scontenta un po' il villaggio. A sinistra, sotto Fonti di cibo, vedi quanto si prende da ciascuna e quanto potrebbe dare.",
-		"avviso": "Fonti di cibo: nelle Politiche (P) decidi dove lavorano le famiglie.",
-		"tipo": "info",
-	},
 	# Specchietto dei rapporti di forza (Fede, 26/11/2026): alla tappa dei 60 abitanti.
 	"rapporti": {
 		"titolo": "Chi conta nel villaggio",
@@ -143,8 +135,8 @@ const SCHEDE := {
 		"titolo": "Divisione del raccolto",
 		"testo": "Ora che il grano avanza, bisogna decidere di chi è: di tutto il villaggio o di ogni famiglia.",
 		"domanda": "Cosa cambia tra le due usanze?",
-		"dettaglio": "In Gestione, tra le Politiche (P). In comune, il raccolto si divide tra tutti e gli anziani ne sono contenti. Alle famiglie, ognuna tiene il suo: si lavora con più impegno e le mandrie crescono, le famiglie sono contente, ma gli anziani mormorano e qualcuno comincia ad avere più degli altri.",
-		"avviso": "Divisione del raccolto: nelle Politiche (P), in comune o alle famiglie.",
+		"dettaglio": "Nella Gestione (P), area Cibo. In comune, il raccolto si divide tra tutti e gli anziani ne sono contenti. Alle famiglie, ognuna tiene il suo: si lavora con più impegno e le mandrie crescono, le famiglie sono contente, ma gli anziani mormorano e qualcuno comincia ad avere più degli altri.",
+		"avviso": "Divisione del raccolto: Gestione (P) › Cibo, in comune o alle famiglie.",
 		"tipo": "info",
 	},
 	"luogo_sacro": {
@@ -169,16 +161,16 @@ const SCHEDE := {
 		"titolo": "Accoglienza degli stranieri",
 		"testo": "L'abbondanza del villaggio si vede dalla valle: qualcuno arriverà a chiedere di fermarsi. Quello che deciderai la prima volta diventerà l'usanza.",
 		"domanda": "Cosa portano gli stranieri?",
-		"dettaglio": "In Gestione, tra le Politiche (P). Se il villaggio è aperto, chi arriva resta: porta braccia, animali e nuovi modi di coltivare, ma anche qualche malattia e un po' di attrito. Caso per caso: a ogni arrivo ci si ferma e gli anziani decidono. Se è chiuso, gli stranieri vengono mandati via e il villaggio resta com'è.",
-		"avviso": "Stranieri: nelle Politiche (P) decidi l'usanza dell'accoglienza.",
+		"dettaglio": "Nella Gestione (P), area Persone e case. Se il villaggio è aperto, chi arriva resta: porta braccia, animali e nuovi modi di coltivare, ma anche qualche malattia e un po' di attrito. Caso per caso: a ogni arrivo ci si ferma e gli anziani decidono. Se è chiuso, gli stranieri vengono mandati via e il villaggio resta com'è.",
+		"avviso": "Stranieri: Gestione (P) › Persone e case, l'usanza dell'accoglienza.",
 	},
 	# Scorrerie (decisioni di Fede del 26/11/2026): le due schede si mostrano ai primi segni.
 	"scorrerie": {
 		"titolo": "Scorrerie",
 		"testo": "Il villaggio ora ha animali e scorte, e qualcuno dalle colline se n'è accorto. Prima di una scorreria arrivano sempre dei segni.",
 		"domanda": "Cosa attira le scorrerie?",
-		"dettaglio": "Le attira la ricchezza che si vede: la mandria, le scorte che avanzano. Colpiscono dove il villaggio è scoperto: i casali sparsi, gli animali al pascolo lontano dalle case, i margini del contado che nessuno usa. Un villaggio su un'altura e con le case raccolte si difende meglio. Ai segni (fuochi sulle colline, tracce, fuggiaschi) passano uno o due anni. In Gestione, tra le Politiche (P), decidi cosa si fa ai segni: andare avanti, raccogliere animali e scorte vicino alle case, oppure vegliare ai margini. Dopo una scorreria le famiglie costruiscono più vicine al centro, finché il ricordo resta vivo.",
-		"avviso": "Scorrerie: nelle Politiche (P) decidi cosa si fa ai segni di pericolo.",
+		"dettaglio": "Le attira la ricchezza che si vede: la mandria, le scorte che avanzano. Colpiscono dove il villaggio è scoperto: i casali sparsi, gli animali al pascolo lontano dalle case, i margini del contado che nessuno usa. Un villaggio su un'altura e con le case raccolte si difende meglio. Ai segni (fuochi sulle colline, tracce, fuggiaschi) passano uno o due anni. In Gestione (P), area Pericoli e presagi, decidi cosa si fa ai segni: andare avanti, raccogliere animali e scorte vicino alle case, oppure vegliare ai margini. Dopo una scorreria le famiglie costruiscono più vicine al centro, finché il ricordo resta vivo.",
+		"avviso": "Scorrerie: Gestione (P) › Pericoli e presagi, cosa si fa ai segni.",
 	},
 	"torre": {
 		"titolo": "Torre di avvistamento",
@@ -379,8 +371,8 @@ const SCHEDE := {
 		"titolo": "Villaggio affollato",
 		"testo": "Quando le case non bastano per tutte le famiglie, il villaggio deve scegliere: stringersi o lasciar partire qualcuno.",
 		"domanda": "Cosa cambia tra le due scelte?",
-		"dettaglio": "In Gestione, tra le Politiche (P). Allargare l'abitato: le case si stringono e crescono verso i campi, e per qualche anno ci si ammala di più. Emigrare: chi non trova posto parte in cerca di terra altrove; ci sono meno bocche da sfamare, ma anche meno braccia.",
-		"avviso": "Villaggio affollato: nelle Politiche (P), allargare o emigrare.",
+		"dettaglio": "Nella Gestione (P), area Persone e case. Allargare l'abitato: le case si stringono e crescono verso i campi, e per qualche anno ci si ammala di più. Emigrare: chi non trova posto parte in cerca di terra altrove; ci sono meno bocche da sfamare, ma anche meno braccia.",
+		"avviso": "Villaggio affollato: Gestione (P) › Persone e case, allargare o emigrare.",
 	},
 	"bosco_sacro": {
 		"titolo": "Bosco sacro",

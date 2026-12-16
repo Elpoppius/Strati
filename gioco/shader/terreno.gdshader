@@ -434,6 +434,8 @@ void fragment() {
 			// bruno pallido dove è stata cacciata), le acque dal pesce (blu pieno, grigio dove
 			// manca). Sotto, la mappa schiarita.
 			vec2 sc = texture(scorte, (pos_mondo.xz + mezzo_pixel) / lato_scorte).rg;
+			// Tre livelli, come i campi (revisione R.2, 16/12/2026): scarso, medio, ricco.
+			sc = vec2(sc.r < 0.33 ? 0.0 : (sc.r < 0.66 ? 0.5 : 1.0), sc.g < 0.33 ? 0.0 : (sc.g < 0.66 ? 0.5 : 1.0));
 			vec3 c_selv = mix(vec3(0.72, 0.64, 0.48), vec3(0.12, 0.38, 0.22), sc.r);
 			col = mix(mix(base, vec3(1.0), 0.5), pow(c_selv, vec3(2.2)), 0.85 * bosco);
 			float pal = smoothstep(0.47, 0.53, texture(palude_fine, UV).r);
@@ -697,6 +699,7 @@ void fragment() {
 	if (modo == 5) {
 		// Caccia e pesca: l'acqua prende il colore del pesce del suo tratto (blu pieno, grigio scarso).
 		float pesce = texture(scorte, (pos_mondo.xz + mezzo_pixel) / lato_scorte).g;
+		pesce = pesce < 0.33 ? 0.0 : (pesce < 0.66 ? 0.5 : 1.0);
 		acqua = mix(acqua, pow(mix(vec3(0.72, 0.74, 0.76), vec3(0.16, 0.43, 0.71), pesce), vec3(2.2)), 0.85);
 	}
 	col = mix(col, acqua, in_acqua);

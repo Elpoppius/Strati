@@ -134,7 +134,7 @@ Proposta di Claude, da confermare prima del codice. Parte da quello che il gioco
 - **Strade:** opzione **Strada** dello strumento Vie dall'epoca 2: il tracciato nasce già strada, anche sopra un sentiero, e costa 1 di legna ogni 40 m (`traccia_strada_da`); scheda del tutorial "Strade" con le tecnologie del metallo. Il grado intermedio (strada battuta) non è ancora disegnato.
 - **Prove:** 12 verifiche superate; 24 partite brevi: abitanti finali in media 949 contro 978 (−3%: chi non mette il pascolo vicino ai campi perde il letame), carestie e pause uguali; campi magri dal 0 al 77% secondo il sito e il giocatore, ottimi fino al 73%. Proiezioni del divertimento invariate (tolti dal calendario il rischio del crollo e i suoi rimedi, messe le case che salgono e la scelta di una strada o di un servizio). Partite lunghe fino al 700 a.C. (profili fede e genere, 12): abitanti finali +8% (2184→2356 e 2257→2442), **carestie dimezzate** (28,5→10,3 e 19,5→10,5), livello medio delle case alla fine fra 2,3 e 3,0. La divisione in eminenti e comuni scatta ancora all'inizio dell'epoca 2 (l'officina e le strade danno subito il livello 4 alle case migliori): resta la scelta di Fede già aperta in `todo.md`. Foto: `docs/immagini/r1-resa-campi-16-12.jpg`, `r1-livello-case-16-12.jpg`.
 
-## 8. La voce R.2 nel dettaglio: cibo e legna come filiere leggibili (P, 16/12/2026; Fede, 12:07: "procedi oltre")
+## 8. La voce R.2 nel dettaglio: cibo e legna come filiere leggibili (D, 16/12/2026: Fede, 12:20, "le 4 proposte sono ok")
 Proposta di Claude, da confermare prima del codice. Come per la R.1, molto c'è già: va mostrato come una catena (da dove viene, dove va, cosa manca) e va tolto quello che non è costruire.
 
 ### 8.1 Il cibo
@@ -162,10 +162,26 @@ Proposta di Claude, da confermare prima del codice. Come per la R.1, molto c'è 
 3. **Caccia e pesca** con il livello del luogo (ricco, medio, scarso) al posto dei numeri: va bene?
 4. **Senza legna** le case da rifare scendono di un livello e i cantieri si fermano dicendolo: va bene?
 
-### 8.5 Le risposte proposte da Claude sui pilastri (16/12/2026, 12:14; Fede: "fammi tu una proposta sulla base dei pilastri"; P)
+### 8.5 Le risposte proposte da Claude sui pilastri (16/12/2026, 12:14; Fede: "fammi tu una proposta sulla base dei pilastri"; **D** alle 12:20: "le 4 proposte sono ok")
 I pilastri che decidono: il gioco è **costruire** la città (definizione del 16/12); **ritmo meditativo**, "poso le cose e vedo che succede", niente angoscia di gestione (24/11 e 27/11; la legna fu rifatta perché era "troppo angosciante"); **leggere la città è giocare** (pilastro 6); **nessuna soluzione giusta, solo conseguenze** (pilastro 7); **le necessità spingono la trasformazione** (pilastro 2); la politica e le crisi "non devono essere una rincorsa" (16/12).
 1. **Interruttori delle fonti: si tolgono.** Non costruiscono niente e chiedono di essere sorvegliati. Le fonti si scelgono costruendo (campi, pascoli, poste, capanni), e la filiera dice quanto rende ognuna.
 2. **Flessione che rallenta soltanto: sì.** È la stessa regola del consenso basso: la mancanza ferma la crescita e la salita delle case, e si vede, ma non toglie abitanti. La **carestia vera** resta, rara: è la necessità che spinge a trasformare (più campi, il granaio, l'acqua), con il presagio prima e la causa scritta dopo, senza fermare il gioco.
 3. **Caccia e pesca con il livello del luogo: sì.** Si legge come i campi, sulla mappa Caccia e pesca (5) con tre colori al posto delle sfumature, e alla posa: si sceglie dove costruire guardando, non facendo conti.
 4. **Senza legna le case non scendono:** semplicemente **non salgono** e i cantieri si fermano dicendolo. Far scendere le case per la legna tornerebbe all'angoscia che Fede ha già tolto; fermare la salita è una conseguenza visibile e reversibile.
 In più, per il pilastro 6: dal pannello della filiera un clic porta alla mappa che spiega la fonte (Resa dei campi per i campi, Caccia e pesca per poste, capanni e legnaie).
+
+### 8.6 Il pannello gestionale (Fede, 16/12/2026, 12:20: "è importante che il pannello delle politiche si strutturi come un pannello gestionale, in modo da gestire le varie politiche"; D il principio, P la forma)
+- La finestra di Gestione (P) è fatta per aree: **Riepilogo**, **Cibo**, **Legna**, **Persone e case**, **Gruppi di potere**, **Pericoli e presagi**, **Proiezioni**. Non c'è più la scheda Politiche a parte: ogni area mostra i suoi dati (la filiera, i livelli, i rischi) e, accanto, **le sue regole** (Cibo: la divisione del raccolto; Persone e case: stranieri e villaggio affollato; Pericoli e presagi: ai segni di pericolo e le sorgenti). Si decide guardando i dati che la regola tocca.
+- Il **Riepilogo** ha una tessera per area: il dato che conta, come va (in rosso se c'è da intervenire) e le regole in vigore, con "Apri" per entrare nell'area.
+- Un clic su una fonte di cibo nel blocco Info apre l'area Cibo.
+- La forma è una proposta di Claude (P); con la voce R.3 (le tre tendenze) le aree accoglieranno anche le regole nuove.
+
+### 8.7 Fatto nel codice (16/12/2026; numeri di Claude, P)
+- **Fonti:** interruttori tolti (restano tutte accese, anche nei salvataggi di prima); tolta la scheda del tutorial.
+- **Flessione** (15–40% di cibo mancante): nessun abitante perso, consenso un terzo di prima, la crescita si ferma e le case non salgono quell'anno e il successivo (`anno_flessione`). **Carestia** (oltre il 40%): come prima, con la causa (`_causa_fame`: siccità, piena, scorreria, annata cattiva, granaio che manca, bocche cresciute più dei campi) nella cronaca e nell'avviso. **Avviso prima**: da tre anni si produce meno di quanto si mangia e le scorte coprono meno di sei mesi → una notifica con causa e rimedio (`_rimedio_fame`), una volta finché non si torna in pari (al posto del "primo cattivo raccolto", che c'era una volta sola).
+- **Caccia e pesca:** livelli del luogo (`livello_luogo`, `nome_luogo`: scarsa/discreta/ricca, scarso/medio/ricco) nella lettura sotto il puntatore e nella filiera; la mappa Caccia e pesca (5) a tre colori.
+- **Legna:** con la catasta sotto il costo di una casa le case non salgono di livello (non scendono).
+- **Filiere:** pannello Cibo con campi, animali, pesca, caccia, mangiato, va a male (`ultimo_guasto`), macellati e saldo; pannello Legna con legnaie, catasta, case da rifare, case nuove e cantieri, bosco attorno; ognuno porta alla sua mappa.
+- **Pannello gestionale** (§ 8.6): `Hud.SCHEDE_GESTIONE`, `TEMI_AREE`, `Partita.dati_riepilogo`, `dati_case`, `dati_pericoli`, `regola_in_parole`.
+- **Avviso delle scorte** al più una volta ogni 100 anni (`ANNI_AVVISO_FAME`): senza il limite arrivava ogni 5–10 anni a una città ferma al limite dei suoi campi.
+- **Prove:** 12 verifiche superate. 24 partite brevi: abitanti 938 contro 949 (−1%), il resto uguale. Registro degli avvisi (5 partite): 36 notifiche grigie contro 34, pause e notifiche rosse uguali. Partite lunghe fino al 700 a.C. (fede e genere): abitanti +1%, carestie gravi sempre 0; gli **anni di flessione** salgono (da 10 a 40 a partita, contati con le carestie nella colonna `carestie`): senza perdite la città resta più spesso al limite dei suoi campi e si ferma, invece di calare. È la regola "rallenta, non distrugge"; se in prova pesa, si può aggiungere qualche famiglia che parte in cerca di terra (P).

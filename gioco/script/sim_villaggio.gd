@@ -312,7 +312,7 @@ var parti_abbondanza := {"cibo": 0.0, "salute": 0.0, "spazio": 0.0}
 ## Tappe (decisione di Fede del 25/11/2026): soglie di abitanti che aprono gli strumenti; una volta
 ## raggiunte restano anche se gli abitanti calano. Soglie di partenza, da tarare.
 const TAPPE := [
-	{"nome": "Fondazione", "abitanti": 0, "apre": ["zona", "campi", "sentiero", "fonti", "legnaia"]},
+	{"nome": "Fondazione", "abitanti": 0, "apre": ["zona", "campi", "sentiero", "legnaia"]},
 	{"nome": "Gruppo di famiglie", "abitanti": 60, "apre": ["granaio", "raccolto"]},
 	{"nome": "Villaggio", "abitanti": 100, "apre": ["luogo_sacro", "pascolo"]},
 	{"nome": "Grande villaggio", "abitanti": 150, "apre": ["stranieri", "affollati", "bosco_sacro"]},
@@ -776,6 +776,49 @@ const PROB_STRANIERI := 0.016  # all'anno con abbondanza piena
 const SOGLIA_CARESTIA := 0.15
 ## Fino a questa quota di cibo mancante è una flessione (cronaca); oltre è carestia (avviso rosso).
 const SOGLIA_CARESTIA_VERA := 0.4
+## Revisione R.2 (16/12/2026): la causa della fame si scrive (cronaca, avviso, filiera del cibo).
+var causa_fame := ""
+var ultimo_guasto := 0.0         # cibo andato a male quest'anno (filiera del cibo)
+var ultimo_consumo := 0.0        # cibo mangiato quest'anno
+var anno_flessione := -100000      # l'ultimo anno in cui è mancato cibo (le case non salgono)
+var produzione_media := 0.0        # cibo prodotto in un anno, media lenta
+var avviso_fame_dato := false
+var anno_avviso_fame := -100000
+## Al più un avviso delle scorte che calano ogni tanti anni (ritmo meditativo): una città al limite
+## dei suoi campi non deve ricevere lo stesso avviso ogni pochi anni.
+const ANNI_AVVISO_FAME := 100
+
+
+## Perché manca il cibo, in parole: la prima causa che si vede quest'anno.
+func _causa_fame(prodotto: float) -> String:
+	if siccita > 0:
+		return "la siccità ha seccato i campi lontani dall'acqua"
+	if not campi.is_empty() and allagati.size() > campi.size() * 0.15:
+		return "la piena ha preso i campi bassi"
+	if not ultima_scorreria.is_empty() and int(ultima_scorreria["anno"]) >= anno - 1 and float(ultima_scorreria.get("cibo", 0.0)) > 0.0:
+		return "la scorreria ha portato via le scorte"
+	if produzione_media > 0.0 and prodotto < produzione_media * 0.8:
+		return "un'annata cattiva ha dato meno del solito"
+	if not granaio_pronto() and not granaio_comune_pronto():
+		return "senza granaio un terzo delle scorte va a male"
+	return "le bocche sono cresciute più dei campi"
+
+
+## Il rimedio, in parole, per la causa della fame.
+func _rimedio_fame(causa: String) -> String:
+	if causa.contains("siccità"):
+		return "I campi vicino al fiume e alle sorgenti reggono."
+	if causa.contains("piena"):
+		return "Campi più in alto, lontano dal fiume."
+	if causa.contains("scorreria"):
+		return "Una torre e le case raccolte difendono le scorte."
+	if causa.contains("granaio"):
+		return "Un granaio conserva le scorte."
+	if causa.contains("annata"):
+		return "Passerà; granaio e letame aiutano a reggere."
+	return "Servono campi nuovi: allarga la zona agricola."
+
+
 ## Distanza in celle del prototipo dalla palude più vicina, per pixel.
 var _d_palude := PackedFloat32Array()
 var _prossimo_id := 1
@@ -2424,7 +2467,9 @@ func livello_possibile(l: Vector2i) -> int:
 
 ## Ogni anno le case salgono e scendono verso il livello delle loro condizioni.
 func _aggiorna_livelli_case() -> void:
-	var ferma := legittimita < LEGITTIMITA_FERMA
+	# Non si sale con il consenso basso, nell'anno in cui manca cibo e con la catasta vuota (revisione
+	# R.2, Fede 16/12/2026: senza legna le case non salgono, ma non scendono).
+	var ferma := legittimita < LEGITTIMITA_FERMA or anno_flessione >= anno - 1 or legna < COSTO_CASA
 	var nuovo := {}
 	var verso := {}
 	for l in case:
@@ -5250,6 +5295,16 @@ func stato_edificio(e: Dictionary) -> String:
 	return "al lavoro" if not e.has("acqua") else "al lavoro sul " + String(e["acqua"])
 
 
+## Il livello di un luogo di caccia o di pesca (revisione R.2, Fede 16/12/2026): si legge come i
+## campi, senza numeri. 0 scarso, 1 medio, 2 ricco.
+static func livello_luogo(scorta: float) -> int:
+	return 2 if scorta >= 0.66 else (1 if scorta >= 0.33 else 0)
+
+
+static func nome_luogo(scorta: float, caccia: bool) -> String:
+	return (["scarsa", "discreta", "ricca"] if caccia else ["scarso", "medio", "ricco"])[livello_luogo(scorta)]
+
+
 ## Scorta media (0–1) attorno a un edificio, pesata con la vicinanza.
 func scorta_attorno(e: Dictionary) -> float:
 	var caccia := not e.has("acqua")
@@ -5809,7 +5864,11 @@ func imposta_ammodernamento(settore: String, attivo: bool) -> bool:
 
 
 ## Accende o spegne una fonte di cibo. Almeno una resta accesa. Restituisce vero se è cambiata.
+## Gli interruttori delle fonti sono tolti (revisione R.2, Fede 16/12/2026): le famiglie lavorano
+## dove c'è lavoro, e il giocatore sceglie le fonti costruendo. Restano tutte accese.
 func imposta_fonte(fonte: String, accesa: bool) -> bool:
+	if not accesa:
+		return false
 	if not fonti.has(fonte) or fonti[fonte] == accesa:
 		return false
 	if not accesa and fonti.values().count(true) <= 1:
@@ -6160,6 +6219,9 @@ func _segna_tempo(nome: String, da: int) -> void:
 func passo() -> void:
 	if not fondato or finito or in_attesa():
 		return
+	# Le fonti di cibo restano tutte accese (revisione R.2; anche nei salvataggi di prima).
+	for f in FONTI:
+		fonti[f] = true
 	allagati = {}
 	clima = 0.75 + rng.randf() * 0.4
 	# Piene (decisioni di Fede del 24–25/11/2026). Le disastrose sono rare, coerenti con il sito (il
@@ -6430,31 +6492,52 @@ func passo() -> void:
 		carestia = minf(1.0, -cibo / maxf(1.0, consumo))
 		cibo = 0.0
 		if carestia >= SOGLIA_CARESTIA:
-			# Il granaio comune nelle mani delle comuni distribuisce: la fame fa metà del danno (J.4).
-			var distribuisce := granaio_comune_pronto() and chiavi_granaio == "comuni"
-			pop -= pop * carestia * (0.15 if distribuisce else 0.3)
-			salute -= carestia * (12.5 if distribuisce else 25.0)
-			_cambia_consenso("anziani", -carestia * 30.0)
-			_cambia_consenso("famiglie", -carestia * 20.0)
+			causa_fame = _causa_fame(raccolto + ultima_caccia + ultima_pesca + cibo_animali)
 			# Le parole (Fede, 27/11/2026 sera: "sei molto pesante coi termini, io la chiamo flessione"):
-			# fino a SOGLIA_CARESTIA_VERA è una flessione, solo cronaca; oltre, carestia (proposta di Claude).
+			# fino a SOGLIA_CARESTIA_VERA è una flessione; oltre, carestia (proposta di Claude).
+			# Revisione R.2 (Fede, 16/12/2026): la flessione rallenta soltanto (la crescita si ferma e
+			# le case non salgono), senza togliere abitanti; la carestia vera resta, con la causa.
+			anno_flessione = anno
 			if carestia < SOGLIA_CARESTIA_VERA:
 				stat["flessioni"] = int(stat.get("flessioni", 0)) + 1
-				_scrivi_raro("flessione", "Un anno di flessione: manca il %d%% del cibo, le famiglie stringono la cinghia." % roundi(carestia * 100.0), 10)
+				_cambia_consenso("anziani", -carestia * 10.0)
+				_cambia_consenso("famiglie", -carestia * 8.0)
+				_scrivi_raro("flessione", "Un anno di flessione: manca il %d%% del cibo, le famiglie stringono la cinghia (%s)." % [roundi(carestia * 100.0), causa_fame], 10)
 			else:
+				# Il granaio comune nelle mani delle comuni distribuisce: la fame fa metà del danno (J.4).
+				var distribuisce := granaio_comune_pronto() and chiavi_granaio == "comuni"
+				pop -= pop * carestia * (0.15 if distribuisce else 0.3)
+				salute -= carestia * (12.5 if distribuisce else 25.0)
+				_cambia_consenso("anziani", -carestia * 30.0)
+				_cambia_consenso("famiglie", -carestia * 20.0)
 				stat["carestie"] += 1
-				_scrivi("Carestia: manca il %d%% del cibo necessario." % roundi(carestia * 100.0), "allarme")
-				_notifica("Carestia: manca il %d%% del cibo necessario." % roundi(carestia * 100.0), true, mondo_di_px(centro))
+				_scrivi("Carestia: manca il %d%% del cibo necessario. Perché: %s." % [roundi(carestia * 100.0), causa_fame], "allarme")
+				_notifica("Carestia: manca il %d%% del cibo (%s)." % [roundi(carestia * 100.0), causa_fame], true, mondo_di_px(centro))
 		else:
 			carestia = 0.0
 	else:
-		cibo *= 0.95 if granaio_comune_pronto() else (0.9 if granaio_pronto() else 0.7)
+		var tiene := 0.95 if granaio_comune_pronto() else (0.9 if granaio_pronto() else 0.7)
+		ultimo_guasto = cibo * (1.0 - tiene)
+		cibo *= tiene
+	if carestia > 0.0:
+		ultimo_guasto = 0.0
+	ultimo_consumo = consumo
 	# Il primo cattivo raccolto: una notifica una volta, quando la fame è davvero vicina (dal
 	# 25/11/2026 non ferma più il gioco; il pannello del cibo spiega cosa fare).
-	if not gia_primo_cattivo and anno > ANNO_INIZIO + 2 and raccolto + ultima_caccia + ultima_pesca + cibo_animali < consumo and cibo < consumo * 0.25:
+	# Revisione R.2 (Fede, 16/12/2026): da tre anni si mangia più di quanto si produce e le scorte
+	# coprono meno di sei mesi: un avviso con la causa e il rimedio, senza pause, una volta finché non
+	# si torna in pari (prima: una sola notifica nella partita).
+	var prodotto := raccolto + ultima_caccia + ultima_pesca + cibo_animali
+	produzione_media += (prodotto - produzione_media) * 0.1
+	if prodotto >= consumo:
+		avviso_fame_dato = false
+	elif anni_deficit >= 2 and mesi_di_scorta() < 6.0 and not avviso_fame_dato and anno > ANNO_INIZIO + 2 and anno - anno_avviso_fame >= ANNI_AVVISO_FAME:
+		avviso_fame_dato = true
+		anno_avviso_fame = anno
 		gia_primo_cattivo = true
-		_scrivi("Il raccolto quest'anno non basta e le scorte calano: %d di cibo contro un bisogno di %d." % [roundi(raccolto + ultima_caccia + ultima_pesca + cibo_animali), roundi(consumo)])
-		_notifica("Le scorte calano: si può allargare la zona agricola o razionare (clic sul Cibo).", false, mondo_di_px(centro))
+		causa_fame = _causa_fame(prodotto)
+		_scrivi("Da tre anni si mangia più di quanto si produce (%s): le scorte bastano per %.0f mesi." % [causa_fame, mesi_di_scorta()])
+		_notifica("Le scorte calano: %s. %s" % [causa_fame, _rimedio_fame(causa_fame)], false, mondo_di_px(centro))
 	# Salute: acqua, paludi, affollamento, fame, focolari senza legna.
 	var dm := _d_palude[px(centro)]
 	var obiettivo := 72.0 + 15.0 * acqua_qualsiasi(px(centro)) - (25.0 if dm <= 3.0 else (10.0 if dm <= 6.0 else 0.0)) \

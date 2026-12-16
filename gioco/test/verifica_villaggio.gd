@@ -807,6 +807,7 @@ func _verifica_condizioni_campi(d: MappaDati, sito: Vector2i) -> void:
 	if casa.x == -99999:
 		return
 	g.legittimita = 60.0
+	g.legna = 1000.0
 	g.livello_case = {}
 	g._anni_verso = {}
 	for t in SimVillaggio.ANNI_SALITA:
@@ -832,6 +833,18 @@ func _verifica_condizioni_campi(d: MappaDati, sito: Vector2i) -> void:
 	g.eminenti.erase(casa)
 	g._aggiorna_livelli_case()
 	controlla(g.livello_casa(casa) == 3, "chi perde il rango torna al livello 3")
+	# Revisione R.2 (Fede, 16/12/2026): senza legna le case non salgono, ma non scendono.
+	g.epoca = 1
+	g.livello_case = {}
+	g._anni_verso = {}
+	g.legna = 0.0
+	for t in SimVillaggio.ANNI_SALITA + 2:
+		g._aggiorna_livelli_case()
+	controlla(g.livello_casa(casa) == 1, "con la catasta vuota le case non salgono")
+	g.legna = 1000.0
+	g.siccita = 2
+	controlla(g._causa_fame(0.0).contains("siccità") and g._rimedio_fame(g._causa_fame(0.0)) != "", "la fame dice la sua causa e il rimedio")
+	g.siccita = 0
 
 
 ## Terramare: recinto del bestiame, campi a strisce, suolo che sale (voce J.7).
@@ -1586,16 +1599,9 @@ func _initialize() -> void:
 	var avvisato := t.avvisi.any(func(x: Dictionary) -> bool: return String(x["testo"]).begins_with("Si caccia troppo"))
 	controlla(t.offerta_caccia > 0.0 and avvisato and not t.in_attesa(), "con poca selvaggina arriva la notifica \"si caccia troppo\", senza fermare il gioco")
 	t.avvisi.clear()
-	# Fonti di cibo: spenta la caccia non dà cibo e la selvaggina si riprende; almeno una resta.
-	controlla(t.imposta_fonte("caccia", false) and not t.imposta_fonte("caccia", false), "la caccia si spegne (una volta sola)")
-	var s0 := t.selvaggina
-	t.decisioni.clear()
-	t.passo()
-	controlla(t.ultima_caccia == 0.0 and t.selvaggina > s0, "con la caccia spenta non si caccia e la selvaggina cresce")
-	t.imposta_fonte("pesca", false)
-	controlla(not t.imposta_fonte("agricoltura", false) and t.fonti["agricoltura"], "l'ultima fonte accesa non si spegne")
-	t.imposta_fonte("caccia", true)
-	t.imposta_fonte("pesca", true)
+	# Gli interruttori delle fonti sono tolti (revisione R.2, Fede 16/12/2026): restano tutte accese.
+	controlla(not t.imposta_fonte("caccia", false) and t.fonti["caccia"], "le fonti di cibo non si spengono più")
+	controlla(SimVillaggio.nome_luogo(0.8, true) == "ricca" and SimVillaggio.nome_luogo(0.1, false) == "scarso", "caccia e pesca si leggono a livelli: ricca, scarso")
 	t.avvisi.clear()
 	# Tappe (decisione di Fede del 25/11/2026): il granaio e la divisione del raccolto si aprono a 60
 	# abitanti, e restano aperti anche se gli abitanti calano.

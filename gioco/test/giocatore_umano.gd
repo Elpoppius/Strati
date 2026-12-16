@@ -236,7 +236,7 @@ func _gioca(d: MappaDati, sito: Dictionary, profilo: String, seme: int) -> Dicti
 						granaio_voluto = true
 						imparato["granaio"] = true
 					elif c.contains("Si caccia troppo") and sim.fonti["caccia"]:
-						sim.imposta_fonte("caccia", false)
+						pass  # gli interruttori delle fonti sono tolti (revisione R.2)
 						caccia_spenta_anno = eta
 						imparato["caccia"] = true
 					elif c.contains("gli anziani lo vedono male") and sim.politica("raccolto") == "famiglie":
