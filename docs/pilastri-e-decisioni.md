@@ -3,7 +3,9 @@
 *Aggiornato al 25/11/2026*
 
 ## Concept
-Gestionale urbanistico-politico. Il giocatore governa una città europea verosimile (un archetipo, non una città reale) attraverso i secoli, dai primi insediamenti all'epoca contemporanea e oltre. Ispirazione centrale: lo sventramento di Parigi di Haussmann, riletto in chiave contemporanea (rigenerazione urbana, gentrificazione, turistificazione, grandi eventi, finanza immobiliare).
+**Definizione (decisione di Fede del 16/12/2026):** *Strati è un city builder storico-urbanistico con elementi politici.* Il centro è costruire e trasformare la città; la storia dà il contesto, i vincoli e il ritmo; la politica è uno strato che dà peso alle scelte, non un gioco parallelo. Fede: "ho trovato il motivo per cui il gioco si sta complicando più del dovuto". Ogni sistema si misura su questa definizione (revisione da fare: `todo.md`).
+
+Gestionale urbanistico-politico (definizione di partenza, 23/11/2026). Il giocatore governa una città europea verosimile (un archetipo, non una città reale) attraverso i secoli, dai primi insediamenti all'epoca contemporanea e oltre. Ispirazione centrale: lo sventramento di Parigi di Haussmann, riletto in chiave contemporanea (rigenerazione urbana, gentrificazione, turistificazione, grandi eventi, finanza immobiliare).
 
 ## Pilastri di design
 1. **La città si stratifica.** Nessuna epoca parte da zero: ognuna lavora sulla città lasciata dalla precedente. Ciò che costruisci diventa il vincolo di chi viene dopo, cioè di te stesso più avanti (es. griglia antica → tessuto medievale → viale ottocentesco tagliato attraverso → viale "storico" oggi intoccabile; resti archeologici nel sottosuolo).

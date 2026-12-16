@@ -2,6 +2,10 @@
 
 Voci più recenti in cima.
 
+## 16/12/2026 (2) — la definizione del gioco
+**Decisione di Fede** (10:22): "Ho trovato il motivo per cui il gioco si sta complicando più del dovuto: il gioco è un **city builder storico-urbanistico con elementi politici**." Scritta in testa a `pilastri-e-decisioni.md` (Concept).
+**Proposta di Claude:** una revisione di tutti i sistemi del prototipo e delle carte dell'Antichità con la domanda "è costruire la città, o serve a dare senso a ciò che si costruisce?": per ognuno tiene, semplifica, taglia o rinvia. Da decidere con Fede.
+
 ## 16/12/2026 — casali fantasma corretti
 **Decisioni di Fede:** "non ho giocato, ma procedi" (10:01): via libera alla correzione dei casali fantasma e al resto del lavoro. Poi una "ragionata" sul gioco: chiede i pilastri e come Claude definirebbe il gioco (risposte in chat: i sette pilastri di `pilastri-e-decisioni.md` più profondità e ritmo meditativo; definizione "un gestionale urbanistico-politico in cui governi una città nei secoli e il vero avversario è la città che hai già costruito", con lo scarto fra il prototipo delle prime due epoche e la promessa della stratificazione).
 **Fatto** (Claude):
