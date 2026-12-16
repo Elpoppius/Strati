@@ -1,5 +1,7 @@
 # Epoca 4, la città imperiale: proposte
 
+> **Da rileggere con la revisione dei sistemi del 16/12/2026** (`revisione-sistemi.md`): il gioco è un city builder storico-urbanistico con elementi politici. Gruppi, peso latente, favore, debito e curatore vanno ripensati con la regola "si costruisce e si vede".
+
 *Scritto il 03/12/2026 su richiesta di Fede ("Scelte effettuate, procedi a definire e delineare la seconda era"), sul modello di `epoca3-proposte.md`. Le decisioni prese stanno in `era-antichita.md` (segnate **[Deciso]**). Qui sono segnate **D** le cose decise da Fede; il resto è proposta di Claude (**P**), soprattutto i numeri e i dettagli, da tarare con le proiezioni quando si costruisce. Il lavoro in ordine sta in `todo.md` ("Era dell'Antichità").*
 
 **Vincoli già decisi che valgono qui (D):** un anno per passo; il reticolo resta sulla griglia dei lotti da 20 m; il ritmo viene dalle **tappe storiche**; le fasce del bilanciamento (`proiezioni.md`); niente nomi di popoli nei testi del gioco (il potere esterno è **l'impero**); gli edifici che non sono case occupano almeno due lotti per due; le mura di selenite sono dell'epoca 4 (Fede, 03/12/2026). Dall'epoca 3 arrivano: cittadinanza, reticolo, bilancio in moneta, mura di mattoni crudi, tempio, gruppi (grandi famiglie, cittadini, sacerdoti, non cittadini), peso latente.

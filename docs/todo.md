@@ -81,6 +81,14 @@ In tutto **7–10 ore di lavoro di Claude**, cioè 2–3 giornate, più le confe
 
 ## Per chi riprende: il lavoro in ordine
 
+### R. [ ] Revisione dei sistemi (16/12/2026, Fede: il gioco è un city builder storico-urbanistico con elementi politici) — **viene prima di tutto il resto**
+Dettaglio, riferimenti e tabella sistema per sistema in `revisione-sistemi.md` (prospetto approvato da Fede alle 10:33; campi decisi da lui). Ordine proposto (P):
+1. [ ] Ciclo base dell'epoca 1: strade tracciate dal giocatore (il traffico le fa crescere di grado); **campi che non si stancano e rendono secondo le condizioni** (suolo, acqua, accesso, tecnica, letame; via fatica, maggese, terra e crollo: D); case con i livelli e i servizi con il raggio; mappe "Resa dei campi" e "Livello delle case".
+2. [ ] Cibo e legna come filiere leggibili; carestie rare con la causa scritta.
+3. [ ] La politica "alla Witcher": tre tendenze visibili (chi decide, verso fuori, di che cosa vive), gruppi con una lettura sola, consenso basso che rallenta e non distrugge; le decisioni diventano conseguenze differite.
+4. [ ] L'epoca 2 con la stessa regola, sistema per sistema.
+5. [ ] Le carte dell'Antichità riscritte con la stessa regola.
+
 ### J. [x] Epoca 2 completa (decisioni di Fede del 01/12/2026, 10:36; ordine proposto da Claude, P)
 Fede: il villaggio che attira sì, il ritmo dalle tappe storiche, l'evento soglia 2 anche prima del 700 a.C. quando i casali sono entrati; "l'ordine proponilo tu". Ogni voce comincia con il riepilogo a Fede e il suo ok (regola di sempre); dopo ogni voce le proiezioni (`divertimento.py`) e una prova dei giocatori "umani" anche lunga (`epoca2`). Dettaglio delle voci in `epoca2-proposte.md` § 5.
 1. [x] **Le tappe dell'epoca 2** (01/12, ok di Fede alle 10:48): Abitato, Età del bronzo (2300), Terramare (1650, con il recinto finito o comunque dal 1350), Età del ferro (950); il telaio su cui si appendono le voci sotto (`apre`). Prova › Tappa. Da provare al PC.

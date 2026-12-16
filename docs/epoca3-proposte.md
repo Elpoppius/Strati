@@ -1,5 +1,7 @@
 # Epoca 3, la città-stato: proposte
 
+> **Da rileggere con la revisione dei sistemi del 16/12/2026** (`revisione-sistemi.md`): il gioco è un city builder storico-urbanistico con elementi politici. Gruppi, peso latente, favore, debito e curatore vanno ripensati con la regola "si costruisce e si vede".
+
 *Scritto il 01/12/2026, completato il 03/12/2026 con le decisioni di Fede (gruppi, non cittadini, colonie, tempio, guerre, sensibilità, durata, traguardi: § 9), su richiesta di Fede ("Successivamente: edifici e meccaniche di epoca 3; lista di edifici da introdurre nella era successiva; politiche da discutere"). Sul modello di `epoca2-proposte.md`. Le decisioni già prese stanno in `era-antichita.md` (segnate **[Deciso]**). **Le sei scelte del § 8 sono approvate da Fede (01/12/2026)**; il resto è proposta di Claude per i numeri e i dettagli, salvo dove è scritto **D**. Il lavoro in ordine sta in `todo.md` ("Era dell'Antichità").*
 
 **Vincoli già decisi che valgono qui (D):** il tempo passa un anno alla volta; il reticolo resta sulla griglia dei lotti da 20 m, con le case girate a caso di un quarto; il ritmo di un'epoca viene dalle **tappe storiche** (Fede, 01/12/2026, per l'epoca 2); le fasce del bilanciamento (`proiezioni.md`): attese al più 200 anni, stallo al più 10%, 8–25 cose da fare o da scoprire ogni mille anni, sfida 5–20%; niente nomi di popoli nei testi del gioco.

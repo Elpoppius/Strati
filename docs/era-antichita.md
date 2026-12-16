@@ -1,5 +1,7 @@
 # Era dell'Antichità
 
+> **Da rileggere con la revisione dei sistemi del 16/12/2026** (`revisione-sistemi.md`): il gioco è un city builder storico-urbanistico con elementi politici. Gruppi, peso latente, favore, debito e curatore vanno ripensati con la regola "si costruisce e si vede".
+
 *Scritto il 26/11/2026, su richiesta di Fede, dopo la revisione delle prime due Ere alla luce dello schema di `epoche-future.md` § 9. Le epoche sono la **Città-stato** e la **Città imperiale**.*
 
 *Aggiornato il 03/12/2026 con le decisioni di Fede (16:40: "Scelte effettuate, procedi a definire e delineare la seconda era"); il dettaglio delle due epoche sta in `epoca3-proposte.md` e `epoca4-proposte.md`.*

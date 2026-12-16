@@ -6,6 +6,7 @@
 | Documento | Contiene |
 |---|---|
 | `pilastri-e-decisioni.md` | concept, pilastri, ritmo, Ere ed eventi soglia, indicatori, mappe |
+| `revisione-sistemi.md` | **16/12/2026 (D):** il gioco è un city builder storico-urbanistico con elementi politici. Riferimenti (Cities: Skylines, Caesar, Tropico; politica alla Witcher; grafica com'è), ciclo di gioco, politica a tre tendenze con conseguenze differite, campi che non si stancano e rendono per condizioni, tabella tiene/semplifica/taglia di tutti i sistemi, ordine di lavoro. Viene prima del resto |
 | `epoche-future.md` | sistemi che attraversano le epoche, identità e regime, proprietà, vita delle costruzioni, dinamica calda, sottosuolo, schema delle dinamiche e sinergie |
 | `era-origini.md` | Villaggio e Abitato protourbano in dettaglio |
 | `epoca2-proposte.md` | Epoca 2 (27/11/2026): evoluzioni di gioco, sinergie, edifici, scheda del fabbro (tutto approvato da Fede, **D**; i numeri sono proposte), case che si sviluppano sulla via (**D**), modelli |
