@@ -1195,6 +1195,9 @@ ASSET = [
     ("cantiere_approdo", lambda n: approdo(n, 83, cantiere=True)),
     ("scambio", lambda n: scambio_cortile(n, 84)),
     ("cantiere_scambio", lambda n: scambio_cortile(n, 85, cantiere=True)),
+    # Livelli delle case (revisione R.1, 16/12/2026): la casa grande del livello 3 dell'abitato.
+    ("casa_impalcato_grande", lambda n: casa(n, 12.5, 6.4, 87)),
+    ("casa_impalcato_grande_b", lambda n: casa(n, 12.5, 6.4, 87, annessi=annessi_media)),
 ]
 
 

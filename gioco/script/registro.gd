@@ -67,7 +67,9 @@ const PROVE := [
 	"Ponte (D) sul guado, approdo, scambio o mercanti",
 	"Capo di guerra: la scelta, il tumulo, Identità (R)",
 	"Terramare: recinto del bestiame, suolo che sale (R)",
-	"La terra: Cibo e risorse, maggese, mandrie, crollo",
+	"Resa dei campi: mappa 9 e clic su un campo",
+	"Livello delle case: mappa 0, clic su una casa, modelli",
+	"Servizi: cerchio del raggio e riga Serve; Strada (V)",
 	"Ferro: fabbro, casa del capo, tumuli, abitati vicini",
 	"La città si dà le leggi: la cittadinanza e il riepilogo",
 ]

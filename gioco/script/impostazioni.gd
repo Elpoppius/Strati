@@ -44,7 +44,7 @@ const COMANDI := [
 	["Rotella · tasto destro", "zoom · spostare la vista"],
 	["Q · E", "ruotare la vista"],
 	["Inizio", "tornare al villaggio"],
-	["1–8", "mappe: normale e tematiche"],
+	["1–9, 0", "mappe: normale e tematiche"],
 	["G · I", "griglia dei lotti · isoipse"],
 	["F · Z · C · N · B", "fondare, zona, campo, pascolo, bosco sacro"],
 	["L · K · T · H · O · U · M · J", "legnaia, capanno, posta, granaio, luogo sacro, torre, fabbro, recinto"],

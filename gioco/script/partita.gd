@@ -22,6 +22,7 @@ var seme := 0
 ## della rete se è acceso "Collega alla rete".
 var inizio_sentiero := Vector2i(-1, -1)
 var collega_rete := false
+var come_strada := false  # Vie: traccia direttamente una strada (dall'epoca 2, revisione R.1)
 ## Opzione "Togli" delle zone (decisione di Fede del 25/11/2026 sera): il pennello toglie la zona e
 ## lascia campi e animali dove sono.
 var togli_zona := false
@@ -156,6 +157,7 @@ func avvia(s: Node, seme_voluto: int = -1) -> void:
 	])
 	hud.aggiungi_opzioni("sentiero", [
 		{"id": "collega_rete", "testo": "Collega alla rete", "suggerimento": "Acceso: ogni sentiero parte dal punto più vicino del villaggio o dei sentieri. Spento: il sentiero comincia dove vuoi."},
+		{"id": "come_strada", "testo": "Strada", "suggerimento": "Dall'abitato. Acceso: il tracciato nasce già strada, anche sopra un sentiero, e costa legna. Spento: un sentiero, che diventa strada se è molto battuto."},
 	])
 	# Strumenti: l'ultimo menù a destra, che funziona come gli altri (decisione di Fede). Demolisci
 	# resta trasversale: vale su tutto ciò che si può demolire e non è una costruzione.
@@ -217,17 +219,6 @@ func avvia(s: Node, seme_voluto: int = -1) -> void:
 			{"id": "razionare", "testo": "Razionare", "nota": "Per tre anni si mangia meno e si accumula: la siccità pesa meno, ma salute e consenso calano un poco."},
 			{"id": "ignorare", "testo": "Non darci peso", "nota": "Nessun costo oggi; se la siccità arriva, morde di più e gli anziani perdono credito."},
 			{"id": "caso", "testo": "Caso per caso", "nota": "A ogni presagio il tempo si ferma e gli anziani decidono."}]},
-		# Il ciclo della terra (voce J.8, 03/12/2026): dalle terramare.
-		{"id": "maggese", "tema": "La terra", "titolo": "Il maggese",
-		 "descrizione": "Lasciare riposare ogni anno una parte dei campi, perché la terra si riprenda.",
-		 "opzioni": [
-			{"id": "no", "testo": "Seminare tutto", "nota": "Tutto il raccolto possibile; i campi arati si stancano."},
-			{"id": "si", "testo": "Maggese", "nota": "Un terzo dei campi riposa: raccolto −15%, ma i campi stanchi si riprendono."}]},
-		{"id": "mandria", "tema": "La terra", "titolo": "Le mandrie",
-		 "descrizione": "Quanti capi far pascolare: troppi consumano i pascoli.",
-		 "opzioni": [
-			{"id": "crescere", "testo": "Crescere", "nota": "La mandria cresce quanto il pascolo permette, e oltre lo consuma."},
-			{"id": "contenere", "testo": "Contenere", "nota": "Al più sei capi su dieci di quanti il pascolo ne regge: meno carne, pascoli che si riprendono."}]},
 	])
 	hud.interruttore_scelto.connect(func(_politica: String, fonte: String, accesa: bool) -> void:
 		if not sim.imposta_fonte(fonte, accesa):
@@ -275,6 +266,15 @@ func _azione(id: String) -> void:
 			scena.hud.seleziona_comando("sentiero")
 			scena.hud.imposta_messaggio("Collega alla rete acceso: ogni sentiero parte dal punto più vicino del villaggio o dei sentieri; un clic dove finisce." if collega_rete
 				else "Collega alla rete spento: un clic dove comincia il sentiero, un clic dove finisce.")
+		"come_strada":
+			if sim.epoca < 2:
+				scena.hud.imposta_messaggio("Le strade si tracciano dall'abitato; prima nascono dai sentieri più battuti.")
+				return
+			come_strada = not come_strada
+			annulla_sentiero()
+			scena.hud.seleziona_comando("sentiero")
+			scena.hud.imposta_messaggio("Strada accesa: il tracciato nasce già strada e costa %d di legna ogni 40 m." % roundi(SimVillaggio.COSTO_STRADA_PUNTO) if come_strada
+				else "Strada spenta: si traccia un sentiero.")
 		"togli_zona":
 			togli_zona = not togli_zona
 			scena.hud.seleziona_comando("zona")
@@ -429,7 +429,7 @@ func _process(delta: float) -> void:
 	if sim.in_attesa() and not hud.modale_aperta():
 		_accumulo = 0.0
 		var d: Dictionary = sim.decisioni[0]
-		var tipi := {"sorgenti": "Presagio", "cometa": "Presagio", "primo_cattivo": "Momento decisivo", "affollamento": "Momento decisivo", "stranieri": "Evento", "pericolo": "Pericolo", "piena": "Evento", "abbandono": "Abbandono", "fine": "Fine del prototipo", "soglia": "Evento soglia", "epoca": "Nuova epoca", "novita": "Novità", "nuove_tecnologie": "Nuova epoca", "crollo": "Il crollo", "unione": "Presagio della città", "soglia2": "Evento soglia", "capo_guerra": "Momento decisivo", "mercanti": "Evento"}
+		var tipi := {"sorgenti": "Presagio", "cometa": "Presagio", "primo_cattivo": "Momento decisivo", "affollamento": "Momento decisivo", "stranieri": "Evento", "pericolo": "Pericolo", "piena": "Evento", "abbandono": "Abbandono", "fine": "Fine del prototipo", "soglia": "Evento soglia", "epoca": "Nuova epoca", "novita": "Novità", "nuove_tecnologie": "Nuova epoca", "unione": "Presagio della città", "soglia2": "Evento soglia", "capo_guerra": "Momento decisivo", "mercanti": "Evento"}
 		if d["tipo"] == "tutorial":
 			registra("pausa", "tutorial: %s" % d["titolo"])
 			hud.mostra_tutorial(d, _scelto.bind(d["id"], d["tipo"]))
@@ -618,6 +618,16 @@ func _applica_dentro(comando: String, punto: Vector3, raggio: float) -> void:
 				inizio_sentiero = p
 				hud.imposta_messaggio("Inizio del sentiero fissato. Clicca dove finisce (Esc per annullare).")
 				anteprima_sentiero(punto)
+				return
+			if come_strada and sim.epoca >= 2:
+				var costo_s := sim.costo_strada(a, p)
+				var ms := sim.traccia_strada_da(a, p)
+				if ms != "":
+					hud.imposta_messaggio(ms)
+					return
+				hud.imposta_messaggio("Strada tracciata (%d m, %d di legna). Continua da qui o premi Esc." % [roundi(_lunghezza(a, p)), roundi(costo_s)])
+				if not collega_rete:
+					inizio_sentiero = p
 				return
 			var m := sim.traccia_sentiero_da(a, p)
 			if m != "":
@@ -912,7 +922,7 @@ func aggiorna_hud() -> void:
 			{"id": "pesca", "nome": "Pesca", "preso": sim.ultima_pesca, "offerta": sim.offerta_pesca, "accesa": sim.fonti["pesca"],
 			 "suggerimento": "Cibo dalla pesca quest'anno / quanto offrono fiume, torrenti e paludi vicini (senza capanno da pesca un terzo)."},
 		] + ([{"id": "animali", "nome": "Animali", "preso": sim.cibo_animali, "offerta": sim.portata_capi * sim.cibo_per_capo(), "accesa": true,
-			 "suggerimento": "Cibo dagli animali quest'anno (latte, formaggio, qualche bestia) / quanto ne darebbe la mandria piena che il pascolo può nutrire. Il letame concima i campi: ora +%d%%." % roundi(sim.concime * 100.0)}] if sim.sbloccato("pascolo") else []))
+			 "suggerimento": "Cibo dagli animali quest'anno (latte, formaggio, qualche bestia) / quanto ne darebbe la mandria piena che il pascolo può nutrire. Il letame concima i campi entro 200 m dal pascolo: ora +%d%%." % roundi(sim.concime * 100.0)}] if sim.sbloccato("pascolo") else []))
 	else:
 		hud.imposta_fonti([])
 	var accese: Array[String] = []
@@ -930,13 +940,20 @@ func aggiorna_hud() -> void:
 		_aggiorna_officina()
 	if granaio_comune_aperto:
 		_aggiorna_granaio_comune()
+	if campo_aperto >= 0:
+		if hud.focus_aperto() != "Campo" or not sim.campi.has(campo_aperto):
+			if hud.focus_aperto() == "Campo":
+				hud.chiudi_focus()
+			campo_aperto = -1
+		else:
+			hud.aggiorna_focus(dati_campo(campo_aperto))
 	if famiglia != NESSUNA_CASA:
 		if on:
 			_aggiorna_famiglia()
 		else:
 			hud.chiudi_focus()
 			_evidenzia_famiglia(NESSUNA_CASA)
-	elif hud.focus_aperto() != "" and hud.focus_aperto() != _titolo_legnaia and not (officina_aperta >= 0 and hud.focus_aperto() == _titolo_officina) and not (granaio_comune_aperto and hud.focus_aperto() == _titolo_granaio_comune):
+	elif hud.focus_aperto() != "" and hud.focus_aperto() != _titolo_legnaia and not (officina_aperta >= 0 and hud.focus_aperto() == _titolo_officina) and not (granaio_comune_aperto and hud.focus_aperto() == _titolo_granaio_comune) and hud.focus_aperto() != "Campo":
 		if on:
 			hud.aggiorna_focus(dati_focus(hud.focus_aperto()))
 		else:
@@ -949,6 +966,7 @@ func aggiorna_hud() -> void:
 	# Dopo la fondazione il tasto non serve più (Fede): torna solo se il villaggio è abbandonato.
 	hud.mostra("fonda", not on)
 	hud.segna("collega_rete", collega_rete)
+	hud.segna("come_strada", come_strada and sim.epoca >= 2)
 	hud.segna("togli_zona", togli_zona)
 	hud.segna("togli_pascolo", togli_pascolo)
 	hud.abilita("pascolo", on and not sim.finito and sim.sbloccato("pascolo"))
@@ -1022,7 +1040,7 @@ func aggiorna_hud() -> void:
 
 	# Le tappe aprono le politiche (decisione di Fede del 25/11/2026).
 	# Anche le politiche compaiono quando la loro tappa le apre (Fede, 26/11/2026).
-	for id in ["raccolto", "stranieri", "affollati", "pericolo", "sorgenti", "maggese", "mandria"]:
+	for id in ["raccolto", "stranieri", "affollati", "pericolo", "sorgenti"]:
 		var aperta := sim.sbloccato(id)
 		hud.abilita_politica(id, aperta, "" if aperta else quando_si_apre(id))
 	# In testa alla finestra di gestione: il governo e dove spingono le regole (01/12/2026).
@@ -1212,24 +1230,6 @@ func dati_focus(nome: String) -> Dictionary:
 			d["parti"] = [["Capi / portata del pascolo", sim.capi / maxf(1.0, sim.portata_capi), "%d / %d" % [roundi(sim.capi), roundi(sim.portata_capi)]],
 				["Erba libera", sim.erba, "%d%%" % roundi(sim.erba * 100.0)]]
 			d["serie"] = serie_di.call("capi", 1.0)
-		"Terra":
-			# Il ciclo della terra (voce J.8).
-			d["valore"] = "%d" % roundi(sim.terra)
-			d["allarme"] = sim.terra < SimVillaggio.TERRA_SEGNI
-			var stato := "sana"
-			if sim.terra < SimVillaggio.TERRA_CROLLO:
-				stato = "allo stremo: il crollo è vicino" if sim.anno >= SimVillaggio.ANNO_CROLLO_POSSIBILE else "allo stremo"
-			elif sim.terra < SimVillaggio.TERRA_SEGNI:
-				stato = "segni di crollo: raccolti −15%, qualche famiglia parte"
-			elif sim.terra < SimVillaggio.TERRA_STANCA:
-				stato = "stanca: raccolti −5%"
-			d["descrizione"] = ("La terra del contado: %s. Scende con i campi arati senza riposo, il bosco tagliato senza risemina e troppi capi nei pascoli. Rimedi: il maggese, la risemina, contenere le mandrie." % stato) if sim.ciclo_terra_attivo() else "Dalle terramare la terra comincia a stancarsi: qui si leggerà quanto regge."
-			d["parti"] = [["Campi stanchi", sim.fatica_campi, "%d%%" % roundi(sim.fatica_campi * 100.0)],
-				["Bosco sparito dal contado", sim.bosco_perso, "%d%%" % roundi(sim.bosco_perso * 100.0)],
-				["Pascoli consumati", sim.fatica_pascoli, "%d%%" % roundi(sim.fatica_pascoli * 100.0)]]
-			if sim.anni_terra_bassa > 0:
-				d["descrizione"] += " Allo stremo da %d anni: al trentesimo l'abitato crolla." % sim.anni_terra_bassa
-			d["serie"] = serie_di.call("terra", 1.0)
 	return d
 
 
@@ -1240,8 +1240,6 @@ func quando_si_apre(id: String) -> String:
 			return "Si apre con i primi segni di una scorreria."
 		"sorgenti":
 			return "Si apre con il primo presagio delle sorgenti."
-		"maggese", "mandria":
-			return "Si apre con la tappa delle terramare (abitato protourbano)."
 	var k := SimVillaggio.tappa_di(id)
 	return "Si apre con la tappa «%s» (%d abitanti)." % [SimVillaggio.TAPPE[k]["nome"], SimVillaggio.TAPPE[k]["abitanti"]]
 
@@ -1263,8 +1261,6 @@ func riempi_scheda_gestione(nome: String) -> void:
 			pannelli = [dati_focus("Popolazione"), dati_focus("Abbondanza"), dati_focus("Salute")]
 		"Cibo e risorse":
 			pannelli = [dati_focus("Cibo"), dati_focus("Legna"), dati_focus("Animali")]
-			if sim.ciclo_terra_attivo():
-				pannelli.append(dati_focus("Terra"))
 		"Proiezioni":
 			pannelli = [dati_proiezioni()]
 	hud.riempi_scheda_gestione(pannelli)
@@ -1530,6 +1526,59 @@ func _ettari_testo(ha: float) -> String:
 
 
 func conseguenze(cmd: String, punto: Vector2, raggio: float) -> Dictionary:
+	var d := _conseguenze_base(cmd, punto, raggio)
+	if cmd == "sentiero" and come_strada and sim.epoca >= 2 and not d.is_empty():
+		d["titolo"] = "Strada"
+		d["costo"] = "%d di legna ogni 100 m" % roundi(SimVillaggio.COSTO_STRADA_PUNTO * 2.5)
+		d["resta"] = "una strada: case e campi vicini salgono"
+	var serve := testo_servizio(cmd, punto)
+	if serve != "" and not d.is_empty():
+		d["serve"] = serve
+	return d
+
+
+## Il raggio dei servizi (revisione R.1, 16/12/2026): fin dove fanno salire le case e i campi.
+func raggio_servizio(cmd: String) -> float:
+	match cmd:
+		"granaio", "granaio_comune":
+			return SimVillaggio.RAGGIO_GRANAIO_CASE
+		"luogo_sacro", "santuario":
+			return SimVillaggio.RAGGIO_SACRO_CASE
+		"pozzo":
+			return SimVillaggio.RAGGIO_POZZO
+		"scambio", "officina":
+			return SimVillaggio.RAGGIO_SERVIZIO_CASE
+	return -1.0
+
+
+## Quante case e quanti campi il servizio raggiungerebbe fra quelli che non l'hanno ancora.
+func testo_servizio(cmd: String, punto: Vector2) -> String:
+	var r := raggio_servizio(cmd)
+	if r <= 0.0 or not sim.fondato:
+		return ""
+	var condizione: String = {"granaio": "Granaio", "granaio_comune": "Granaio", "luogo_sacro": "Sacro", "santuario": "Sacro",
+		"pozzo": "Acqua", "scambio": "Servizi", "officina": "Servizi"}[cmd]
+	var case_n := 0
+	for l in sim.case:
+		if sim.centro_lotto(l).distance_to(punto) > r:
+			continue
+		for c in sim.condizioni_casa(l):
+			if String(c[0]) == condizione and not bool(c[1]):
+				case_n += 1
+				break
+	var campi_n := 0
+	if condizione == "Granaio":
+		sim._aggiorna_campi_serviti()
+		for i in sim.campi:
+			if not sim._campi_granaio.has(i) and sim.mondo_di_px(sim.px_di(i)).distance_to(punto) <= r:
+				campi_n += 1
+	var testo := "nel raggio di %d m: %d %s" % [roundi(r), case_n, "casa in più" if case_n == 1 else "case in più"]
+	if campi_n > 0:
+		testo += " e %d campi" % campi_n
+	return testo
+
+
+func _conseguenze_base(cmd: String, punto: Vector2, raggio: float) -> Dictionary:
 	var p := sim.px_da_mondo(punto.x, punto.y)
 	var i := sim.px(p)
 	var bosco := sim.bosco_presente.call(i) as bool
@@ -2269,11 +2318,50 @@ func clic_sulla_mappa(pos_schermo: Vector2, lotto: Vector2i) -> void:
 	elif sim.case.has(lotto):
 		l = lotto
 	if l == NESSUNA_CASA:
+		# Un clic su un campo apre la sua scheda: livello e condizioni (revisione R.1, 16/12/2026).
+		if scena.punto_corrente != null:
+			var pc: Vector3 = scena.punto_corrente
+			var ic := sim.px(sim.px_da_mondo(pc.x, pc.z))
+			if sim.campi.has(ic):
+				apri_campo(ic)
+				return
 		if famiglia != NESSUNA_CASA:
 			scena.hud.chiudi_focus()
 			_evidenzia_famiglia(NESSUNA_CASA)
 		return
 	apri_famiglia(l)
+
+
+var campo_aperto := -1
+
+
+## La scheda di un campo (revisione R.1, 16/12/2026; Fede: il campo rende secondo le condizioni).
+func apri_campo(i: int) -> void:
+	if famiglia != NESSUNA_CASA:
+		_evidenzia_famiglia(NESSUNA_CASA)
+	legnaia_aperta = -1
+	officina_aperta = -1
+	granaio_comune_aperto = false
+	campo_aperto = i
+	scena.hud.mostra_focus(dati_campo(i))
+
+
+## Il livello del campo e le sue condizioni, con ✓ quelle che ha e ✗ quelle che gli mancano.
+func dati_campo(i: int) -> Dictionary:
+	var lv := sim.livello_campo(i)
+	var righe: Array = []
+	var manca: Array[String] = []
+	for c in sim.condizioni_campo(i):
+		var segno := "" if c[1] == null else ("✓ " if c[1] else "✗ ")
+		righe.append([c[0], segno + String(c[2]), ""])
+		if c[1] != null and not c[1]:
+			manca.append(String(c[2]))
+	var base := SimVillaggio.RESA_CAMPO * sim.resa_tecnica(sim.tecnica_campo(i)) / SimVillaggio.AREA_CELLA
+	var quota := roundi(100.0 * sim.resa_normale(i) / base) if base > 0.0 else 0
+	var descrizione := "Rende il %d%% di un campo medio in un anno normale. " % quota
+	descrizione += ("Gli manca: %s." % ", ".join(manca)) if not manca.is_empty() else "Ha tutto quello che serve."
+	return {"scheda": "CAMPO", "titolo": "Campo", "valore": String(SimVillaggio.NOMI_LIVELLO_CAMPO[lv]),
+		"descrizione": descrizione, "righe": righe}
 
 
 # ---------- puntatore (Fede, 26/11/2026) ----------
@@ -2832,7 +2920,7 @@ func rango_famiglia(l: Vector2i) -> String:
 func dati_famiglia(l: Vector2i) -> Dictionary:
 	var nome: String = nomi_famiglie().get(l, "del prato")
 	var w := sim.centro_lotto(l)
-	var modello := VistaVillaggio.modello_casa(l)
+	var modello := VistaVillaggio.modello_livello(l, sim.livello_casa(l), sim.casa_su_impalcato(l))
 	var dove := ("Casa su impalcato " if sim.casa_su_impalcato(l) else ("Casa lunga " if modello.begins_with("casa") else "Capanna tonda ")) + _dove_casa(l)
 	var nata := int(sim.nascita_case.get(l, sim.anno))
 	var da := ("arrivati da fuori nel " + SimVillaggio.anno_testo(int(sim.case_straniere[l]))) if sim.case_straniere.has(l) else "dal " + SimVillaggio.anno_testo(nata)
@@ -2870,6 +2958,28 @@ func dati_famiglia(l: Vector2i) -> Dictionary:
 	if vista.persone.quota > 1:
 		spiega_lavoro += " Ogni figura vale %d persone." % vista.persone.quota
 	righe.append(["Lavoro", lavoro, spiega_lavoro])
+	# Il livello della casa e cosa le manca per salire (revisione R.1, 16/12/2026).
+	var lv := sim.livello_casa(l)
+	var manca: Array[String] = []
+	for c in sim.condizioni_casa(l):
+		if not bool(c[1]) and int(c[3]) > lv:
+			manca.append(String(c[2]))
+	var verso := int(sim._anni_verso.get(l, 0))
+	var stato := ""
+	if verso > 0:
+		stato = " · sale fra %d anni" % (SimVillaggio.ANNI_SALITA - verso)
+	elif verso < 0:
+		stato = " · scende fra %d anni" % (SimVillaggio.ANNI_DISCESA + verso)
+	var spiega := "Livello %d di 4. " % lv
+	if lv >= 4:
+		spiega += "Ha tutto quello che una casa può avere."
+	elif sim.epoca >= 2 and lv == 3 and manca.is_empty():
+		spiega += "Ha tutto: il livello 4 è delle famiglie eminenti, che le sceglie il prestigio."
+	else:
+		spiega += "Per salire le manca: %s." % ", ".join(manca.slice(0, 2)) if not manca.is_empty() else "Le condizioni ci sono: salirà con gli anni."
+	if sim.legittimita < SimVillaggio.LEGITTIMITA_FERMA:
+		spiega += " Con il consenso così basso le case non salgono."
+	righe.append(["Casa", sim.nome_livello_casa(l) + stato, spiega])
 	# Cosa ha: gli animali (se sono delle famiglie) e il raccolto.
 	var ha: Array[String] = []
 	var alle_famiglie := sim.politica("raccolto") == "famiglie"

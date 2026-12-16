@@ -48,13 +48,13 @@ const LATO_MINIMAPPA := 150
 const LATO_TASTO := 58
 const LATO_ICONA := 28
 const ICONE := "res://asset/icone/%s.svg"
-const NOMI_BREVI_MAPPE := ["Terreno", "Acqua", "Fertilità", "Piena", "Energia", "Caccia e pesca", "Abitato", "Memoria"]
+const NOMI_BREVI_MAPPE := ["Terreno", "Acqua", "Fertilità", "Piena", "Energia", "Caccia e pesca", "Abitato", "Memoria", "Resa dei campi", "Livello delle case"]
 
 ## Colori delle mappe tematiche, ognuno con il suo significato (come le linee della metro).
 ## Dal 25/11/2026 sera (voce 8 del todo): verde bosco per caccia e pesca, ocra per abitato e contado,
 ## viola per la memoria del suolo.
 const COLORI_MAPPE := [Color("dcdcd6"), Color("2a6db5"), Color("3e8e3a"), Color("c8102e"), Color("f0a91c"),
-	Color("1f613a"), Color("c98a2b"), Color("7a4a9e")]
+	Color("1f613a"), Color("c98a2b"), Color("7a4a9e"), Color("8a9a2a"), Color("b0452a")]
 ## Testo nel bollino: scuro sui colori chiari, bianco sugli altri.
 const TESTO_SCURO_SU := [0, 4]
 ## Legende delle mappe: [testo a sinistra, testo a destra, colori del gradiente, nota].
@@ -67,6 +67,8 @@ const LEGENDE := [
 	["scarsa", "abbondante", [Color("b8a37a"), Color("1f613a")], "Selvaggina nei boschi; pesce lungo fiumi e torrenti (blu se abbonda, grigio se scarso). Cerchi verdi e blu: dove cacciano le poste e pescano i capanni; bianchi: zone di taglio."],
 	["contado", "abitato", [Color("ebc781"), Color("b87321")], "Pieno: l'abitato, il cerchio delle case. Chiaro: il contado, fin dove arrivano i campi. Macchie piene: i casali."],
 	["bosco di oggi", "bosco perso", [Color("a3ac96"), Color("7a4a9e")], "Viola: dove c'era il bosco (più chiaro dove ricresce). Grigio scuro: suolo sigillato per sempre. Anelli: le rovine."],
+	["magro", "ottimo", [Color("b87350"), Color("e6c25c"), Color("8fb84d"), Color("2e8033")], "Ogni campo rende secondo terra, acqua, via, granaio, letame e bosco. Un clic su un campo dice cosa gli manca."],
+	["umile", "ricca", [Color("dbccA8"), Color("eda85c"), Color("c7612b"), Color("80211a")], "Le case salgono con acqua e via, poi luogo sacro e granaio, poi strada e servizi. Un clic su una casa dice cosa le manca."],
 ]
 
 var tema: Theme
@@ -162,7 +164,7 @@ var _pannello_conseguenze: PanelContainer
 var _titolo_conseguenze: Label
 var _righe_conseguenze := {}  # voce -> Label del valore
 var _dati_conseguenze := {}
-const VOCI_CONSEGUENZE := [["guadagna", "Chi guadagna"], ["perde", "Chi perde"], ["territorio", "Sul territorio"], ["costo", "Costo"], ["resta", "Resta"]]
+const VOCI_CONSEGUENZE := [["guadagna", "Chi guadagna"], ["perde", "Chi perde"], ["territorio", "Sul territorio"], ["serve", "Serve"], ["costo", "Costo"], ["resta", "Resta"]]
 ## Larghezza massima di una riga dello specchietto (in caratteri): niente muri di testo.
 const MASSIMO_RIGA_CONSEGUENZE := 52
 ## Indicatori che aprono un pannello di focus con un clic.
@@ -436,8 +438,8 @@ func _fascia_bassa(radice: Control, nomi_mappe: Array) -> void:
 	tasti.size_flags_vertical = Control.SIZE_SHRINK_END
 	rm.add_child(tasti)
 	for i in nomi_mappe.size():
-		var b := _bollino(tasti, str(i + 1), COLORI_MAPPE[i] if i < COLORI_MAPPE.size() else BIANCO, i in TESTO_SCURO_SU, false)
-		b.tooltip_text = "%s (%d)" % [nomi_mappe[i], i + 1]
+		var b := _bollino(tasti, str((i + 1) % 10), COLORI_MAPPE[i] if i < COLORI_MAPPE.size() else BIANCO, i in TESTO_SCURO_SU, false)
+		b.tooltip_text = "%s (%d)" % [nomi_mappe[i], (i + 1) % 10]
 		b.pressed.connect(func() -> void: seleziona_modo(i); modo_scelto.emit(i))
 		_righe_mappe.append(b)
 	_nomi_mappe = nomi_mappe

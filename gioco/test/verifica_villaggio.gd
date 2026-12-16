@@ -545,7 +545,7 @@ func _verifica_soglia(d: MappaDati) -> void:
 	_verifica_vie_bronzo(d, c)
 	_verifica_capo_guerra(d, c)
 	_verifica_terramare(d, c)
-	_verifica_crollo(d, c)
+	_verifica_condizioni_campi(d, c)
 	_verifica_ferro(d, c)
 	_verifica_soglia2(d, c)
 	s.identita["terra"] = -0.6
@@ -684,9 +684,6 @@ func _verifica_soglia2(d: MappaDati, sito: Vector2i) -> void:
 	g.anno = -950
 	controlla(not g.soglia2_pronta(), "prima del 900 a.C. la città non si dà le leggi")
 	g.anno = -880
-	g.anno_crollo = -900
-	controlla(not g.soglia2_pronta(), "non subito dopo un crollo")
-	g.anno_crollo = -100000
 	controlla(g.quota_sinecismo() >= SimVillaggio.QUOTA_SOGLIA2 and g.soglia2_pronta(), "dal 900 a.C., con i casali entrati e la città grande, è il momento (quota %d%%)" % roundi(g.quota_sinecismo() * 100.0))
 	g._prova_soglia2()
 	var d2: Array = g.decisioni.filter(func(x: Dictionary) -> bool: return x["tipo"] == "soglia2")
@@ -755,63 +752,86 @@ func _verifica_ferro(d: MappaDati, sito: Vector2i) -> void:
 
 
 ## Il ciclo della terra e il crollo (voce J.8).
-func _verifica_crollo(d: MappaDati, sito: Vector2i) -> void:
+func _verifica_condizioni_campi(d: MappaDati, sito: Vector2i) -> void:
+	# Revisione R.1 (Fede, 16/12/2026): il campo non si stanca e rende secondo le condizioni.
+	controlla(not SimVillaggio.POLITICHE.has("maggese") and not SimVillaggio.POLITICHE.has("mandria"), "niente più maggese né mandrie contenute tra le politiche")
 	var g := SimVillaggio.new(d, 54)
 	g.fonda(sito)
 	g.decisioni.clear()
-	g.epoca = 2
 	g.tappa = SimVillaggio.TAPPE.size() - 1
-	g.anno = -1500
-	for k in 20:
-		var q := g.px(g.centro + Vector2i(k % 5 - 2, k / 5 + 2))
-		if g.edificabile(q) and not g.campi.has(q):
-			g.campi.append(q)
-	g.pop = 600.0
-	g.disponi_case(true)
-	g._lavora_terra()
-	controlla(g.terra == 100.0 and not g.sbloccato("maggese"), "prima delle terramare la terra non si stanca e il maggese è chiuso")
-	g.tappa_epoca2 = 2
-	controlla(g.sbloccato("maggese") and g.sbloccato("mandria"), "con le terramare si aprono il maggese e le mandrie")
-	# Tutti i campi arati, senza riposo: la terra scende.
-	for i in g.campi:
-		g._tecnica_campi[i] = 1
+	var vicino := -1
+	var lontano := -1
+	for r in range(3, 30):
+		for k in 8:
+			var q := g.centro + Vector2i(roundi(r * cos(k * PI / 4.0)), roundi(r * sin(k * PI / 4.0)))
+			var i := g.px(q)
+			if not g.edificabile(i) or g.campi.has(i):
+				continue
+			if vicino < 0 and r <= 4:
+				vicino = i
+			elif lontano < 0 and r >= 16:
+				lontano = i
+	controlla(vicino >= 0 and lontano >= 0, "due campi di prova, uno vicino e uno lontano")
+	if vicino < 0 or lontano < 0:
+		return
+	g.campi.append(vicino)
+	g.campi.append(lontano)
+	var lv := g.livello_campo(vicino)
+	controlla(lv >= 1 and lv <= 4 and g.condizioni_campo(vicino).size() >= 5, "ogni campo ha un livello da 1 a 4 (%d) e le sue condizioni" % lv)
+	# Il granaio a portata.
+	var prima := g.resa_normale(vicino)
+	g.granaio = g.mondo_di_px(g.centro)
+	var dopo := g.resa_normale(vicino)
+	controlla(g.fattore_granaio(vicino) > 1.0 and g.fattore_granaio(lontano) == 1.0 and dopo > prima, "il granaio a portata fa rendere i campi vicini, non quelli lontani")
+	# Il letame del pascolo vicino.
+	g.pascolo[g.px(g.px_di(vicino) + Vector2i(1, 0))] = true
+	g.capi = 20.0
+	g.portata_capi = 40.0
+	g._pascola({})
+	controlla(g.concime > 0.0 and g.fattore_letame(vicino) > 1.0 and g.fattore_letame(lontano) == 1.0, "il letame concima solo i campi vicini al pascolo (+%d%%)" % roundi(g.concime * 100.0))
+	controlla(g.livello_campo(vicino) >= lv, "con granaio e letame il livello del campo non scende (%d → %d)" % [lv, g.livello_campo(vicino)])
+	# Il campo non si stanca: cento anni di raccolti, stessa resa normale.
+	var r0 := g.resa_normale(vicino)
 	for t in 100:
 		g.anno += 1
-		g._lavora_terra()
-	controlla(g.fatica_campi > 0.2 and g.terra < 100.0, "i campi arati senza riposo si stancano (terra %d)" % roundi(g.terra))
-	var f_stanca := g.fatica_campi
-	g.imposta_politica("maggese", "si")
-	controlla(g.fattore_terra() < 1.0, "il maggese costa raccolto")
-	for t in 50:
-		g.anno += 1
-		g._lavora_terra()
-	controlla(g.fatica_campi < f_stanca, "con il maggese i campi si riprendono")
-	# Terra allo stremo prima del 1200: niente crollo.
-	g.imposta_politica("maggese", "no")
-	g.fatica_campi = 1.0
-	g.fatica_pascoli = 1.0
-	g.prova_bosco = 1.0
-	g.capi = 1000.0
-	g.anno = -1300
-	for t in 40:
-		g.anno += 1
-		g._lavora_terra()
-	controlla(g.crolli == 0 and g.terra < SimVillaggio.TERRA_CROLLO, "prima del 1200 a.C. la terra allo stremo non fa crollare l'abitato")
-	controlla(g.fattore_terra() < 0.9 and not g.avvisi.is_empty(), "segni di crollo: raccolti più magri e avvisi")
-	g.decisioni.clear()
-	var pop_prima := g.pop
-	g.anno = -1200
-	for t in SimVillaggio.ANNI_CROLLO + 1:
-		g.anno += 1
-		g._lavora_terra()
-	controlla(g.crolli == 1 and g.pop < pop_prima * 0.4, "dal 1200 a.C., trent'anni allo stremo: il crollo (%d → %d abitanti)" % [roundi(pop_prima), roundi(g.pop)])
-	controlla(g.decisioni.size() == 1 and g.decisioni[0]["tipo"] == "crollo" and g.posti_zona == 0.0, "il crollo si annuncia e svuota l'abitato")
-	# Le mandrie contenute.
-	g.imposta_politica("mandria", "contenere")
-	g.portata_capi = 100.0
-	g.capi = 100.0
-	g._pascola({})
-	controlla(g.capi < 100.0, "contenere le mandrie: meno capi")
+	controlla(is_equal_approx(g.resa_normale(vicino), r0), "un campo non si stanca con gli anni")
+	# Le case con i livelli (revisione R.1, Fede 16/12/2026).
+	g.pop = 200.0
+	g.disponi_case(true)
+	var casa := Vector2i(-99999, -99999)
+	for l in g.case:
+		if g.livello_possibile(l) >= 2:
+			casa = l
+			break
+	controlla(casa.x > -99999, "una casa con acqua e via vicine (%d case)" % g.case.size())
+	if casa.x == -99999:
+		return
+	g.legittimita = 60.0
+	g.livello_case = {}
+	g._anni_verso = {}
+	for t in SimVillaggio.ANNI_SALITA:
+		g._aggiorna_livelli_case()
+	controlla(g.livello_casa(casa) == 2, "con acqua e via la casa sale al livello 2 in %d anni" % SimVillaggio.ANNI_SALITA)
+	g.livello_case = {}
+	g._anni_verso = {}
+	g.legittimita = 20.0
+	for t in SimVillaggio.ANNI_SALITA + 2:
+		g._aggiorna_livelli_case()
+	controlla(g.livello_casa(casa) == 1, "con il consenso basso le case non salgono")
+	g.legittimita = 60.0
+	g.luogo_sacro = Vector2(-1, -1)
+	g.livello_case = {casa: 4}
+	for t in SimVillaggio.ANNI_DISCESA:
+		g._aggiorna_livelli_case()
+	controlla(g.livello_casa(casa) == 3, "senza le condizioni la casa scende di un livello in %d anni" % SimVillaggio.ANNI_DISCESA)
+	controlla(not g.condizioni_casa(casa).is_empty() and g.nome_livello_casa(casa) == "agiata", "la casa dice il suo livello e le sue condizioni")
+	g.epoca = 2
+	g.eminenti[casa] = g.anno
+	g._aggiorna_livelli_case()
+	controlla(g.livello_casa(casa) == 4 and g.nome_livello_casa(casa) == "eminente", "nell'abitato le famiglie eminenti sono le case al livello 4")
+	g.eminenti.erase(casa)
+	g._aggiorna_livelli_case()
+	controlla(g.livello_casa(casa) == 3, "chi perde il rango torna al livello 3")
 
 
 ## Terramare: recinto del bestiame, campi a strisce, suolo che sale (voce J.7).
@@ -1278,6 +1298,14 @@ func _verifica_eminenti(d: MappaDati, sito: Vector2i) -> void:
 	controlla(r.prestigio_case.size() == r.case.size() and r.prestigio_case.values().max() == 0.0, "nel villaggio il prestigio resta a zero: conta dall'epoca 2")
 	r.epoca = 2
 	r.primo_governo = "Consiglio dei clan"
+	# Revisione R.1 (16/12/2026): eminenti sono le case al livello 4, con tutte le condizioni. Qui le
+	# hanno tutte: pozzo, luogo sacro, granaio, una strada e lo scambio al centro.
+	r.pozzi = [{"punto": c, "cantiere": 0}]
+	r.luogo_sacro = c
+	r.granaio = c
+	r.scambio = c
+	r.pixel_strada[r.px(r.centro)] = true
+	controlla(r.case.all(func(x: Vector2i) -> bool: return r.livello_possibile(x) == 4), "le case attorno al centro hanno tutto quello che serve al livello 4")
 	r._aggiorna_prestigio()
 	controlla(r.prestigio_case.values().max() > r.prestigio_case.values().min(), "dall'epoca 2 il prestigio cresce, più vicino al focolare")
 	for l in r.case:

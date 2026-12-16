@@ -112,6 +112,33 @@ const SCHEDE := {
 		"tipo": "azione",
 		"passo": "Costruisci un granaio vicino alle case: Edifici › Granaio.",
 	},
+	# Le strade tracciate (revisione R.1, 16/12/2026; Fede: sì, dall'epoca 2; testi di Claude).
+	"strade_tracciate": {
+		"titolo": "Strade",
+		"testo": "Nell'abitato le strade non aspettano più il passo della gente: si possono tracciare.",
+		"domanda": "Quando conviene una strada?",
+		"dettaglio": "In Vie (V), accendi Strada: il tracciato nasce già strada, anche sopra un sentiero che c'è, e costa legna (circa 3 ogni 100 m). Lungo le strade i campi rendono di più e le case possono salire all'ultimo livello. I sentieri molto battuti diventano strade da soli, come prima.",
+		"avviso": "Strada (V): ora le strade si tracciano, con la legna.",
+		"tipo": "info",
+	},
+	# Le case con i livelli (revisione R.1, 16/12/2026; D Fede, testi di Claude).
+	"livelli_case": {
+		"titolo": "Le case migliorano",
+		"testo": "Le famiglie rifanno la casa più grande quando attorno hanno quello che serve. Una casa bella dà prestigio e attira gente.",
+		"domanda": "Cosa fa salire una casa?",
+		"dettaglio": "Ogni casa ha un livello da 1 a 4. Sale al 2 con l'acqua vicina e un sentiero (o il centro) a portata; al 3 se ci sono anche il luogo sacro (300 m) e il granaio (400 m); al 4 con una strada vicina e, nell'abitato, lo scambio o un'officina. Ci vogliono una quindicina d'anni per livello; senza le condizioni la casa scende piano, e con il consenso basso nessuna sale. Un clic su una casa dice cosa le manca; la mappa Livello delle case (0) le mostra tutte.",
+		"avviso": "Livello delle case (0): le case salgono con acqua, vie, sacro e granaio.",
+		"tipo": "info",
+	},
+	# I campi che rendono per condizioni (revisione R.1, 16/12/2026; D Fede, testi di Claude).
+	"resa_campi": {
+		"titolo": "La resa dei campi",
+		"testo": "Un campo non si stanca: rende secondo quello che ha attorno. Più condizioni buone, più grano.",
+		"domanda": "Cosa fa rendere un campo?",
+		"dettaglio": "Ogni campo ha un livello: magro, discreto, buono, ottimo. Contano la terra (grassa o magra), l'acqua vicina, un sentiero o una strada che arrivi al villaggio, il granaio a portata (400 m) e il letame di un pascolo vicino (200 m); al margine del bosco la selvaggina rovina il raccolto, e le poste di caccia la tengono lontana. Un clic su un campo dice cosa ha e cosa gli manca; la mappa Resa dei campi (9) li mostra tutti.",
+		"avviso": "Resa dei campi (9): ogni campo rende secondo le sue condizioni.",
+		"tipo": "info",
+	},
 	"raccolto": {
 		"titolo": "Divisione del raccolto",
 		"testo": "Ora che il grano avanza, bisogna decidere di chi è: di tutto il villaggio o di ogni famiglia.",
@@ -133,8 +160,8 @@ const SCHEDE := {
 		"titolo": "Pascolo",
 		"testo": "Le famiglie tengono qualche animale attorno alle case. Dagli un pascolo e la mandria crescerà: dà cibo ogni anno e il suo letame fa rendere di più i campi.",
 		"domanda": "Come funziona il pascolo?",
-		"dettaglio": "In Territorio (N), si stende come la zona agricola. Il prato nutre molti animali, il bosco pochi, le stoppie dei campi un po'; la mandria cresce finché c'è erba, e dove pascola il bosco non ricresce. Ogni capo dà latte, formaggio e qualche bestia ogni anno; il letame concima i campi (fino a un quinto di raccolto in più, con un capo ogni quattro campi). Negli anni magri qualche bestia in più si macella. Troppi animali sui pendii smuovono la terra, e le piene peggiorano.",
-		"avviso": "Pascolo (N): la mandria dà cibo e concima i campi.",
+		"dettaglio": "In Territorio (N), si stende come la zona agricola. Il prato nutre molti animali, il bosco pochi, le stoppie dei campi un po'; la mandria cresce finché c'è erba, e dove pascola il bosco non ricresce. Ogni capo dà latte, formaggio e qualche bestia ogni anno; il letame concima i campi entro 200 m dal pascolo (fino a un quinto di raccolto in più, con un capo ogni quattro campi concimati). Negli anni magri qualche bestia in più si macella. Troppi animali sui pendii smuovono la terra, e le piene peggiorano.",
+		"avviso": "Pascolo (N): la mandria dà cibo e concima i campi vicini.",
 		"tipo": "azione",
 		"passo": "Disegna un pascolo per gli animali: Gestione › Pascolo, poi trascina il pennello sul prato.",
 	},
@@ -295,15 +322,6 @@ const SCHEDE := {
 		"tipo": "azione",
 		"passo": "Pianta il recinto del bestiame (Edifici › Recinto del bestiame).",
 	},
-	# Il ciclo della terra (voce J.8, 03/12/2026; ok di Fede, testi di Claude).
-	"terra": {
-		"titolo": "La terra",
-		"testo": "La terra non è infinita: i campi arati senza riposo si stancano, il bosco tagliato non torna da solo, troppi capi pelano i pascoli.",
-		"domanda": "Come si salva la terra?",
-		"dettaglio": "Gestione › Cibo e risorse mostra la terra da 0 a 100. Sotto 60 i raccolti calano un poco; sotto 40 di più, e qualche famiglia parte. Dal 1200 a.C., se resta sotto 25 per trent'anni, l'abitato crolla. Rimedi: la politica del maggese (un terzo dei campi riposa), la risemina del bosco nelle legnaie, la politica delle mandrie (contenere i capi).",
-		"avviso": "La terra si stanca: maggese, risemina, meno capi.",
-		"tipo": "info",
-	},
 	# Altre novità dell'epoca 2 (03/12/2026, Fede: "tieni aggiornato anche il tutorial").
 	"attrazione": {
 		"titolo": "Il centro che attira",
@@ -318,29 +336,6 @@ const SCHEDE := {
 		"domanda": "Cosa cambia con un capo?",
 		"dettaglio": "Con un capo le scorrerie portano via la metà e le armi del fabbro contano di più; le famiglie eminenti sono contente, le comuni meno. Ma se la guerra dura, il comando resta: dopo ottant'anni il potere scivola verso i pochi. Quando un capo muore, fuori dal recinto gli alzano un tumulo. Difendersi insieme costa un po' di raccolto e lascia il potere a tutti; pagare i predoni costa una parte delle scorte e compra qualche decennio di pace. Il capo depone il comando dopo una lunga pace.",
 		"avviso": "Le famiglie chiedono un capo per la guerra.",
-	},
-	"maggese": {
-		"titolo": "Il maggese",
-		"testo": "Una terra che non riposa mai si stanca: lasciare ogni anno una parte dei campi a riposo la fa riprendere.",
-		"domanda": "Quando conviene il maggese?",
-		"dettaglio": "Gestione › Politiche › Il maggese: un campo su tre riposa ogni anno, a turno. Si raccoglie meno, ma i campi arati stanchi si riprendono. Conviene quando la terra (Gestione › Cibo e risorse) scende; quando si è ripresa si può tornare a seminare tutto.",
-		"avviso": "Il maggese: far riposare i campi.",
-		"tipo": "azione",
-		"passo": "Apri Gestione › Politiche e guarda Il maggese: mettilo quando la terra si stanca.",
-	},
-	"mandria": {
-		"titolo": "Le mandrie",
-		"testo": "Le mandrie grandi sono ricchezza, ma troppi capi pelano i pascoli e la terra ne soffre.",
-		"domanda": "Come si tengono i pascoli?",
-		"dettaglio": "Gestione › Politiche › Le mandrie: \"Contenere\" tiene i capi sotto quanti il pascolo ne regge; meno carne, ma i pascoli si riprendono. \"Crescere\" lascia crescere la mandria quanto il pascolo permette, e oltre.",
-		"avviso": "Le mandrie: contenere i capi salva i pascoli.",
-	},
-	"crollo": {
-		"titolo": "Dopo il crollo",
-		"testo": "L'abitato si è svuotato: chi resta vive nei casali, le case dentro il recinto sono cadute e la terra le copre.",
-		"domanda": "Da dove si riparte?",
-		"dettaglio": "La terra si riprende piano: i campi abbandonati riposano, i pascoli ricrescono. Il recinto resta in piedi; le zone dell'abitato si riempiranno di nuovo quando i casali torneranno a sentirne il richiamo. Questa volta tieni d'occhio la terra in Gestione › Cibo e risorse: il maggese, la risemina e le mandrie contenute la salvano.",
-		"avviso": "Dopo il crollo: si riparte dai casali.",
 	},
 	# L'età del ferro (voce J.9, 03/12/2026; ok di Fede, testi di Claude).
 	"ferro": {

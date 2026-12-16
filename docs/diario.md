@@ -2,6 +2,17 @@
 
 Voci più recenti in cima.
 
+## 16/12/2026 (3) — la revisione R.1 nel codice
+**Fede, 11:01:** risposte alle domande del § 7.6 di `revisione-sistemi.md`: la selvaggina resta come condizione negativa del campo; quattro livelli delle case, che danno prestigio e attrattiva ma non più abitanti; le famiglie eminenti sono le case al livello 4; la strada si traccia dall'epoca 2 (**D**).
+**Fatto** (dettaglio in `revisione-sistemi.md` § 7.7, numeri **P**):
+- **Campi:** tolti terra, fatica, crollo, maggese e mandrie (codice, pannello, schede, prove). Letame solo vicino ai pascoli, granaio finito che fa rendere i campi vicini; livello del campo dalle condizioni, scheda con un clic, mappa Resa dei campi (9), campo disegnato dal suo livello.
+- **Case:** quattro livelli che salgono con acqua e via, luogo sacro e granaio, strada e servizi; scendono senza; ferme con il consenso basso. Eminenti solo fra le case che hanno tutto. Modelli per livello, con la nuova casa su impalcato grande; riga Casa nella scheda della famiglia; mappa Livello delle case (0).
+- **Servizi e strade:** cerchio del raggio e riga Serve nelle Conseguenze; opzione Strada dello strumento Vie dall'epoca 2.
+- **Tutorial:** schede nuove "La resa dei campi", "Le case migliorano", "Strade"; tolte quelle della terra, del maggese, delle mandrie e del crollo.
+- **Prove:** 12 verifiche superate; 24 partite brevi (−3% di abitanti per chi non mette il pascolo vicino ai campi, il resto uguale); 12 partite lunghe: +8% di abitanti e carestie dimezzate.
+**Decisioni:** di Fede quelle sopra; di Claude (P) le condizioni, i raggi, gli anni di salita e discesa, i nomi dei livelli (umile, modesta, agiata, ricca; eminente nell'abitato).
+**Prossimo passo:** prova di Fede al PC (mappe 9 e 0, clic su campi e case, cerchio dei servizi, Strada nell'abitato); poi la voce R.2 (cibo e legna come filiere leggibili). Resta aperta la scelta sulla divisione in eminenti che scatta all'inizio dell'epoca 2.
+
 ## 16/12/2026 (2) — la definizione del gioco
 **Decisione di Fede** (10:22): "Ho trovato il motivo per cui il gioco si sta complicando più del dovuto: il gioco è un **city builder storico-urbanistico con elementi politici**." Scritta in testa a `pilastri-e-decisioni.md` (Concept).
 **Proposta di Claude:** una revisione di tutti i sistemi del prototipo e delle carte dell'Antichità con la domanda "è costruire la città, o serve a dare senso a ciò che si costruisce?": per ognuno tiene, semplifica, taglia o rinvia. Da decidere con Fede.

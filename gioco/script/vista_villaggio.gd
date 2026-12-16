@@ -473,49 +473,65 @@ func livello_piena() -> float:
 	return float(terreno.materiale.get_shader_parameter("livello_piena"))
 
 
-## Campo stanco visibile (proposta di Claude confermata da Fede il 26/11/2026): un punto della
-## mappa per campo, R = quanto è stanco (0 riposato, 1 alla perdita massima di resa), G = a maggese.
-## Lo shader del terreno schiarisce il campo e lo riempie di erbacce man mano che si stanca, il
-## maggese è erba con gli animali, e nella mappa della Fertilità i campi stanchi sono più poveri.
-var _immagine_stanchezza: Image
-var _texture_stanchezza: ImageTexture
-var _firma_stanchezza := -1
+## Livelli dei campi (revisione R.1, 16/12/2026; decisione di Fede: il campo non si stanca e rende
+## secondo le condizioni): R = livello / 4 (0 senza campo), un punto da 40 m per campo. Lo shader del
+## terreno disegna il campo magro polveroso e a chiazze d'erba, quello ottimo fitto e dorato; la mappa
+## Resa dei campi (9) li colora. Sostituisce la texture dei campi stanchi.
+var _immagine_livelli: Image
+var _texture_livelli: ImageTexture
+var _firma_livelli := -1
 
 
-func _sincronizza_stanchezza() -> void:
-	if _immagine_stanchezza == null:
-		_immagine_stanchezza = Image.create(sim.n, sim.n, false, Image.FORMAT_RG8)
-		_texture_stanchezza = ImageTexture.create_from_image(_immagine_stanchezza)
-		terreno.materiale.set_shader_parameter("stanchezza_campi", _texture_stanchezza)
-	# Il ciclo della terra (voce J.8, 03/12/2026): i campi arati stanchi a chiazze, e con la politica
-	# del maggese un campo su tre a riposo, a turno ogni anno.
-	var ciclo := sim.ciclo_terra_attivo()
-	var con_maggese := ciclo and sim.politica("maggese") == "si"
-	var firma := hash([sim.stanchezza, sim.maggese, sim.a_riposo, sim.campi.size(), snappedf(sim.fatica_campi, 0.05) if ciclo else 0.0, (sim.anno % 3) if con_maggese else -1])
-	if firma == _firma_stanchezza:
+func _sincronizza_livelli_campi() -> void:
+	if _immagine_livelli == null:
+		_immagine_livelli = Image.create(sim.n, sim.n, false, Image.FORMAT_R8)
+		_texture_livelli = ImageTexture.create_from_image(_immagine_livelli)
+		terreno.materiale.set_shader_parameter("livelli_campi", _texture_livelli)
+		terreno.materiale.set_shader_parameter("lato_livelli", sim.n * sim.dati.metri_per_px)
+	sim._aggiorna_campi_serviti()
+	var firma := hash([sim.anno, sim.campi.size(), sim._firma_serviti, sim.concime > 0.005, snappedf(sim.concime, 0.01), sim.selvaggina > 0.2, sim.limo.hash()])
+	if firma == _firma_livelli:
 		return
-	_firma_stanchezza = firma
-	_immagine_stanchezza.fill(Color(0, 0, 0))
+	_firma_livelli = firma
+	_immagine_livelli.fill(Color(0, 0, 0))
 	for i in sim.campi:
-		var st := (1.0 - sim.fattore_stanchezza(i)) / SimVillaggio.PERDITA_STANCHEZZA
-		if ciclo and sim.tecnica_campo(i) >= 1:
-			st = maxf(st, sim.fatica_campi * (0.5 + 0.5 * float(hash(i) % 100) / 100.0))
-		# Maggese: a pascolo (gli animali) o lasciato a riposo perché stanco (erba, 28/11/2026).
-		var mg := 1.0 if sim.maggese.has(i) else (0.7 if sim.a_riposo.has(i) else 0.0)
-		if con_maggese and (i + sim.anno) % 3 == 0:
-			mg = maxf(mg, 0.7)
-		if st > 0.0 or mg > 0.0:
-			var p := sim.px_di(i)
-			_immagine_stanchezza.set_pixel(p.x, p.y, Color(st, mg, 0))
-	_texture_stanchezza.update(_immagine_stanchezza)
+		var p := sim.px_di(i)
+		_immagine_livelli.set_pixel(p.x, p.y, Color(sim.livello_campo(i) / 4.0, 0, 0))
+	_texture_livelli.update(_immagine_livelli)
 
 
-## Quanto appare stanco il campo nel punto `i` (per le verifiche): R della texture.
-func stanchezza_disegnata(i: int) -> float:
-	if _immagine_stanchezza == null:
-		return 0.0
+## Livelli delle case (revisione R.1, 16/12/2026) per la mappa Livello delle case (0): R = livello / 4
+## sulla griglia dei lotti da 20 m.
+var _immagine_case: Image
+var _texture_case: ImageTexture
+var _firma_livelli_case := -1
+
+
+func _sincronizza_livelli_case() -> void:
+	if _immagine_case == null:
+		var nl := ceili(sim.n * sim.dati.metri_per_px / SimVillaggio.LOTTO)
+		_immagine_case = Image.create(nl, nl, false, Image.FORMAT_R8)
+		_texture_case = ImageTexture.create_from_image(_immagine_case)
+		terreno.materiale.set_shader_parameter("livelli_case", _texture_case)
+		terreno.materiale.set_shader_parameter("lato_lotti", nl * SimVillaggio.LOTTO)
+	var firma := hash([sim.anno, sim.case.size(), sim.livello_case.size()])
+	if firma == _firma_livelli_case:
+		return
+	_firma_livelli_case = firma
+	_immagine_case.fill(Color(0, 0, 0))
+	var nl := _immagine_case.get_width()
+	for l in sim.case:
+		if l.x >= 0 and l.y >= 0 and l.x < nl and l.y < nl:
+			_immagine_case.set_pixel(l.x, l.y, Color(sim.livello_casa(l) / 4.0, 0, 0))
+	_texture_case.update(_immagine_case)
+
+
+## Il livello disegnato del campo nel punto `i` (per le verifiche), da 0 a 4.
+func livello_disegnato(i: int) -> int:
+	if _immagine_livelli == null:
+		return 0
 	var p := sim.px_di(i)
-	return _immagine_stanchezza.get_pixel(p.x, p.y).r
+	return roundi(_immagine_livelli.get_pixel(p.x, p.y).r * 4.0)
 
 
 func _sincronizza_bosco_sacro() -> void:
@@ -538,7 +554,8 @@ func sincronizza() -> void:
 	_sincronizza_zona()
 	_sincronizza_bosco_sacro()
 	_sincronizza_pascolo()
-	_sincronizza_stanchezza()
+	_sincronizza_livelli_campi()
+	_sincronizza_livelli_case()
 	_sincronizza_mandria()
 	_sincronizza_centro()
 	_sincronizza_campi_e_sentieri()
@@ -1003,6 +1020,22 @@ static func modello_casa(l: Vector2i) -> String:
 
 var _case_impalcato := {}  # lotto -> true se disegnata su impalcato
 var _case_eminenti := {}  # lotto -> true se disegnata come casa di una famiglia eminente
+var _case_livello := {}  # lotto -> livello con cui è disegnata
+
+
+## Il modello della casa per il suo livello (revisione R.1, 16/12/2026): nel villaggio dalla capanna
+## piccola alla casa lunga grande, nell'abitato dalla casa su impalcato piccola alla grande.
+static func modello_livello(l: Vector2i, livello: int, impalcato: bool) -> String:
+	if impalcato:
+		return ["casa_impalcato_piccola", "casa_impalcato_piccola", "casa_impalcato_media", "casa_impalcato_grande", "casa_impalcato_grande"][clampi(livello, 0, 4)]
+	match livello:
+		2:
+			return "capanna_tonda" if _caso(l, 1) < 0.4 else "casa_lunga_piccola"
+		3:
+			return "casa_lunga_media"
+		4:
+			return "casa_lunga_grande"
+	return "capanna_tonda_piccola"
 var _casa_capo := Vector2i(-99999, -99999)  # il lotto disegnato come casa del capo (voce J.9)
 
 
@@ -1043,15 +1076,17 @@ func _sincronizza_case() -> void:
 		# con la testata e la porta (+x del modello) verso la via più vicina, o verso il centro.
 		var impalcato := sim.casa_su_impalcato(l)
 		var eminente := sim.eminente(l)
+		var livello := sim.livello_casa(l)
 		if _case.has(l):
-			if impalcato == _case_impalcato.has(l) and eminente == _case_eminenti.has(l):
+			if impalcato == _case_impalcato.has(l) and eminente == _case_eminenti.has(l) and livello == int(_case_livello.get(l, 1)):
 				continue
 			(_case[l] as Node3D).queue_free()
 			_case.erase(l)
-		var nome := modello_casa(l)
+		# Il modello segue il livello della casa (revisione R.1, 16/12/2026; D Fede).
+		var nome := modello_livello(l, livello, impalcato)
 		var gradi := roundf(_caso(l, 2) * 24.0) * 15.0
+		_case_livello[l] = livello
 		if impalcato:
-			nome = "casa_impalcato_piccola" if _caso(l, 1) < 0.6 else "casa_impalcato_media"
 			# Reticolo fisso ma non omogeneo (Fede, 01/12/2026: "ruotano di un quarto", attivo da
 			# subito): le case restano in squadra con la via, ma ognuna è girata a caso di un quarto
 			# di giro (stesso lotto, stessa rotazione).
@@ -1061,10 +1096,12 @@ func _sincronizza_case() -> void:
 			_case_impalcato.erase(l)
 		# Varianti (todo voce 9, 26/11/2026; proposta di Claude): metà delle case ha attorno ciò
 		# che la famiglia tiene fuori (cataste, orto, tettoia, recintino, telaio per le pelli).
-		var variante := _caso(l, 3) < QUOTA_VARIANTI
-		# Le famiglie eminenti (epoca 2, 27/11/2026) hanno la casa più grande, con gli annessi.
+		# Dal livello 3 le case hanno sempre gli annessi; al livello 1 mai.
+		var variante := livello >= 3 or (livello == 2 and _caso(l, 3) < QUOTA_VARIANTI)
+		# Le famiglie eminenti (epoca 2, 27/11/2026) hanno la casa più grande, con gli annessi: sono
+		# le case al livello 4 (revisione R.1).
 		if eminente:
-			nome = "casa_impalcato_media" if impalcato else "casa_lunga_grande"
+			nome = "casa_impalcato_grande" if impalcato else "casa_lunga_grande"
 			variante = true
 			_case_eminenti[l] = true
 		else:
@@ -1085,6 +1122,7 @@ func _sincronizza_case() -> void:
 			_case.erase(l)
 			_case_impalcato.erase(l)
 			_case_eminenti.erase(l)
+			_case_livello.erase(l)
 			if l == _casa_capo:
 				fumo.togli("capo")
 			var w := sim.centro_lotto(l)

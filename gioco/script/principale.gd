@@ -5,7 +5,7 @@ extends Node3D
 const PERCORSO_MAPPA := "res://mappe/pedecollinare/mappa.res"
 const ESAGERAZIONE := 1.5
 const LATO_LOTTO := 20.0
-const NOMI_MODI := ["Terreno", "Acqua", "Fertilità", "Rischio piena", "Energia dell'acqua", "Caccia e pesca", "Abitato e contado", "Memoria del suolo"]
+const NOMI_MODI := ["Terreno", "Acqua", "Fertilità", "Rischio piena", "Energia dell'acqua", "Caccia e pesca", "Abitato e contado", "Memoria del suolo", "Resa dei campi", "Livello delle case"]
 const SITO_INIZIALE := 1
 
 ## Sole: altezza sull'orizzonte e angolo rispetto alla direzione in cui guarda la camera (gradi).
@@ -329,8 +329,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 			KEY_I:
 				isoipse_attive = not isoipse_attive
 				hud.imposta_sovrapposizioni(griglia_attiva, isoipse_attive)
-			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8:
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
 				imposta_modo((ev as InputEventKey).keycode - KEY_1)
+			KEY_0:
+				imposta_modo(9)
 			KEY_HOME:
 				torna_al_sito()
 			KEY_X, KEY_F, KEY_C, KEY_Z, KEY_V, KEY_H, KEY_L, KEY_K, KEY_T, KEY_O, KEY_U, KEY_M, KEY_J, KEY_B, KEY_N, KEY_W, KEY_A, KEY_S, KEY_D:
@@ -559,6 +561,9 @@ func _aggiorna_pennello() -> void:
 		# Con il Sentiero dall'epoca 2 la linea è più larga: i sentieri escono dal contado (01/12/2026).
 		var r_linea: float = partita.sim.raggio_sentieri() if hud.comando() == "sentiero" else partita.sim.raggio_contado()
 		contado = Vector3(cc.x, cc.y, r_linea)
+	# Servizi (revisione R.1, 16/12/2026): il cerchio fin dove fanno salire case e campi.
+	if partita and partita.sim and partita.sim.fondato and partita.raggio_servizio(hud.comando()) > 0.0:
+		contado = Vector3(centro.x, centro.y, partita.raggio_servizio(hud.comando()))
 	terreno.materiale.set_shader_parameter("contado", contado)
 	# Sentieri: anteprima come in Cities. Il recinto: il lato che si sta tracciando.
 	if partita:

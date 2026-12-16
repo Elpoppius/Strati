@@ -92,8 +92,13 @@ uniform float mostra_bosco_sacro = 0.0;
 // Zona di pascolo (25/11/2026 sera): velo verde chiaro e bordo con gli strumenti Pascolo, Zona
 // agricola e Campo.
 uniform sampler2D pascolo_mappa : filter_linear, repeat_disable;
-// Campi stanchi (26/11/2026): R = stanchezza (0–1), G = maggese, un punto della mappa per campo.
-uniform sampler2D stanchezza_campi : filter_linear, repeat_disable;
+// Livelli dei campi (revisione R.1, 16/12/2026): R = livello / 4 (0 senza campo), un punto da 40 m
+// per campo, letto con le coordinate del mondo (come le scorte) e senza filtro.
+uniform sampler2D livelli_campi : filter_nearest, repeat_disable;
+uniform float lato_livelli = 10240.0;
+// Livelli delle case (revisione R.1, 16/12/2026): R = livello / 4 sulla griglia dei lotti da 20 m.
+uniform sampler2D livelli_case : filter_nearest, repeat_disable;
+uniform float lato_lotti = 10240.0;
 // Piena in corso (todo voce 9, 26/11/2026): da 0 (niente) a 1 (piena disastrosa). L'acqua torbida
 // sale sulla terra dove il rischio di piena (canale G dei tematici) supera 1 - 0,9 × livello: una
 // piena di stagione (circa 0,55) copre le terre più basse, una disastrosa quasi tutta la piana.
@@ -341,26 +346,23 @@ void fragment() {
 			float confine = 1.0 - smoothstep(0.0, 0.9 + 2.0 * lontano, abs(fract(s_trav / 18.0 + 0.5) - 0.5) * 18.0);
 			campo *= 1.0 - confine * 0.18 * (1.0 - lontano);
 		}
-		// Campo stanco (proposta confermata da Fede il 26/11/2026): si schiarisce, la terra si fa
-		// polverosa e le erbacce lo invadono a chiazze man mano che rende meno. Il maggese è quasi
-		// tutto erba, con qualche chiazza di terra calpestata dagli animali.
-		vec2 sm = texture(stanchezza_campi, UV).rg;
-		if (sm.r > 0.001 || sm.g > 0.001) {
-			float st = clamp(sm.r, 0.0, 1.0);
-			float mg = clamp(sm.g, 0.0, 1.0);
+		// Il livello del campo (revisione R.1, 16/12/2026): il campo magro si schiarisce, polveroso e
+		// a chiazze d'erba; quello buono e ottimo è più fitto e dorato. Gli appezzamenti restano
+		// leggibili (prima qui c'era il campo stanco, tolto con la terra che si stanca).
+		float lv_campo = floor(texture(livelli_campi, (pos_mondo.xz + mezzo_pixel) / lato_livelli).r * 4.0 + 0.5);
+		if (lv_campo > 0.5) {
+			float st = lv_campo < 1.5 ? 0.7 : (lv_campo < 2.5 ? 0.25 : 0.0);
+			float rigoglio = lv_campo > 3.5 ? 1.0 : (lv_campo > 2.5 ? 0.45 : 0.0);
 			// Due scale di macchie, una ruotata, perché le chiazze non facciano un disegno ripetuto.
 			vec2 pr = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * pos_mondo.xz;
 			float chiazze = texture(macchie, pos_mondo.xz / 7.3).r * 0.5 + texture(macchie, pr / 26.0 + 0.37).r * 0.5;
 			chiazze = mix(chiazze, 0.5, lontano);
 			vec3 polvere = vec3(0.3, 0.26, 0.2) * (0.92 + 0.16 * grana_c);
 			campo = mix(campo, polvere, 0.45 * st);
-			// Al massimo della stanchezza le erbacce coprono circa un terzo del campo, a chiazze:
-			// gli appezzamenti restano leggibili.
 			float erbacce = smoothstep(0.66 - 0.16 * st, 0.74 - 0.14 * st, chiazze) * st;
 			campo = mix(campo, verosimile * vec3(0.85, 0.93, 0.7), erbacce * 0.7);
-			vec3 prato_maggese = verosimile * vec3(0.92, 1.0, 0.86);
-			vec3 calpestio = mix(polvere, verosimile, 0.4);
-			campo = mix(campo, mix(prato_maggese, calpestio, smoothstep(0.7, 0.85, chiazze) * 0.6), mg * 0.85);
+			vec3 dorato = vec3(0.36, 0.28, 0.09) * (0.9 + 0.2 * chiazze);
+			campo = mix(campo, dorato, 0.35 * rigoglio * (0.6 + 0.4 * chiazze));
 		}
 		verosimile = mix(verosimile, campo, uso.b * (1.0 - uso.g) * (1.0 - uso.a));
 	}
@@ -414,8 +416,7 @@ void fragment() {
 			float s = max(t.a - t.b, 0.0);
 			col = mix(base, pow(vec3(0.16, 0.43, 0.67), vec3(2.2)), clamp(0.08 + 0.55 * a + 0.25 * s, 0.0, 0.85));
 		} else if (modo == 2) {
-			// Fertilità: i campi stanchi rendono meno e si vedono più poveri (fino al -35%).
-			float f = t.r * (1.0 - 0.35 * clamp(texture(stanchezza_campi, UV).r, 0.0, 1.0));
+			float f = t.r;
 			col = mix(base, pow(mix(vec3(0.58, 0.45, 0.16), vec3(0.16, 0.55, 0.18), f), vec3(2.2)), 0.25 + 0.5 * f);
 		} else if (modo == 3) {
 			float r = t.g;
@@ -473,6 +474,24 @@ void fragment() {
 				float de = distance(pos_mondo.xz, e.xy);
 				float fe = max(fwidth(de), 1e-3);
 				col = mix(col, c_abitato, 0.85 * (1.0 - smoothstep(e.z - fe, e.z + fe, de)));
+			}
+		} else if (modo == 8) {
+			// Resa dei campi (revisione R.1, 16/12/2026): ogni campo del colore del suo livello,
+			// dal bruno del magro al verde pieno dell'ottimo; il resto della mappa schiarito.
+			col = mix(base, vec3(1.0), 0.45);
+			float lv = floor(texture(livelli_campi, (pos_mondo.xz + mezzo_pixel) / lato_livelli).r * 4.0 + 0.5);
+			if (lv > 0.5) {
+				vec3 c_lv = lv < 1.5 ? vec3(0.72, 0.45, 0.3) : (lv < 2.5 ? vec3(0.9, 0.76, 0.36) : (lv < 3.5 ? vec3(0.56, 0.72, 0.3) : vec3(0.18, 0.5, 0.2)));
+				col = mix(col, pow(c_lv, vec3(2.2)), 0.9 * clamp(uso.b * 1.5, 0.0, 1.0));
+			}
+		} else if (modo == 9) {
+			// Livello delle case (revisione R.1, 16/12/2026): ogni lotto con una casa del colore
+			// del suo livello, dal sabbia dell'umile al rosso scuro della ricca; il resto schiarito.
+			col = mix(base, vec3(1.0), 0.5);
+			float lc = floor(texture(livelli_case, pos_mondo.xz / lato_lotti).r * 4.0 + 0.5);
+			if (lc > 0.5) {
+				vec3 c_lc = lc < 1.5 ? vec3(0.86, 0.8, 0.66) : (lc < 2.5 ? vec3(0.93, 0.66, 0.36) : (lc < 3.5 ? vec3(0.78, 0.38, 0.17) : vec3(0.5, 0.13, 0.1)));
+				col = mix(col, pow(c_lc, vec3(2.2)), 0.9);
 			}
 		} else if (modo == 7) {
 			// Memoria del suolo: viola dove c'era il bosco (più chiaro dove ricresce), grigio scuro

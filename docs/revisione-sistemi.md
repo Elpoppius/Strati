@@ -78,7 +78,7 @@ Lo stesso principio per case e campi: **esistono, non si consumano, rendono e cr
 5. **Le carte dell'Antichità** riscritte con la stessa regola.
 Ogni passo si prova con le proiezioni e i giocatori "umani"; i traguardi del ritmo (`era-origini.md` § 9) restano.
 
-## 7. La voce R.1 nel dettaglio: il ciclo base dell'epoca 1 (P, 16/12/2026; Fede: "vai")
+## 7. La voce R.1 nel dettaglio: il ciclo base dell'epoca 1 (D, 16/12/2026: Fede ha confermato il dettaglio e risposto alle domande del § 7.6)
 Proposta di Claude, da confermare prima del codice. Parte da quello che il gioco fa già: molto c'è, va reso visibile e tolto il superfluo.
 
 ### 7.1 Strade
@@ -121,8 +121,15 @@ Proposta di Claude, da confermare prima del codice. Parte da quello che il gioco
 - Il calcolo della resa resta quello di oggi (meno la terra): cambiano la presentazione (livelli, scheda, mappa) e il letame locale.
 - I numeri del cibo vanno ritarati: togliere la terra alza la resa (la voce J.8 la abbassava del 5–25%). Prima le proiezioni (`divertimento.py`, `obiettivi.py`), poi i giocatori "umani"; i traguardi del ritmo restano.
 
-### 7.6 Domande per Fede
-1. **Selvaggina** al margine del bosco: si toglie o resta come condizione negativa del campo?
-2. **Livelli delle case:** quattro, come nella tabella? Il livello porta prestigio e attrattiva ma non più abitanti per casa?
-3. **Famiglie eminenti = case al livello 4:** si uniscono i due sistemi?
-4. **Strada tracciabile** direttamente dal giocatore dall'epoca 2?
+### 7.6 Risposte di Fede (16/12/2026, 11:01) — D
+1. **Selvaggina:** resta, come **condizione negativa** del campo (il campo al margine del bosco perde un livello finché la selvaggina c'è; la posta di caccia la tiene lontana).
+2. **Livelli delle case:** quattro; il livello dà prestigio e attrattiva, **non** più abitanti per casa (restano 5).
+3. **Famiglie eminenti = case al livello 4:** sì, i due sistemi coincidono.
+4. **Strada tracciabile** direttamente dal giocatore dall'epoca 2: sì.
+
+### 7.7 Fatto nel codice (16/12/2026; numeri di Claude, P)
+- **Campi:** tolti la terra, la fatica, il crollo, le politiche Il maggese e Le mandrie, il pannello Terra e le loro schede del tutorial. Il letame concima solo i campi entro 200 m da un pascolo o dal recinto del bestiame (`_campi_letame`, fino a +20% con un capo ogni quattro campi concimati); il granaio finito (del villaggio o comune) fa rendere +5% i campi entro 400 m (`_campi_granaio`). Livello del campo (`livello_campo`) dalle condizioni: terra buona, acqua, via, granaio, letame (+1 col limo, −1 al margine del bosco con la selvaggina oltre 0,2); fino a una magro, due discreto, tre buono, quattro ottimo. Scheda con un clic sul campo (`Partita.dati_campo`), mappa **Resa dei campi (9)**, campo disegnato dal suo livello (magro polveroso e a chiazze, buono e ottimo più dorati). Scheda del tutorial "La resa dei campi" alla tappa dei 60 abitanti.
+- **Case:** `livello_case`, `livello_possibile`, `condizioni_casa`, `_aggiorna_livelli_case`: si sale di un livello ogni 15 anni con le condizioni, si scende dopo 10 senza; con la legittimità sotto 35 non si sale. Livello 2: acqua (fiume, sorgente; nell'abitato anche il pozzo a 150 m) e via (sentiero, strada o centro entro 200 m); 3: luogo sacro o santuario entro 300 m e granaio entro 400; 4: una strada vicina e, nell'abitato, lo scambio o un'officina entro 300 m. Nell'abitato il livello 4 è delle famiglie eminenti: possono diventarlo solo le case che hanno tutto, poi le sceglie il prestigio (tetto di una su sei). Effetti: prestigio (+0,25 per livello sopra il primo), attrattiva (fino a +15), umore (+2 e +4 ai livelli 3 e 4, −3 a chi scende). Modelli: capanna tonda piccola → capanna tonda o casa lunga piccola → casa lunga media → casa lunga grande; nell'abitato casa su impalcato piccola → media → **grande** (modello nuovo, `casa_impalcato_grande` e `_b`). Riga Casa nella scheda della famiglia (livello, quando sale o scende, cosa le manca), mappa **Livello delle case (0)**, scheda del tutorial "Le case migliorano" alla tappa dei 100 abitanti.
+- **Servizi:** con granaio, granaio comune, luogo sacro, santuario, pozzo, scambio e officina il cerchio tratteggiato mostra il raggio, e le Conseguenze hanno la riga **Serve** ("nel raggio di 400 m: 12 case in più e 30 campi").
+- **Strade:** opzione **Strada** dello strumento Vie dall'epoca 2: il tracciato nasce già strada, anche sopra un sentiero, e costa 1 di legna ogni 40 m (`traccia_strada_da`); scheda del tutorial "Strade" con le tecnologie del metallo. Il grado intermedio (strada battuta) non è ancora disegnato.
+- **Prove:** 12 verifiche superate; 24 partite brevi: abitanti finali in media 949 contro 978 (−3%: chi non mette il pascolo vicino ai campi perde il letame), carestie e pause uguali; campi magri dal 0 al 77% secondo il sito e il giocatore, ottimi fino al 73%. Proiezioni del divertimento invariate (tolti dal calendario il rischio del crollo e i suoi rimedi, messe le case che salgono e la scelta di una strada o di un servizio). Partite lunghe fino al 700 a.C. (profili fede e genere, 12): abitanti finali +8% (2184→2356 e 2257→2442), **carestie dimezzate** (28,5→10,3 e 19,5→10,5), livello medio delle case alla fine fra 2,3 e 3,0. La divisione in eminenti e comuni scatta ancora all'inizio dell'epoca 2 (l'officina e le strade danno subito il livello 4 alle case migliori): resta la scelta di Fede già aperta in `todo.md`. Foto: `docs/immagini/r1-resa-campi-16-12.jpg`, `r1-livello-case-16-12.jpg`.

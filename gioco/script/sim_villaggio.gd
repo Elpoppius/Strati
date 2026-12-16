@@ -90,7 +90,7 @@ var bonus := {"anziani": 0.0, "famiglie": 0.0, "sacerdote": 0.0}
 ## con "aperta": il primo arrivo ferma il gioco una volta e la scelta diventa la regola.
 ## pericolo (scorrerie, decisione di Fede del 26/11/2026): cosa si fa ai segni di pericolo; si apre con
 ## i primi segni, che fermano il gioco una volta: la scelta di allora diventa la regola.
-var politiche := {"raccolto": "comune", "stranieri": "aperta", "affollati": "allargare", "pericolo": "avanti", "sorgenti": "caso", "maggese": "no", "mandria": "crescere"}
+var politiche := {"raccolto": "comune", "stranieri": "aperta", "affollati": "allargare", "pericolo": "avanti", "sorgenti": "caso"}
 const POLITICHE := {
 	"raccolto": ["comune", "famiglie"],
 	"stranieri": ["aperta", "caso", "chiusa"],
@@ -99,9 +99,6 @@ const POLITICHE := {
 	# Il presagio delle sorgenti come gli stranieri (Fede, 27/11/2026 sera, ripasso del ritmo): la
 	# prima volta si sceglie e la scelta diventa l'usanza; "caso" ferma il gioco ogni volta.
 	"sorgenti": ["razionare", "ignorare", "caso"],
-	# Il ciclo della terra (voce J.8, 03/12/2026): dalle terramare.
-	"maggese": ["no", "si"],
-	"mandria": ["crescere", "contenere"],
 }
 ## Ammodernamento tecnologico (decisione di Fede del 24/11/2026), nel blocco Gestione allo stesso
 ## livello delle politiche, diviso per settore: agricolo ora; viario, abitativo… più avanti. Attivo,
@@ -333,7 +330,7 @@ const TAPPE_EPOCA2 := [
 		"testo": ""},
 	{"nome": "Età del bronzo", "anno": -2300, "condizione": "", "anni_comunque": 0, "apre": ["santuario", "ponte", "approdo", "scambio"],
 		"testo": "Dalla valle arrivano bronzi migliori e mercanti più spesso; i villaggi vicini crescono e si cercano."},
-	{"nome": "Terramare", "anno": -1650, "condizione": "recinto", "anni_comunque": 300, "apre": ["recinto_bestiame", "maggese", "mandria"],
+	{"nome": "Terramare", "anno": -1650, "condizione": "recinto", "anni_comunque": 300, "apre": ["recinto_bestiame"],
 		"testo": "Gli abitati della pianura si chiudono dentro terrapieni e fossati, con le case fitte sugli impalcati e i campi tutto attorno."},
 	{"nome": "Età del ferro", "anno": -950, "condizione": "", "anni_comunque": 0, "apre": ["ferro"],
 		"testo": "Arriva il ferro, più duro e più facile da trovare del bronzo: armi nuove, e capi che si fanno seppellire con le loro."},
@@ -744,7 +741,7 @@ var gia_carestia := false
 ## La zona agricola è piena (niente avviso: lo dice la mappa; decisione di Fede del 25/11/2026).
 var zona_piena := false
 var stat := {"carestie": 0, "flessioni": 0, "piene": 0, "siccita": 0, "fondazioni": 0, "presagi_letti": 0, "presagi_totali": 0, "abbandoni": 0, "febbri": 0, "segni": 0, "scorrerie": 0, "case_bruciate": 0}
-var storia := {"pop": [], "cibo": [], "salute": [], "legittimita": [], "abbondanza": [], "legna": [], "capi": [], "terra": []}
+var storia := {"pop": [], "cibo": [], "salute": [], "legittimita": [], "abbondanza": [], "legna": [], "capi": []}
 ## Cronaca: [{anno, testo, tipo ("", "buono", "allarme")}], la più recente in testa.
 ## Scala delle parole (Fede, 27/11/2026 sera: "una crisi è qualcosa di impattante, non una flessione,
 ## seppur grave"; "anche le piene vanno gestite"): "allarme" e gli avvisi rossi solo per ciò che pesa
@@ -1047,8 +1044,6 @@ func passo_fatto(c: String) -> bool:
 			return scambio.x >= 0.0
 		"recinto_bestiame":
 			return recinto_bestiame.x >= 0.0
-		"maggese":
-			return politica("maggese") == "si"
 	return _guida_pronta.has(c)
 
 
@@ -1365,7 +1360,7 @@ func _resa_attesa(i: int) -> float:
 	# Le famiglie sanno quanto rende un campo al margine del bosco (la selvaggina lo rovina).
 	_aggiorna_campi_serviti()
 	var danni := 1.0 - 0.25 * selvaggina if _campi_al_bosco.has(i) else 1.0
-	return RESA_CAMPO * fert(i) * 0.95 * (0.85 + 0.15 * acqua_qualsiasi(i)) * resa_tecnica(tecnica_corrente) * danni * (1.0 + concime) / AREA_CELLA
+	return RESA_CAMPO * fert(i) * 0.95 * (0.85 + 0.15 * acqua_qualsiasi(i)) * resa_tecnica(tecnica_corrente) * danni * fattore_letame(i) * fattore_granaio(i) / AREA_CELLA
 
 
 ## Le famiglie dissodano nella zona agricola i campi che mancano per sfamarsi: tanti quanti ne
@@ -1387,9 +1382,10 @@ func _dissoda_zona() -> int:
 	var tec_a: float = resa_tecnica(tecnica_corrente)
 	var danno_bosco := 1.0 - 0.25 * selvaggina
 	var conc := 1.0 + concime
+	var gran := 1.0 + BONUS_GRANAIO
 	for i in campi:
 		var danni := danno_bosco if _campi_al_bosco.has(i) else 1.0
-		attesa += RESA_CAMPO * (fe[i] / 255.0 * 1.2) * 0.95 * (0.85 + 0.15 * (aq[i] / 255.0)) * tec_a * danni * conc / AREA_CELLA
+		attesa += RESA_CAMPO * (fe[i] / 255.0 * 1.2) * 0.95 * (0.85 + 0.15 * (aq[i] / 255.0)) * tec_a * danni * (conc if _campi_letame.has(i) else 1.0) * (gran if _campi_granaio.has(i) else 1.0) / AREA_CELLA
 	if misura_tempi:
 		_segna_tempo("dissoda: rese attese", _t_attese)
 	var _t_cand := Time.get_ticks_usec() if misura_tempi else 0
@@ -1591,6 +1587,51 @@ func traccia_sentiero_da(a: Vector2i, b: Vector2i) -> String:
 	return ""
 
 
+## Strada tracciata dal giocatore (revisione R.1, 16/12/2026; Fede: sì, dall'epoca 2): nasce già
+## strada, anche sopra un sentiero che c'è, e costa legna (COSTO_STRADA_PUNTO per punto da 40 m).
+## Prima dell'abitato le strade nascono solo dai sentieri più battuti.
+const COSTO_STRADA_PUNTO := 1.0
+
+
+func costo_strada(a: Vector2i, b: Vector2i) -> float:
+	return COSTO_STRADA_PUNTO * punti_tratto(a, b).size()
+
+
+func motivo_strada(a: Vector2i, b: Vector2i) -> String:
+	if epoca < 2:
+		return "Le strade si tracciano dall'abitato; prima nascono dai sentieri più battuti."
+	var m := motivo_sentiero(a, b)
+	if m != "" and m != "Il sentiero passa già da qui.":
+		return m
+	if strade.has(chiave_tratto([a, b])):
+		return "La strada c'è già."
+	var costo := costo_strada(a, b)
+	if legna < costo:
+		return "Una strada di %d m costa %d di legna (ne hai %d)." % [roundi(punti_tratto(a, b).size() * dati.metri_per_px), roundi(costo), floori(legna)]
+	return ""
+
+
+func traccia_strada_da(a: Vector2i, b: Vector2i) -> String:
+	var m := motivo_strada(a, b)
+	if m != "":
+		return m
+	var costo := costo_strada(a, b)
+	if motivo_sentiero(a, b) == "":
+		traccia_sentiero_da(a, b)
+	elif not tratti_sentiero.any(func(t: Array) -> bool: return chiave_tratto(t) == chiave_tratto([a, b])):
+		tratti_sentiero.append([a, b])
+	var k := chiave_tratto([a, b])
+	strade[k] = anno
+	anni_battuto[k] = ANNI_STRADA
+	for q in punti_tratto(a, b):
+		if sentieri.has(px(q)):
+			pixel_strada[px(q)] = true
+	legna -= costo
+	gia_strada = true
+	_scrivi("Si traccia una strada nuova: %d m, %d di legna." % [roundi(punti_tratto(a, b).size() * dati.metri_per_px), roundi(costo)])
+	return ""
+
+
 ## Prolunga la rete dal suo punto più vicino fino a `p` (come "Collega alla rete").
 func traccia_sentiero(p: Vector2i) -> String:
 	if not fondato:
@@ -1717,17 +1758,16 @@ func _pascola(lavorati: Dictionary) -> void:
 	var famiglie := politica("raccolto") == "famiglie"
 	# Ai segni di pericolo, con animali raccolti vicino alle case, la mandria non cresce.
 	var raccolti := in_allerta() and politica("pericolo") == "raccogliere"
-	# La mandria contenuta (voce J.8): i capi non superano una parte del pascolo.
-	if politica("mandria") == "contenere" and sbloccato("mandria") and capi > portata_capi * MANDRIA_CONTENUTA:
-		capi = maxf(portata_capi * MANDRIA_CONTENUTA, capi * 0.9)
-	elif capi < portata_capi and not raccolti:
+	if capi < portata_capi and not raccolti:
 		capi = minf(portata_capi, capi * (1.0 + (CRESCITA_CAPI_FAMIGLIE if famiglie else CRESCITA_CAPI)))
 	else:
 		# Più capi che erba (la zona si è ristretta): una parte si vende o si macella.
 		capi -= (capi - portata_capi) * 0.3
 	erba = clampf(1.0 - capi / maxf(portata_capi, 1.0), 0.0, 1.0)
 	cibo_animali = capi * cibo_per_capo()
-	concime = CONCIME_MASSIMO * clampf(capi / maxf(1.0, campi.size() * CAPI_PER_CAMPO), 0.0, 1.0)
+	# Il letame va ai campi vicini ai pascoli (revisione R.1): più capi per campo concimato, più resa.
+	_aggiorna_campi_serviti()
+	concime = CONCIME_MASSIMO * clampf(capi / maxf(1.0, _campi_letame.size() * CAPI_PER_CAMPO), 0.0, 1.0)
 	# Erosione: la mandria piena sui pendii della zona di pascolo.
 	var quota_pendii := float(in_pendio) / maxf(1.0, pascolo.size())
 	var prima := pascolo_eccessivo
@@ -1959,14 +1999,13 @@ func costruisci_santuario(punto: Vector2) -> String:
 # Ok di Fede del 03/12/2026 (10:20) al riepilogo di Claude; decisione di Fede del 01/12/2026: può
 # arrivare prima del 700 a.C., quando i casali sono entrati nel centro. Numeri di Claude (P).
 ## Dal ANNO_SOGLIA2, con QUOTA_SOGLIA2 delle famiglie dei casali entrate e almeno ABITANTI_SOGLIA2
-## abitanti (mai nei ANNI_DOPO_CROLLO anni dopo un crollo), o comunque al 700 a.C.: il dilemma "a chi
+## abitanti, o comunque al 700 a.C.: il dilemma "a chi
 ## dare la cittadinanza?" (scelta che ferma il gioco). Dalla risposta e dal governo di oggi nasce la
 ## forma della città-stato (era-antichita.md § 4, decisa il 26/11): Assemblea dei cittadini,
 ## Consiglio delle grandi famiglie o Capo sacro della città. Poi il riepilogo e la fine del prototipo.
 const ANNO_SOGLIA2 := -900
 const QUOTA_SOGLIA2 := 0.85
 const ABITANTI_SOGLIA2 := 800.0
-const ANNI_DOPO_CROLLO := 100
 var presagi_soglia2 := 0
 var soglia2_chiesta := false
 var cittadinanza := ""         # "tutti", "antichi", "grandi"
@@ -1974,7 +2013,7 @@ var governo_citta := ""
 
 
 func soglia2_pronta() -> bool:
-	return epoca == 2 and anno >= ANNO_SOGLIA2 and quota_sinecismo() >= QUOTA_SOGLIA2 and pop >= ABITANTI_SOGLIA2 and anno - anno_crollo >= ANNI_DOPO_CROLLO
+	return epoca == 2 and anno >= ANNO_SOGLIA2 and quota_sinecismo() >= QUOTA_SOGLIA2 and pop >= ABITANTI_SOGLIA2
 
 
 func _prova_soglia2() -> void:
@@ -2130,161 +2169,315 @@ func _applica_unione(o: String) -> void:
 	_scrivi("Le famiglie degli abitati vicini arrivano con le loro cose e i loro dèi: l'abitato si unisce, e comincia a sembrare una città.", "buono")
 
 
-# ---------- il ciclo della terra e il crollo (voce J.8, 03/12/2026) ----------
-# Ok di Fede del 03/12/2026 (08:34) al riepilogo di Claude; deciso il 25/11/2026 (era-origini.md):
-# il crollo quando il ciclo della terra va oltre il limite, come per le terramare. Numeri di Claude (P).
-## La terra (0–100), dalle terramare: scende con i campi stanchi (`fatica_campi`: i campi arati
-## coltivati senza riposo), il bosco sparito dal contado (`bosco_perso`, senza risemina) e i pascoli
-## consumati (`fatica_pascoli`: troppi capi). Sotto 60 i raccolti calano un poco, sotto 40 di più e
-## qualche famiglia parte; dal 1200 a.C., sotto 25 per ANNI_CROLLO anni, l'abitato crolla.
-## Rimedi: la politica del maggese (un terzo dei campi a riposo), la risemina del bosco, la politica
-## della mandria (contenere i capi).
-const FATICA_ARATRO := 0.004       # all'anno, con tutti i campi arati
-const RIPOSO_MAGGESE := 0.008      # all'anno, con il maggese
-const RIPOSO_NATURALE := 0.001
-const RACCOLTO_MAGGESE := 0.85
-const PESO_CAMPI := 0.45
-const PESO_BOSCO := 0.35
-const PESO_PASCOLI := 0.2
-const TERRA_STANCA := 60.0
-const TERRA_SEGNI := 40.0
-const TERRA_CROLLO := 25.0
-const ANNI_CROLLO := 30
-const ANNO_CROLLO_POSSIBILE := -1200
-const MANDRIA_CONTENUTA := 0.6     # parte della portata del pascolo
-var fatica_campi := 0.0
-var fatica_pascoli := 0.0
-var bosco_perso := 0.0
-var terra := 100.0
-var anni_terra_bassa := 0
-var avviso_terra := 0              # l'ultima soglia avvisata (0, 60, 40, 25)
-var crolli := 0
-var anno_crollo := -100000
-var prova_bosco := -1.0  # solo per le verifiche
+# ---------- le condizioni dei campi (revisione R.1, 16/12/2026) ----------
+# Decisione di Fede del 16/12/2026: "il campo esiste, non si stanca, e rende in base alle condizioni
+# (come il miglioramento delle case)". Tolti la terra che si stanca, il maggese, le mandrie
+# contenute e il crollo della voce J.8. La selvaggina resta come condizione negativa (Fede, 11:01).
+# Dettaglio in docs/revisione-sistemi.md § 7.2; numeri di Claude (P).
+## Il letame è di chi sta vicino: concima i campi entro circa RAGGIO_LETAME_PX punti (200 m) da un
+## pascolo o dal recinto del bestiame (prima era un bonus uguale per tutti i campi).
+const RAGGIO_LETAME_PX := 5
+## Il granaio a portata: i campi entro RAGGIO_GRANAIO_CAMPI dal granaio (del villaggio o comune)
+## rendono un poco di più (meno strada con i covoni).
+const RAGGIO_GRANAIO_CAMPI := 400.0
+const BONUS_GRANAIO := 0.05
+## Livelli di resa, dalle condizioni che il campo ha (si leggono nella sua scheda): una per la terra
+## buona, l'acqua, la via, il granaio e il letame; il limo ne aggiunge una, la selvaggina al margine
+## del bosco ne toglie una. Fino a una magro, due discreto, tre buono, quattro o più ottimo. La resa
+## vera segue le stesse condizioni, con i loro pesi.
+const NOMI_LIVELLO_CAMPO := ["", "magro", "discreto", "buono", "ottimo"]
+var _campi_letame := {}
+var _campi_granaio := {}
 
 
-func ciclo_terra_attivo() -> bool:
-	return epoca >= 2 and tappa_epoca2 >= 2
-
-
-## Il fattore del raccolto per la terra e per il maggese.
-func fattore_terra() -> float:
-	var f := 1.0
-	if ciclo_terra_attivo():
-		if terra < TERRA_SEGNI:
-			f *= 0.85
-		elif terra < TERRA_STANCA:
-			f *= 0.95
-	if politica("maggese") == "si" and sbloccato("maggese"):
-		f *= RACCOLTO_MAGGESE
-	return f
-
-
-## Parte del bosco originario del contado che oggi manca (0–1).
-func _misura_bosco_perso() -> float:
-	var c := centro
-	var r := raggio_campi()
-	var c_w := mondo_di_px(c)
-	var raggio := raggio_contado()
-	var c_tot := 0
-	var c_via := 0
-	for y in range(maxi(0, c.y - r), mini(n, c.y + r + 1)):
-		for x in range(maxi(0, c.x - r), mini(n, c.x + r + 1)):
-			var p := Vector2i(x, y)
-			if mondo_di_px(p).distance_to(c_w) > raggio:
-				continue
-			var i := px(p)
-			if not bosco_presente.call(i):
-				continue
-			c_tot += 1
-			if not bosco_in_piedi(i):
-				c_via += 1
-	return float(c_via) / float(c_tot) if c_tot > 0 else 0.0
-
-
-func _lavora_terra() -> void:
-	if not ciclo_terra_attivo():
+## I campi concimati dal letame e quelli a portata del granaio (da _aggiorna_campi_serviti).
+func _aggiorna_letame_granaio() -> void:
+	_campi_letame = {}
+	_campi_granaio = {}
+	if campi.is_empty():
 		return
-	# Campi: si stancano con l'aratro, riposano con il maggese.
-	var arati := 0
+	var granai: Array[Vector2] = []
+	if granaio_pronto():
+		granai.append(granaio)
+	if granaio_comune_pronto():
+		granai.append(granaio_comune)
+	if not granai.is_empty():
+		for i in campi:
+			var w := mondo_di_px(px_di(i))
+			for g in granai:
+				if w.distance_to(g) <= RAGGIO_GRANAIO_CAMPI:
+					_campi_granaio[i] = true
+					break
+	var fonti := {}
+	for i in pascolo:
+		fonti[i] = true
+	if recinto_bestiame.x >= 0.0:
+		fonti[px(px_da_mondo(recinto_bestiame.x, recinto_bestiame.y))] = true
+	if fonti.is_empty():
+		return
+	# Come per i campi al bosco: una tabella cumulata sul riquadro dei campi, quattro letture a campo.
+	var r := RAGGIO_LETAME_PX
+	var a := Vector2i(n, n)
+	var b := Vector2i(-1, -1)
 	for i in campi:
-		if tecnica_campo(i) >= 1:
-			arati += 1
-	var quota_arati := float(arati) / float(campi.size()) if not campi.is_empty() else 0.0
-	var maggese := politica("maggese") == "si"
-	fatica_campi = clampf(fatica_campi + FATICA_ARATRO * quota_arati - (RIPOSO_MAGGESE if maggese else 0.0) - RIPOSO_NATURALE, 0.0, 1.0)
-	# Pascoli: troppi capi li consumano.
-	var carico := capi / maxf(1.0, portata_capi)
-	fatica_pascoli = clampf(fatica_pascoli + (0.01 if carico > 0.9 else -0.01), 0.0, 1.0)
-	# Bosco: ogni dieci anni (le verifiche lo fissano con `prova_bosco`).
-	if prova_bosco >= 0.0:
-		bosco_perso = prova_bosco
-	elif (anno - ANNO_INIZIO) % 10 == 0:
-		bosco_perso = _misura_bosco_perso()
-	terra = clampf(100.0 * (1.0 - PESO_CAMPI * fatica_campi - PESO_BOSCO * bosco_perso - PESO_PASCOLI * fatica_pascoli), 0.0, 100.0)
-	# Gli avvisi, senza pause, una volta per soglia (tornano se la terra si riprende e ricade).
-	var soglia := 0
-	if terra < TERRA_CROLLO and anno >= ANNO_CROLLO_POSSIBILE:
-		soglia = 25
-	elif terra < TERRA_SEGNI:
-		soglia = 40
-	elif terra < TERRA_STANCA:
-		soglia = 60
-	if soglia != 0 and (avviso_terra == 0 or soglia < avviso_terra):
-		match soglia:
-			60:
-				_scrivi("La terra si stanca: i campi rendono meno, il bosco è lontano, i pascoli sono pelati.", "allarme")
-				_notifica("La terra si stanca: raccolti un po' più magri. Maggese, risemina, meno capi.", true)
-			40:
-				_scrivi("Segni di crollo: i raccolti calano, qualche famiglia parte per terre nuove.", "allarme")
-				_notifica("Segni di crollo: la terra non regge. Guarda Gestione › Cibo e risorse.", true)
-			25:
-				_scrivi("Il crollo è vicino: se la terra non si riprende, l'abitato non reggerà.", "allarme")
-				_notifica("Il crollo è vicino: la terra è allo stremo.", true)
-		tutorial(["terra"], "La terra")
-		avviso_terra = soglia
-	elif terra >= TERRA_STANCA + 5.0:
-		avviso_terra = 0
-	# Sotto i segni di crollo qualche famiglia parte.
-	if terra < TERRA_SEGNI:
-		pop -= pop * 0.003
-	# Il crollo.
-	if terra < TERRA_CROLLO and anno >= ANNO_CROLLO_POSSIBILE:
-		anni_terra_bassa += 1
-		if anni_terra_bassa >= ANNI_CROLLO:
-			_crollo()
+		var p := px_di(i)
+		a = Vector2i(mini(a.x, p.x), mini(a.y, p.y))
+		b = Vector2i(maxi(b.x, p.x), maxi(b.y, p.y))
+	a = Vector2i(maxi(a.x - r, 0), maxi(a.y - r, 0))
+	b = Vector2i(mini(b.x + r, n - 1), mini(b.y + r, n - 1))
+	var w := b.x - a.x + 1
+	var h := b.y - a.y + 1
+	var somme := PackedInt32Array()
+	somme.resize((w + 1) * (h + 1))
+	for y in h:
+		var riga := 0
+		for x in w:
+			if fonti.has((a.y + y) * n + a.x + x):
+				riga += 1
+			somme[(y + 1) * (w + 1) + x + 1] = somme[y * (w + 1) + x + 1] + riga
+	for i in campi:
+		var p := px_di(i) - a
+		var x0 := maxi(p.x - r, 0)
+		var y0 := maxi(p.y - r, 0)
+		var x1 := mini(p.x + r, w - 1) + 1
+		var y1 := mini(p.y + r, h - 1) + 1
+		if somme[y1 * (w + 1) + x1] - somme[y0 * (w + 1) + x1] - somme[y1 * (w + 1) + x0] + somme[y0 * (w + 1) + x0] > 0:
+			_campi_letame[i] = true
+
+
+## Resa di un campo in un anno normale (senza clima, piene, siccità e politiche): dice il livello.
+func resa_normale(i: int) -> float:
+	_aggiorna_campi_serviti()
+	var vie := 1.0 + (BONUS_STRADA if _campi_strada.has(i) else (BONUS_SENTIERO if _campi_serviti.has(i) else 0.0))
+	var danni := 1.0 - 0.25 * selvaggina if _campi_al_bosco.has(i) else 1.0
+	return RESA_CAMPO * fert(i) * (0.85 + 0.15 * acqua_qualsiasi(i)) * (BONUS_LIMO if limo.has(i) else 1.0) \
+		* fattore_letame(i) * fattore_granaio(i) * resa_tecnica(tecnica_campo(i)) * vie * danni / AREA_CELLA
+
+
+func fattore_letame(i: int) -> float:
+	return 1.0 + concime if _campi_letame.has(i) else 1.0
+
+
+func fattore_granaio(i: int) -> float:
+	return 1.0 + BONUS_GRANAIO if _campi_granaio.has(i) else 1.0
+
+
+## Livello di resa di un campo: 1 magro, 2 discreto, 3 buono, 4 ottimo.
+func livello_campo(i: int) -> int:
+	_aggiorna_campi_serviti()
+	var punti := 0
+	if fert(i) >= 0.75:
+		punti += 1
+	if acqua_qualsiasi(i) >= 0.5:
+		punti += 1
+	if _campi_serviti.has(i) or _campi_strada.has(i):
+		punti += 1
+	if _campi_granaio.has(i):
+		punti += 1
+	if _campi_letame.has(i) and concime > 0.005:
+		punti += 1
+	if limo.has(i):
+		punti += 1
+	if _campi_al_bosco.has(i) and selvaggina > 0.2:
+		punti -= 1
+	return clampi(punti, 1, 4)
+
+
+## Quanti campi (in percentuale) sono al livello `lv` (per le prove e la lettura).
+func quota_campi_livello(lv: int) -> int:
+	if campi.is_empty():
+		return 0
+	var k := 0
+	for i in campi:
+		if livello_campo(i) == lv:
+			k += 1
+	return roundi(100.0 * k / campi.size())
+
+
+## Le condizioni di un campo, per la scheda: [nome, true/false/null (solo informazione), testo].
+func condizioni_campo(i: int) -> Array:
+	_aggiorna_campi_serviti()
+	var out: Array = []
+	var f := fert(i)
+	out.append(["Suolo", f >= 0.75, "terra grassa" if f >= 1.0 else ("terra buona" if f >= 0.75 else "terra magra")])
+	var aq := acqua_qualsiasi(i)
+	out.append(["Acqua", aq >= 0.5, "acqua vicina" if aq >= 0.5 else "lontano dall'acqua"])
+	if _campi_strada.has(i):
+		out.append(["Via", true, "lungo una strada"])
+	elif _campi_serviti.has(i):
+		out.append(["Via", true, "vicino a un sentiero o al villaggio"])
 	else:
-		anni_terra_bassa = 0
+		out.append(["Via", false, "nessun sentiero vicino"])
+	out.append(["Granaio", _campi_granaio.has(i), "il granaio è a portata" if _campi_granaio.has(i) else ("granaio lontano" if granaio.x >= 0.0 or granaio_comune.x >= 0.0 else "nessun granaio")])
+	if sbloccato("pascolo"):
+		if _campi_letame.has(i):
+			out.append(["Letame", concime > 0.005, "letame dal pascolo vicino (+%d%%)" % roundi(concime * 100.0) if concime > 0.005 else "pascolo vicino, ma senza animali"])
+		else:
+			out.append(["Letame", false, "nessun pascolo vicino"])
+	if _campi_al_bosco.has(i):
+		if selvaggina > 0.2:
+			out.append(["Bosco", false, "al margine del bosco: la selvaggina rovina il raccolto (−%d%%)" % roundi(25.0 * selvaggina)])
+		else:
+			out.append(["Bosco", true, "al margine del bosco, ma la caccia tiene lontana la selvaggina"])
+	if limo.has(i):
+		out.append(["Limo", true, "il limo della piena l'ha ingrassato"])
+	out.append(["Tecnica", null, String(TECNICHE[clampi(tecnica_campo(i), 0, TECNICHE.size() - 1)])])
+	return out
 
 
-## L'abitato crolla: restano un terzo degli abitanti, sparsi nei casali; le case dentro il recinto
-## diventano rovine sepolte; la terra si riprende piano. La partita continua.
-func _crollo() -> void:
-	crolli += 1
-	anno_crollo = anno
-	anni_terra_bassa = 0
-	pop = maxf(30.0, pop / 3.0)
-	cibo *= 0.3
-	capi *= 0.3
-	posti_zona = 0.0
-	posti_attratti = 0.0
-	casali_entrati = {}
-	casale_in_attesa = -1
-	strati_abitato += 1
-	for l in case.duplicate():
-		if dentro_recinto(centro_lotto(l)):
-			case.erase(l)
-			macerie[l] = ANNI_MACERIE * 5
-	# I campi abbandonati riposano, i pascoli ricrescono.
-	fatica_campi *= 0.5
-	fatica_pascoli = 0.0
-	avviso_terra = 0
-	_scrivi("Il crollo: in pochi decenni l'abitato si svuota. Chi resta torna nei casali; le case dentro il recinto cadono e la terra le copre. Un giorno qualcuno ci scaverà sopra.", "brutto")
-	_decidi("crollo", "%s: il crollo" % anno_testo(anno),
-		"La terra non reggeva più: campi stanchi, bosco sparito, pascoli pelati. L'abitato si è svuotato; restano %d abitanti, sparsi nei casali. Le rovine resteranno sotto terra.\nSi riparte da qui: la terra si riprende piano, e la memoria del crollo insegna a risparmiarla." % roundi(pop),
-		[{"id": "ok", "testo": "Ricominciare dai casali", "nota": ""}])
-	tutorial(["crollo"], "Il crollo")
-	disponi_case()
+# ---------- case con i livelli (revisione R.1, 16/12/2026) ----------
+# Decisioni di Fede del 16/12/2026 (11:01): quattro livelli; il livello dà prestigio e attrattiva, non
+# più abitanti (restano ABITANTI_PER_CASA); nell'epoca 2 le famiglie eminenti sono le case al livello
+# 4. Condizioni e anni di Claude (P), docs/revisione-sistemi.md § 7.3:
+## 2: acqua vicina (fiume o sorgente; dall'epoca 2 anche un pozzo) e una via (sentiero, strada o
+##    il centro del villaggio);
+## 3: in più il luogo sacro (o il santuario) e il granaio a portata;
+## 4: in più una strada vicina e, nell'epoca 2, un servizio (lo scambio o un'officina); nell'epoca 2 il
+##    livello 4 è delle famiglie eminenti (le sceglie il prestigio, fra le case che hanno tutto).
+## Con le condizioni una casa sale di un livello ogni ANNI_SALITA anni; senza, scende dopo
+## ANNI_DISCESA. Con il consenso basso (legittimità sotto LEGITTIMITA_FERMA) le case non salgono.
+const RAGGIO_SACRO_CASE := 300.0
+const RAGGIO_GRANAIO_CASE := 400.0
+const RAGGIO_SERVIZIO_CASE := 300.0
+const ANNI_SALITA := 15
+const ANNI_DISCESA := 10
+const LEGITTIMITA_FERMA := 35.0
+const NOMI_LIVELLO_CASA := ["", "umile", "modesta", "agiata", "ricca"]
+var livello_case := {}  # lotto -> livello 1–4 (manca: 1)
+var _anni_verso := {}   # lotto -> anni con le condizioni per salire (+) o senza quelle del livello (−)
+
+
+func livello_casa(l: Vector2i) -> int:
+	return int(livello_case.get(l, 1))
+
+
+## Nome del livello di una casa (nell'epoca 2 il livello 4 è delle famiglie eminenti).
+func nome_livello_casa(l: Vector2i) -> String:
+	var lv := livello_casa(l)
+	return "eminente" if lv == 4 and epoca >= 2 else String(NOMI_LIVELLO_CASA[lv])
+
+
+## Le condizioni di una casa: [nome, presente, testo, livello a cui serve].
+func condizioni_casa(l: Vector2i) -> Array:
+	_aggiorna_campi_serviti()
+	var w := centro_lotto(l)
+	var p := px_da_mondo(w.x, w.y)
+	var i := px(p)
+	var out: Array = []
+	var acqua := acqua_qualsiasi(i) >= 0.5
+	var testo_acqua := "fiume o sorgente vicini"
+	if not acqua and epoca >= 2:
+		for e in pozzi_pronti():
+			if (e["punto"] as Vector2).distance_to(w) <= RAGGIO_POZZO:
+				acqua = true
+				testo_acqua = "un pozzo vicino"
+				break
+	out.append(["Acqua", acqua, testo_acqua if acqua else ("lontano dall'acqua (un pozzo la porta)" if epoca >= 2 else "lontano dall'acqua"), 2])
+	var via := w.distance_to(mondo_di_px(centro)) <= 200.0 or _fascia_sentieri.has(i) or _fascia_strade.has(i)
+	out.append(["Via", via, "un sentiero o il centro vicini" if via else "nessun sentiero vicino", 2])
+	var sacro := luogo_sacro_pronto() and w.distance_to(luogo_sacro) <= RAGGIO_SACRO_CASE
+	out.append(["Sacro", sacro, ("il santuario vicino" if santuario_pronto() else "il luogo sacro vicino") if sacro else ("luogo sacro lontano" if luogo_sacro_pronto() else "nessun luogo sacro"), 3])
+	var gran := (granaio_pronto() and w.distance_to(granaio) <= RAGGIO_GRANAIO_CASE) or (granaio_comune_pronto() and w.distance_to(granaio_comune) <= RAGGIO_GRANAIO_CASE)
+	out.append(["Granaio", gran, "il granaio a portata" if gran else ("granaio lontano" if granaio.x >= 0.0 or granaio_comune.x >= 0.0 else "nessun granaio"), 3])
+	var strada := _fascia_strade.has(i)
+	out.append(["Strada", strada, "una strada vicina" if strada else "nessuna strada vicina", 4])
+	if epoca >= 2:
+		var serv := scambio_pronto() and w.distance_to(scambio) <= RAGGIO_SERVIZIO_CASE
+		if not serv:
+			for e in officine_pronte():
+				if (e["punto"] as Vector2).distance_to(w) <= RAGGIO_SERVIZIO_CASE:
+					serv = true
+					break
+		out.append(["Servizi", serv, "lo scambio o un'officina vicini" if serv else "né scambio né officina vicini", 4])
+	return out
+
+
+## Il livello che una casa può raggiungere con le condizioni che ha (1–4): come condizioni_casa,
+## senza i testi e fermandosi alla prima che manca (si chiama per ogni casa ogni anno).
+func livello_possibile(l: Vector2i) -> int:
+	_aggiorna_campi_serviti()
+	var w := centro_lotto(l)
+	var i := px(px_da_mondo(w.x, w.y))
+	var acqua := acqua_qualsiasi(i) >= 0.5
+	if not acqua and epoca >= 2:
+		for e in pozzi_pronti():
+			if (e["punto"] as Vector2).distance_to(w) <= RAGGIO_POZZO:
+				acqua = true
+				break
+	if not acqua or not (w.distance_to(mondo_di_px(centro)) <= 200.0 or _fascia_sentieri.has(i) or _fascia_strade.has(i)):
+		return 1
+	if not (luogo_sacro_pronto() and w.distance_to(luogo_sacro) <= RAGGIO_SACRO_CASE):
+		return 2
+	if not ((granaio_pronto() and w.distance_to(granaio) <= RAGGIO_GRANAIO_CASE) or (granaio_comune_pronto() and w.distance_to(granaio_comune) <= RAGGIO_GRANAIO_CASE)):
+		return 2
+	if not _fascia_strade.has(i):
+		return 3
+	if epoca >= 2:
+		if scambio_pronto() and w.distance_to(scambio) <= RAGGIO_SERVIZIO_CASE:
+			return 4
+		for e in officine_pronte():
+			if (e["punto"] as Vector2).distance_to(w) <= RAGGIO_SERVIZIO_CASE:
+				return 4
+		return 3
+	return 4
+
+
+## Ogni anno le case salgono e scendono verso il livello delle loro condizioni.
+func _aggiorna_livelli_case() -> void:
+	var ferma := legittimita < LEGITTIMITA_FERMA
+	var nuovo := {}
+	var verso := {}
+	for l in case:
+		var lv := int(livello_case.get(l, 1))
+		var meta := livello_possibile(l)
+		if epoca >= 2:
+			# Il livello 4 è delle famiglie eminenti (Fede, 16/12/2026): l'hanno subito, e chi
+			# perde il rango torna al 3.
+			if eminenti.has(l):
+				nuovo[l] = 4
+				continue
+			meta = mini(meta, 3)
+			if lv > 3:
+				lv = 3
+		var k := int(_anni_verso.get(l, 0))
+		if meta > lv:
+			k = 0 if ferma else maxi(k, 0) + 1
+			if k >= ANNI_SALITA:
+				lv += 1
+				k = 0
+		elif meta < lv:
+			k = mini(k, 0) - 1
+			if k <= -ANNI_DISCESA:
+				lv -= 1
+				k = 0
+		else:
+			k = 0
+		nuovo[l] = lv
+		if k != 0:
+			verso[l] = k
+	livello_case = nuovo
+	_anni_verso = verso
+
+
+## Media dei livelli delle case (1–4).
+func livello_medio_case() -> float:
+	if case.is_empty():
+		return 1.0
+	var t := 0
+	for l in case:
+		t += livello_casa(l)
+	return float(t) / case.size()
+
+
+## Quante case (in percentuale) sono al livello `lv`.
+func quota_case_livello(lv: int) -> int:
+	if case.is_empty():
+		return 0
+	var k := 0
+	for l in case:
+		if livello_casa(l) == lv:
+			k += 1
+	return roundi(100.0 * k / case.size())
 
 
 # ---------- terramare: recinto del bestiame, campi a strisce, suolo che sale (voce J.7, 02/12/2026) ----------
@@ -2295,8 +2488,7 @@ func _crollo() -> void:
 const COSTO_RECINTO_BESTIAME := 60.0
 const ANNI_CANTIERE_RECINTO_BESTIAME := 5
 const CAPI_RECINTO_BESTIAME := 30.0
-## Campi a strisce: dalle terramare i campi arati rendono un decimo in più (la terra che si stanca
-## prima entra con il ciclo della terra, voce J.8).
+## Campi a strisce: dalle terramare i campi arati rendono un decimo in più.
 const STRISCE_TERRAMARE := 1.1
 ## Il suolo che sale: ogni ANNI_STRATO anni, dalle terramare, le case dentro il recinto si rifanno sul
 ## posto e il suolo sale di ALTEZZA_STRATO (il primo strato del sottosuolo). Costa un po' di legna;
@@ -2868,14 +3060,6 @@ func _azzera_scorrerie() -> void:
 	anno_unione = 0
 	unioni = 0
 	unioni_chieste = 0
-	fatica_campi = 0.0
-	fatica_pascoli = 0.0
-	bosco_perso = 0.0
-	terra = 100.0
-	anni_terra_bassa = 0
-	avviso_terra = 0
-	crolli = 0
-	anno_crollo = -100000
 	recinto_bestiame = Vector2(-1, -1)
 	cantiere_recinto_bestiame = 0
 	strati_abitato = 0
@@ -3450,6 +3634,8 @@ func attrattiva() -> float:
 		v += 10.0
 	if primo_governo == "Consiglio dei clan":
 		v += 10.0
+	# Le case che salgono di livello (revisione R.1): fino a 15 punti.
+	v += 15.0 * (livello_medio_case() - 1.0) / 3.0
 	if salute < 60.0:
 		v -= 10.0
 	if comuni_svogliate():
@@ -5474,7 +5660,7 @@ var _serviti_fermi := false
 func _aggiorna_campi_serviti() -> void:
 	if _serviti_fermi:
 		return
-	var firma := hash([campi.hash(), sentieri.hash(), centro, _anni_risorse, pixel_strada.size(), oltre_guado().size(), _firma_guadi])
+	var firma := hash([campi.hash(), sentieri.hash(), centro, _anni_risorse, pixel_strada.size(), oltre_guado().size(), _firma_guadi, pascolo.size(), granaio, granaio_comune, recinto_bestiame, granaio_pronto(), granaio_comune_pronto()])
 	if firma == _firma_serviti:
 		return
 	_firma_serviti = firma
@@ -5552,6 +5738,7 @@ func _aggiorna_campi_serviti() -> void:
 			var y1 := mini(p.y + 2, h - 1) + 1
 			if somme[y1 * (w + 1) + x1] - somme[y0 * (w + 1) + x1] - somme[y1 * (w + 1) + x0] + somme[y0 * (w + 1) + x0] > 0:
 				_campi_al_bosco[i] = true
+	_aggiorna_letame_granaio()
 
 
 func servito(i: int) -> bool:
@@ -5768,6 +5955,9 @@ func _aggiorna_tappa() -> void:
 		var schede: Array = t["apre"].duplicate()
 		if "raccolto" in t["apre"]:
 			schede.append("rapporti")
+			schede.append("resa_campi")
+		if "luogo_sacro" in t["apre"]:
+			schede.append("livelli_case")
 		tutorial(schede, "%s (%d abitanti)" % [t["nome"], t["abitanti"]])
 
 
@@ -5804,14 +5994,6 @@ func imposta_politica(id: String, valore: String) -> bool:
 			_scrivi("Gli anziani decidono: le sorgenti basse non fanno paura.")
 		"sorgenti:caso":
 			_scrivi("Gli anziani decideranno ogni volta che le sorgenti calano.")
-		"maggese:si":
-			_scrivi("Si decide il maggese: ogni anno un terzo dei campi riposa.")
-		"maggese:no":
-			_scrivi("Si torna a seminare tutti i campi, ogni anno.")
-		"mandria:contenere":
-			_scrivi("Si decide di contenere le mandrie: i pascoli devono riprendersi.")
-		"mandria:crescere":
-			_scrivi("Le mandrie possono crescere quanto il pascolo permette.")
 		"pericolo:avanti":
 			_scrivi("Gli anziani decidono: ai segni di pericolo si va avanti come sempre.")
 		"pericolo:raccogliere":
@@ -5899,7 +6081,7 @@ func _applica_scelta(tipo: String, o: String, d := {}) -> void:
 		"nuove_tecnologie":
 			tutorial_attivi = o == "si"
 			# Le tecnologie di una tappa dell'abitato (01/12/2026) o quelle del metallo.
-			var chiavi: Array = d.get("chiavi", ["fabbro", "aratro", "risemina", "identita"])
+			var chiavi: Array = d.get("chiavi", ["fabbro", "aratro", "risemina", "identita", "strade_tracciate"])
 			if o == "si" or not d.has("chiavi"):
 				tutorial(chiavi, String(d.get("tappa", "Il metallo")))
 			else:
@@ -6080,7 +6262,6 @@ func passo() -> void:
 	_lavora_vie_bronzo()
 	_lavora_capo()
 	_lavora_terramare()
-	_lavora_terra()
 	_lavora_ferro()
 	if cantiere_torre > 0:
 		cantiere_torre -= 1
@@ -6138,6 +6319,7 @@ func passo() -> void:
 	var conc_r := 1.0 + concime
 	var sapere := 1.08 if anni_sapere > 0 else 1.0
 	var danno_b := 1.0 - 0.25 * selvaggina
+	var gran_r := 1.0 + BONUS_GRANAIO
 	for k in ordinati.size():
 		var i: int = ordinati[k]
 		var r := 0.0
@@ -6149,8 +6331,8 @@ func passo() -> void:
 				fattore = clima * (0.85 + 0.15 * (aq_s[i] / 255.0))
 			var vie := 1.0 + (BONUS_STRADA if _campi_strada.has(i) else (BONUS_SENTIERO if _campi_serviti.has(i) else 0.0))
 			var danni := danno_b if _campi_al_bosco.has(i) else 1.0
-			r = RESA_CAMPO * (fe_r[i] / 255.0 * 1.2) * fattore * fam * (BONUS_LIMO if limo.has(i) else 1.0) * conc_r \
-				* sapere * resa_tecnica(_tecnica_campi.get(i, 0)) * vie * danni / AREA_CELLA
+			r = RESA_CAMPO * (fe_r[i] / 255.0 * 1.2) * fattore * fam * (BONUS_LIMO if limo.has(i) else 1.0) * (conc_r if _campi_letame.has(i) else 1.0) \
+				* (gran_r if _campi_granaio.has(i) else 1.0) * sapere * resa_tecnica(_tecnica_campi.get(i, 0)) * vie * danni / AREA_CELLA
 		raccolto_potenziale += r
 		var fatica: float = BRACCIA_TECNICA[tecnica_campo(i)]
 		if lavoro_campi >= fatica:
@@ -6163,7 +6345,6 @@ func passo() -> void:
 	raccolto *= 1.0 + BONUS_CAMPI * attrezzi * fattore_attrezzi_ferro()
 	if difesa_scelta == "insieme":
 		raccolto *= RACCOLTO_INSIEME  # i turni di guardia (voce J.6)
-	raccolto *= fattore_terra()  # la terra stanca e il maggese (voce J.8)
 	ultimo_raccolto = raccolto
 	ultimi_lavorati = n_lavorati
 	if misura_tempi:
@@ -6337,6 +6518,7 @@ func passo() -> void:
 		_segna_tempo("disponi_case", _t_disponi_case)
 	var _t_aggiorna_prestigio := Time.get_ticks_usec() if misura_tempi else 0
 	_aggiorna_prestigio()
+	_aggiorna_livelli_case()
 	if misura_tempi:
 		_segna_tempo("aggiorna_prestigio", _t_aggiorna_prestigio)
 	# Villaggio affollato (dal 25/11/2026 una politica, non una pausa): quando mancano case per più
@@ -6364,9 +6546,9 @@ func passo() -> void:
 		_scrivi("Il villaggio si divide: molte famiglie se ne vanno.", "allarme")
 	if pop < 6.0:
 		_abbandona()
-	for k in ["pop", "cibo", "salute", "legittimita", "abbondanza", "legna", "capi", "terra"]:
+	for k in ["pop", "cibo", "salute", "legittimita", "abbondanza", "legna", "capi"]:
 		if not storia.has(k):
-			storia[k] = []  # i salvataggi di prima del 03/12/2026 non hanno la terra
+			storia[k] = []
 		var arr: Array = storia[k]
 		arr.append(get(k))
 		if arr.size() > 200:
@@ -6533,7 +6715,7 @@ func _aggiorna_identita() -> void:
 		"terra": clampf((-0.5 if comune else 0.5) + 0.5 * indice_disuguaglianza(), -1.0, 1.0),
 		"apertura": clampf(apertura + clampf(stranieri_accolti / 200.0, 0.0, 0.3), -1.0, 1.0),
 		"decide": clampf((0.3 if comune else -0.1) - 0.8 * indice_disuguaglianza() + (0.0 if not granaio_comune_pronto() else (0.2 if chiavi_granaio == "comuni" else -0.3)) - (0.0 if not capo_al_comando() else (0.4 if anni_di_comando() >= ANNI_CAPO_POCHI else 0.1)), -1.0, 1.0),
-		"governo": clampf((0.3 if comune else -0.3) + (0.2 if granaio_pronto() else 0.0) + (0.2 if politica("maggese") == "si" else 0.0) + (0.3 if anno - anno_crollo < 200 else 0.0), -1.0, 1.0),
+		"governo": clampf((0.3 if comune else -0.3) + (0.2 if granaio_pronto() else 0.0), -1.0, 1.0),
 	}
 	for k in identita:
 		identita[k] = clampf(identita[k] + (float(identita_verso[k]) - identita[k]) * PLASTICITA_IDENTITA, -1.0, 1.0)
@@ -6586,7 +6768,7 @@ func _resa(i: int) -> float:
 	var vie := 1.0 + (BONUS_STRADA if _campi_strada.has(i) else (BONUS_SENTIERO if _campi_serviti.has(i) else 0.0))
 	var danni := 1.0 - 0.25 * selvaggina if _campi_al_bosco.has(i) else 1.0
 	var famiglie := 1.0 + 0.12 * efficacia_usanze() if politica("raccolto") == "famiglie" else 1.0
-	return RESA_CAMPO * fert(i) * fattore * famiglie * (BONUS_LIMO if limo.has(i) else 1.0) * (1.0 + concime) \
+	return RESA_CAMPO * fert(i) * fattore * famiglie * (BONUS_LIMO if limo.has(i) else 1.0) * fattore_letame(i) * fattore_granaio(i) \
 		* (1.08 if anni_sapere > 0 else 1.0) * resa_tecnica(tecnica_campo(i)) * vie * danni / AREA_CELLA
 
 
@@ -6978,6 +7160,8 @@ func _aggiorna_prestigio() -> void:
 		var w := centro_lotto(l)
 		var p := float(prestigio_case.get(l, 0.0))
 		var d := clampf(1.0 - w.distance_to(c) / 250.0, 0.0, 1.0)
+		# Il livello della casa (revisione R.1): chi abita meglio conta di più.
+		d += 0.25 * (livello_casa(l) - 1)
 		if sacro:
 			d += 0.8 * clampf(1.0 - w.distance_to(luogo_sacro) / 150.0, 0.0, 1.0)
 		if alle_famiglie:
@@ -7030,20 +7214,24 @@ func _aggiorna_eminenti() -> void:
 	if not famiglie_divise:
 		if quota_prestigio < SOGLIA_DIVISIONE or float(prestigio_case.get(ordine[0], 0.0)) < PRESTIGIO_DIVISIONE:
 			return
+		# Solo le case che hanno tutto possono diventare eminenti (revisione R.1: livello 4).
+		var adatte: Array = ordine.filter(func(x: Vector2i) -> bool: return livello_possibile(x) >= 4)
+		if adatte.is_empty():
+			return
 		famiglie_divise = true
 		anno_divisione = anno
 		_anno_eminente = anno
 		# Alla divisione salgono subito le prime: metà del tetto, almeno due.
-		var prime := mini(tetto_eminenti(), maxi(2, tetto_eminenti() / 2))
+		var prime := mini(adatte.size(), mini(tetto_eminenti(), maxi(2, tetto_eminenti() / 2)))
 		for k in prime:
-			eminenti[ordine[k]] = anno
+			eminenti[adatte[k]] = anno
 		_scrivi("Alcune famiglie si sono alzate sopra le altre: %d case eminenti, che guardano al prestigio; le altre sono comuni, e chiedono terra e cibo." % prime, "buono")
 		tutorial(["eminenti"], "Famiglie eminenti e comuni")
 		return
 	if eminenti.size() >= tetto_eminenti() or quota_prestigio < SOGLIA_DIVISIONE or anno - _anno_eminente < ANNI_NUOVA_EMINENTE:
 		return
 	for l in ordine:
-		if not eminenti.has(l):
+		if not eminenti.has(l) and livello_possibile(l) >= 4:
 			eminenti[l] = anno
 			_anno_eminente = anno
 			_scrivi_raro("eminente", "Una famiglia sale fra le eminenti: ora sono %d." % eminenti.size(), 50)
@@ -7103,6 +7291,14 @@ func umore_famiglie() -> Dictionary:
 		if sacro and w.distance_to(luogo_sacro) < 120.0:
 			s += 3.0
 			motivi.append("aiuta: il luogo sacro è vicino")
+		# Il livello della casa (revisione R.1).
+		var lv := livello_casa(l)
+		if lv >= 3:
+			s += 2.0 * (lv - 2)
+			motivi.append("aiuta: abita in una casa %s" % nome_livello_casa(l))
+		elif _anni_verso.get(l, 0) < 0:
+			s -= 3.0
+			motivi.append("pesa: la casa va in rovina")
 		# Epoca 2: le eminenti vogliono la casa dentro il recinto (prestigio), le comuni ci stanno più
 		# sicure (Fede, 27/11/2026).
 		if famiglie_divise and recinto_pronto():
@@ -7562,7 +7758,7 @@ func _transizione(o: String) -> void:
 	_decidi("epoca", "%s: il metallo e lo scambio" % anno_testo(anno), testo, [{"id": "ok", "testo": "Comincia l'epoca dell'abitato", "nota": ""}])
 	_scrivi("Comincia l'epoca dell'abitato. Il metallo arriva %s: si può costruire l'officina del fabbro." % ("con i mercanti delle vie" if o == "aprirsi" else "poco, dai mercanti di passaggio"), "buono")
 	# Al cambio d'epoca si chiede di nuovo se seguire il tutorial (30/11/2026, Fede).
-	_decidi("nuove_tecnologie", "Hai accesso a nuove tecnologie!", "Con il metallo arrivano il fabbro, l'abitato e la risemina dei boschi. Vuoi seguire il tutorial?", [{"id": "si", "testo": "Sì, guidami", "nota": ""}, {"id": "no", "testo": "No, scopro da solo", "nota": ""}])
+	_decidi("nuove_tecnologie", "Hai accesso a nuove tecnologie!", "Con il metallo arrivano il fabbro, l'abitato, la risemina dei boschi e le strade tracciate. Vuoi seguire il tutorial?", [{"id": "si", "testo": "Sì, guidami", "nota": ""}, {"id": "no", "testo": "No, scopro da solo", "nota": ""}])
 
 
 ## Fine del prototipo nell'epoca 2: dell'abitato si gioca per ora solo il fabbro.
@@ -7590,7 +7786,7 @@ func _fine_epoca2() -> void:
 		porta.append("%d strati sotto le case (%.1f m)" % [strati_abitato, strati_abitato * ALTEZZA_STRATO])
 	if not porta.is_empty():
 		righe.append("Nell'Antichità la città porta: %s." % ", ".join(porta))
-	righe.append("Scorrerie dell'epoca: %d · Case bruciate: %d · Crolli: %d · Abitati vicini accolti: %d · Casali entrati: %d" % [stat["scorrerie"], stat["case_bruciate"], crolli, unioni, casali_entrati.size()])
+	righe.append("Scorrerie dell'epoca: %d · Case bruciate: %d · Abitati vicini accolti: %d · Casali entrati: %d" % [stat["scorrerie"], stat["case_bruciate"], unioni, casali_entrati.size()])
 	righe.append("\nL'Antichità è ancora sulla carta: il prototipo finisce qui.")
 	_decidi("fine", "%s: la città si dà le leggi" % anno_testo(anno), "\n".join(righe), [{"id": "ok", "testo": "Resta a guardare la mappa", "nota": ""}])
 
@@ -7629,7 +7825,7 @@ func cause_di(nome: String) -> Array[String]:
 			if sbloccato("pascolo"):
 				out.append("Quest'anno: %d dai campi, %d da caccia e raccolta, %d dalla pesca, %d dagli animali; se ne mangiano %d." % [roundi(ultimo_raccolto), roundi(ultima_caccia), roundi(ultima_pesca), roundi(cibo_animali), roundi(pop)])
 				if concime > 0.005:
-					out.append("Il letame degli animali concima i campi: rendono il %d%% in più (al massimo il %d%%, con un capo ogni %d campi)." % [roundi(concime * 100.0), roundi(CONCIME_MASSIMO * 100.0), roundi(1.0 / CAPI_PER_CAMPO)])
+					out.append("Il letame degli animali concima i %d campi entro 200 m dal pascolo: rendono il %d%% in più (al massimo il %d%%, con un capo ogni %d campi concimati)." % [_campi_letame.size(), roundi(concime * 100.0), roundi(CONCIME_MASSIMO * 100.0), roundi(1.0 / CAPI_PER_CAMPO)])
 			else:
 				out.append("Quest'anno: %d dai campi, %d da caccia e raccolta, %d dalla pesca; se ne mangiano %d." % [roundi(ultimo_raccolto), roundi(ultima_caccia), roundi(ultima_pesca), roundi(pop)])
 			if attrezzi >= 0.05:

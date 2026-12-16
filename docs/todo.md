@@ -83,7 +83,7 @@ In tutto **7–10 ore di lavoro di Claude**, cioè 2–3 giornate, più le confe
 
 ### R. [ ] Revisione dei sistemi (16/12/2026, Fede: il gioco è un city builder storico-urbanistico con elementi politici) — **viene prima di tutto il resto**
 Dettaglio, riferimenti e tabella sistema per sistema in `revisione-sistemi.md` (prospetto approvato da Fede alle 10:33; campi decisi da lui). Ordine proposto (P):
-1. [ ] Ciclo base dell'epoca 1: strade tracciate dal giocatore (il traffico le fa crescere di grado); **campi che non si stancano e rendono secondo le condizioni** (suolo, acqua, accesso, tecnica, letame; via fatica, maggese, terra e crollo: D); case con i livelli e i servizi con il raggio; mappe "Resa dei campi" e "Livello delle case".
+1. [x] Ciclo base dell'epoca 1 (16/12/2026; dettaglio deciso da Fede alle 11:01, fatto in `revisione-sistemi.md` § 7.7): campi che non si stancano e rendono secondo le condizioni, letame locale, granaio vicino, selvaggina come condizione negativa; quattro livelli dei campi e delle case, con le eminenti al livello 4; servizi con il cerchio del raggio e la riga Serve; strada tracciata dall'epoca 2; mappe Resa dei campi (9) e Livello delle case (0); casa su impalcato grande. **Da provare al PC.** Resta (P): il grado intermedio delle strade (strada battuta) disegnato sulla mappa.
 2. [ ] Cibo e legna come filiere leggibili; carestie rare con la causa scritta.
 3. [ ] La politica "alla Witcher": tre tendenze visibili (chi decide, verso fuori, di che cosa vive), gruppi con una lettura sola, consenso basso che rallenta e non distrugge; le decisioni diventano conseguenze differite.
 4. [ ] L'epoca 2 con la stessa regola, sistema per sistema.

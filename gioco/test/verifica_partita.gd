@@ -317,11 +317,11 @@ func _verifica_recinto_partita(p: Partita, sim: SimVillaggio) -> void:
 
 
 func _verifica_campo_stanco(p: Partita, sim: SimVillaggio) -> void:
-	# Stanchezza e maggese tolti il 28/11/2026 (Fede): nessun campo si disegna stanco.
+	# I campi non si stancano (28/11/2026 e revisione R.1): il terreno disegna il loro livello.
 	if sim.campi.is_empty():
 		return
 	p.vista.sincronizza()
-	controlla(p.vista.stanchezza_disegnata(sim.campi[0]) == 0.0 and sim.campi_stanchi() == 0, "i campi non si stancano più (stanchezza e maggese tolti)")
+	controlla(sim.campi_stanchi() == 0 and p.vista.livello_disegnato(sim.campi[0]) == sim.livello_campo(sim.campi[0]) and sim.livello_campo(sim.campi[0]) >= 1, "il terreno disegna il livello di ogni campo (%d, disegnato %d)" % [sim.livello_campo(sim.campi[0]), p.vista.livello_disegnato(sim.campi[0])])
 
 
 ## Correzioni dalla prova di Fede del 26/11/2026 sera (todo, voce C).
@@ -763,7 +763,8 @@ func _process(_d: float) -> bool:
 	# Mappe tematiche della partita (voce 8 del todo, 25/11/2026 sera): 6 Caccia e pesca, 7 Abitato e
 	# contado, 8 Memoria del suolo (indici 5, 6, 7).
 	var mt: ShaderMaterial = _s.terreno.materiale
-	controlla(h._righe_mappe.size() == 8 and Hud.LEGENDE.size() == 8 and Hud.COLORI_MAPPE.size() == 8, "otto mappe tematiche con bollino e legenda")
+	var n_mappe := Hud.NOMI_BREVI_MAPPE.size()
+	controlla(n_mappe >= 9 and h._righe_mappe.size() == n_mappe and Hud.LEGENDE.size() == n_mappe and Hud.COLORI_MAPPE.size() == n_mappe, "%d mappe tematiche con bollino e legenda" % n_mappe)
 	_s.imposta_modo(5)
 	var scorte: ImageTexture = mt.get_shader_parameter("scorte")
 	var cerchi: Array = mt.get_shader_parameter("cerchi_risorse")
