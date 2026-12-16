@@ -149,7 +149,7 @@ Proposta di Claude, da confermare prima del codice. Come per la R.1, molto c'è 
 
 ### 8.2 La legna
 - **La filiera in un pannello** (Legna): legnaie che tagliano (quanti alberi, da quanto lontano), catasta e sua capienza, e le uscite divise per voce (case nuove, case da rifare, cantieri). Oggi ci sono la catasta, i tronchi e le case da rifare; mancano i cantieri e le case nuove.
-- **Senza legna** (catasta vuota): i cantieri si fermano e lo dicono sulla barra ("fermo: manca legna"); le case che andrebbero rifatte **scendono di un livello** invece di restare uguali (si lega ai livelli della R.1, e si vede sulla mappa). Oggi una catasta vuota frena solo la crescita, senza farsi vedere. **Domanda per Fede.**
+- **Senza legna** (catasta vuota): i cantieri si fermano e lo dicono sulla barra ("fermo: manca legna"); le case **non salgono di livello** finché la legna non torna (la legna diventa una condizione della salita, come il consenso). Niente case che scendono: è la regola "rallenta, non distrugge" (rivisto da Claude il 16/12 sui pilastri, vedi § 8.5). Oggi una catasta vuota frena solo la crescita, senza farsi vedere.
 - La risemina resta com'è.
 
 ### 8.3 Cosa resta nascosto
@@ -161,3 +161,11 @@ Proposta di Claude, da confermare prima del codice. Come per la R.1, molto c'è 
 2. **Flessione che rallenta soltanto** (niente morti fino al 40% di cibo mancante), carestia vera con la causa scritta e il presagio: va bene?
 3. **Caccia e pesca** con il livello del luogo (ricco, medio, scarso) al posto dei numeri: va bene?
 4. **Senza legna** le case da rifare scendono di un livello e i cantieri si fermano dicendolo: va bene?
+
+### 8.5 Le risposte proposte da Claude sui pilastri (16/12/2026, 12:14; Fede: "fammi tu una proposta sulla base dei pilastri"; P)
+I pilastri che decidono: il gioco è **costruire** la città (definizione del 16/12); **ritmo meditativo**, "poso le cose e vedo che succede", niente angoscia di gestione (24/11 e 27/11; la legna fu rifatta perché era "troppo angosciante"); **leggere la città è giocare** (pilastro 6); **nessuna soluzione giusta, solo conseguenze** (pilastro 7); **le necessità spingono la trasformazione** (pilastro 2); la politica e le crisi "non devono essere una rincorsa" (16/12).
+1. **Interruttori delle fonti: si tolgono.** Non costruiscono niente e chiedono di essere sorvegliati. Le fonti si scelgono costruendo (campi, pascoli, poste, capanni), e la filiera dice quanto rende ognuna.
+2. **Flessione che rallenta soltanto: sì.** È la stessa regola del consenso basso: la mancanza ferma la crescita e la salita delle case, e si vede, ma non toglie abitanti. La **carestia vera** resta, rara: è la necessità che spinge a trasformare (più campi, il granaio, l'acqua), con il presagio prima e la causa scritta dopo, senza fermare il gioco.
+3. **Caccia e pesca con il livello del luogo: sì.** Si legge come i campi, sulla mappa Caccia e pesca (5) con tre colori al posto delle sfumature, e alla posa: si sceglie dove costruire guardando, non facendo conti.
+4. **Senza legna le case non scendono:** semplicemente **non salgono** e i cantieri si fermano dicendolo. Far scendere le case per la legna tornerebbe all'angoscia che Fede ha già tolto; fermare la salita è una conseguenza visibile e reversibile.
+In più, per il pilastro 6: dal pannello della filiera un clic porta alla mappa che spiega la fonte (Resa dei campi per i campi, Caccia e pesca per poste, capanni e legnaie).
