@@ -77,3 +77,52 @@ Lo stesso principio per case e campi: **esistono, non si consumano, rendono e cr
 4. **L'epoca 2 con la stessa regola**, sistema per sistema (§ 5).
 5. **Le carte dell'Antichità** riscritte con la stessa regola.
 Ogni passo si prova con le proiezioni e i giocatori "umani"; i traguardi del ritmo (`era-origini.md` § 9) restano.
+
+## 7. La voce R.1 nel dettaglio: il ciclo base dell'epoca 1 (P, 16/12/2026; Fede: "vai")
+Proposta di Claude, da confermare prima del codice. Parte da quello che il gioco fa già: molto c'è, va reso visibile e tolto il superfluo.
+
+### 7.1 Strade
+- **Oggi:** i sentieri li traccia già il giocatore (con l'anteprima); il traffico li fa diventare strade dall'epoca 2 (`_aggiorna_strade`). Le case e i campi vicino a un sentiero collegato rendono di più.
+- **Proposta:** si tiene così. Si aggiungono: il **grado** di ogni tratto visibile sulla mappa e nella scheda (sentiero → strada battuta → strada); dall'epoca 2 la **strada tracciabile direttamente** (costa più legna, nasce già al secondo grado). La strada vicina diventa una delle condizioni delle case (§ 7.3).
+
+### 7.2 Campi che rendono per condizioni (D nel principio)
+- **Si toglie:** la fatica dei campi e dei pascoli, il bosco perso, la terra (0–100), il crollo, le politiche "maggese" e "mandria", il pannello "Terra", gli avvisi della terra, la texture della stanchezza. Il raccolto non si moltiplica più per `fattore_terra`.
+- **Le condizioni** (oggi quasi tutte già nel calcolo della resa, ma nascoste):
+  | Condizione | Da dove | Già nel codice |
+  |---|---|---|
+  | **Suolo** | la fertilità della mappa (terra di pianura e terrazzi buona, argilla media, gessi poveri) | sì (`fert`) |
+  | **Acqua** | vicino al fiume o a una sorgente | sì (`acqua_qualsiasi`) |
+  | **Accesso** | un sentiero collegato o una strada vicini, il granaio entro 400 m | in parte (sentiero e strada sì, granaio no) |
+  | **Letame** | un pascolo, uno stabbio o il recinto del bestiame entro 200 m | oggi è un bonus unico per tutti i campi (`concime`): diventa **locale** |
+  | **Tecnica** | la tecnica dell'epoca (bastone, aratro, aratro di ferro…) | sì (`resa_tecnica`) |
+  E due cose dell'annata, che non sono livelli ma eventi: il **clima** (annate buone e cattive, siccità) e la **piena** (il campo allagato perde l'anno, poi il limo lo rende più fertile: il vantaggio con il suo rischio). La selvaggina che rovina i campi al margine del bosco si toglie (semplificazione) o resta come condizione negativa: **domanda per Fede**.
+- **Quattro livelli di resa:** magro, discreto, buono, ottimo, secondo quante condizioni ha il campo e quanto è buono il suolo. Si vedono sul campo (il grano più fitto e più dorato) e sulla mappa tematica **"Resa dei campi"**. Clic su un campo: le cinque condizioni con un segno ✓ o ✗ e cosa manca ("lontano dal granaio", "niente letame vicino").
+- Le famiglie continuano a dissodare da sole nella zona agricola: scelgono già la terra migliore, quindi dissodano dove il livello è più alto.
+
+### 7.3 Case con i livelli
+- **Oggi:** il modello della casa è scelto a caso (capanna tonda piccola o grande, casa lunga piccola, media o grande); nell'epoca 2 c'è la casa delle famiglie eminenti, che dipende dal prestigio.
+- **Proposta:** i modelli che abbiamo diventano **i livelli**:
+  | Livello | Epoca 1 (villaggio) | Epoca 2 (abitato) | Condizioni (P) |
+  |---|---|---|---|
+  | 1 | capanna tonda piccola | casa su impalcato piccola | appena arrivata |
+  | 2 | capanna tonda / casa lunga piccola | casa su impalcato media | **acqua** vicina (fiume, sorgente; dall'epoca 2 il pozzo) e un **sentiero** collegato entro un lotto |
+  | 3 | casa lunga media | casa su impalcato grande (da fare) | le due di prima più il **luogo sacro** (epoca 2: il santuario) e il **granaio** entro il loro raggio |
+  | 4 | casa lunga grande | casa delle famiglie eminenti | le tre di prima più un **servizio dell'epoca** (epoca 2: lo scambio o l'officina) e una **strada** (epoca 2) |
+- **Salire e scendere:** una casa sale di un livello dopo 10–20 anni con le condizioni; scende piano se le perde, o se il consenso resta basso a lungo (il consenso che rallenta, § 3).
+- **Cosa dà il livello (P):** più prestigio e più attrattiva (arrivano più famiglie), e nel livello 4 le **famiglie eminenti**: si unisce così il sistema degli eminenti e dei comuni a quello dei livelli. La disuguaglianza si vede sulla mappa, come case grandi e piccole. Abitanti per casa: restano 5 per non rifare tutti i conti (**domanda per Fede**).
+- **Mappa tematica "Livello delle case"**; clic su una casa: il livello, le condizioni ✓ / ✗, cosa le serve per salire.
+
+### 7.4 Servizi con il raggio
+- **Epoca 1:** granaio (400 m: serve campi e case), luogo sacro (300 m), acqua naturale (fiume e sorgenti, senza edificio). **Epoca 2:** pozzo (150 m, già oggi), santuario, granaio comune, scambio, officina.
+- **Quando si posa un servizio:** l'anteprima mostra il cerchio del raggio e **quante case e quanti campi salirebbero di livello**, come in "Conseguenze".
+- Il pannello "Conseguenze" aggiunge la riga "Case servite / campi serviti".
+
+### 7.5 Cosa resta nascosto nel codice
+- Il calcolo della resa resta quello di oggi (meno la terra): cambiano la presentazione (livelli, scheda, mappa) e il letame locale.
+- I numeri del cibo vanno ritarati: togliere la terra alza la resa (la voce J.8 la abbassava del 5–25%). Prima le proiezioni (`divertimento.py`, `obiettivi.py`), poi i giocatori "umani"; i traguardi del ritmo restano.
+
+### 7.6 Domande per Fede
+1. **Selvaggina** al margine del bosco: si toglie o resta come condizione negativa del campo?
+2. **Livelli delle case:** quattro, come nella tabella? Il livello porta prestigio e attrattiva ma non più abitanti per casa?
+3. **Famiglie eminenti = case al livello 4:** si uniscono i due sistemi?
+4. **Strada tracciabile** direttamente dal giocatore dall'epoca 2?
