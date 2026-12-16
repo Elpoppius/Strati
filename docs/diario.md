@@ -12,6 +12,7 @@ Voci più recenti in cima.
 - **Prove:** 12 verifiche superate; 24 partite brevi (−3% di abitanti per chi non mette il pascolo vicino ai campi, il resto uguale); 12 partite lunghe: +8% di abitanti e carestie dimezzate.
 **Decisioni:** di Fede quelle sopra; di Claude (P) le condizioni, i raggi, gli anni di salita e discesa, i nomi dei livelli (umile, modesta, agiata, ricca; eminente nell'abitato).
 **Prossimo passo:** prova di Fede al PC (mappe 9 e 0, clic su campi e case, cerchio dei servizi, Strada nell'abitato); poi la voce R.2 (cibo e legna come filiere leggibili). Resta aperta la scelta sulla divisione in eminenti che scatta all'inizio dell'epoca 2.
+**Fede, 12:07:** "ok, no procedi oltre" (letto da Claude così: le due cose aperte, la divisione all'inizio dell'epoca 2 e la strada battuta da disegnare, restano come sono; si passa alla R.2). **Fatto:** il dettaglio della voce R.2 in `revisione-sistemi.md` § 8 (P): filiere del cibo e della legna in un pannello, interruttori delle fonti tolti, caccia e pesca con il livello del luogo, flessione che rallenta soltanto, carestia con la causa scritta e il presagio, case che scendono di un livello senza legna; quattro domande per Fede.
 
 ## 16/12/2026 (2) — la definizione del gioco
 **Decisione di Fede** (10:22): "Ho trovato il motivo per cui il gioco si sta complicando più del dovuto: il gioco è un **city builder storico-urbanistico con elementi politici**." Scritta in testa a `pilastri-e-decisioni.md` (Concept).

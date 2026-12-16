@@ -133,3 +133,31 @@ Proposta di Claude, da confermare prima del codice. Parte da quello che il gioco
 - **Servizi:** con granaio, granaio comune, luogo sacro, santuario, pozzo, scambio e officina il cerchio tratteggiato mostra il raggio, e le Conseguenze hanno la riga **Serve** ("nel raggio di 400 m: 12 case in più e 30 campi").
 - **Strade:** opzione **Strada** dello strumento Vie dall'epoca 2: il tracciato nasce già strada, anche sopra un sentiero, e costa 1 di legna ogni 40 m (`traccia_strada_da`); scheda del tutorial "Strade" con le tecnologie del metallo. Il grado intermedio (strada battuta) non è ancora disegnato.
 - **Prove:** 12 verifiche superate; 24 partite brevi: abitanti finali in media 949 contro 978 (−3%: chi non mette il pascolo vicino ai campi perde il letame), carestie e pause uguali; campi magri dal 0 al 77% secondo il sito e il giocatore, ottimi fino al 73%. Proiezioni del divertimento invariate (tolti dal calendario il rischio del crollo e i suoi rimedi, messe le case che salgono e la scelta di una strada o di un servizio). Partite lunghe fino al 700 a.C. (profili fede e genere, 12): abitanti finali +8% (2184→2356 e 2257→2442), **carestie dimezzate** (28,5→10,3 e 19,5→10,5), livello medio delle case alla fine fra 2,3 e 3,0. La divisione in eminenti e comuni scatta ancora all'inizio dell'epoca 2 (l'officina e le strade danno subito il livello 4 alle case migliori): resta la scelta di Fede già aperta in `todo.md`. Foto: `docs/immagini/r1-resa-campi-16-12.jpg`, `r1-livello-case-16-12.jpg`.
+
+## 8. La voce R.2 nel dettaglio: cibo e legna come filiere leggibili (P, 16/12/2026; Fede, 12:07: "procedi oltre")
+Proposta di Claude, da confermare prima del codice. Come per la R.1, molto c'è già: va mostrato come una catena (da dove viene, dove va, cosa manca) e va tolto quello che non è costruire.
+
+### 8.1 Il cibo
+- **La filiera in un pannello** (Cibo): a sinistra le entrate dell'anno per fonte (campi, animali, pesca, caccia), al centro le scorte con i mesi che coprono e il granaio, a destra le uscite (mangiato, guastato, macellato per passare l'inverno). Il saldo dell'anno in una riga ("+120: le scorte crescono", "−80: da tre anni si mangia più di quanto si raccoglie"). Oggi il pannello mostra solo campi, caccia e pesca: mancano gli animali, il guasto e il consumo.
+- **Gli interruttori delle fonti** (agricoltura, caccia, pesca accese o spente) **si tolgono**: spostano braccia senza costruire niente. Le braccia vanno da sole dove c'è lavoro; il giocatore sceglie le fonti costruendo poste, capanni, pascoli e campi. **Domanda per Fede.**
+- **Caccia e pesca con una resa per luogo** (D nel principio, § 5): il riquadro di bosco o di fiume ha un livello come i campi (ricco, medio, scarso), detto alla posa della posta o del capanno e nella loro scheda; troppe poste o capanni vicini lo impoveriscono, a riposo si riprende. I conti a riquadri restano sotto, ma non si leggono più come numeri.
+- **Carestie rare e con la causa scritta:**
+  - *Flessione* (manca fino al 40% del cibo): la città **rallenta** e basta (nessuno muore: la crescita si ferma e le case non salgono quell'anno). Oggi una flessione toglie già abitanti.
+  - *Carestia* (oltre il 40%): perdite come oggi, ma con **la causa** nella cronaca e nell'avviso: "la siccità ha dimezzato il raccolto", "la piena ha preso i campi bassi", "le bocche sono cresciute più dei campi", "la scorreria ha portato via le scorte", "senza granaio un terzo delle scorte si guasta".
+  - *Il presagio prima:* quando da tre anni si mangia più di quanto si produce e le scorte coprono meno di sei mesi, una notifica (senza pause) con la causa e il rimedio, una volta sola finché non si torna in pari.
+- **Granaio:** resta com'è (senza granaio si guasta il 30% l'anno, con il granaio il 10%, con il granaio comune il 5%), ma il guasto si vede nella filiera.
+
+### 8.2 La legna
+- **La filiera in un pannello** (Legna): legnaie che tagliano (quanti alberi, da quanto lontano), catasta e sua capienza, e le uscite divise per voce (case nuove, case da rifare, cantieri). Oggi ci sono la catasta, i tronchi e le case da rifare; mancano i cantieri e le case nuove.
+- **Senza legna** (catasta vuota): i cantieri si fermano e lo dicono sulla barra ("fermo: manca legna"); le case che andrebbero rifatte **scendono di un livello** invece di restare uguali (si lega ai livelli della R.1, e si vede sulla mappa). Oggi una catasta vuota frena solo la crescita, senza farsi vedere. **Domanda per Fede.**
+- La risemina resta com'è.
+
+### 8.3 Cosa resta nascosto
+- I calcoli del raccolto, della caccia, della pesca e del taglio restano quelli di oggi. Cambiano la presentazione (filiere, livelli, cause), la flessione che non uccide, gli interruttori che spariscono e le case che scendono senza legna.
+- Prove: le proiezioni (`divertimento.py`, `obiettivi.py`) e i giocatori "umani" brevi e lunghi; i traguardi restano quelli di `era-origini.md` § 9.
+
+### 8.4 Domande per Fede
+1. **Interruttori delle fonti di cibo:** si tolgono?
+2. **Flessione che rallenta soltanto** (niente morti fino al 40% di cibo mancante), carestia vera con la causa scritta e il presagio: va bene?
+3. **Caccia e pesca** con il livello del luogo (ricco, medio, scarso) al posto dei numeri: va bene?
+4. **Senza legna** le case da rifare scendono di un livello e i cantieri si fermano dicendolo: va bene?
