@@ -305,7 +305,12 @@ func _verifica_scorrerie(d: MappaDati) -> void:
 	s.capi = 60.0
 	s.cibo = 400.0
 	s.casali = [s.lotto_da_mondo(cm.x + 600.0, cm.y), s.lotto_da_mondo(cm.x - 600.0, cm.y), s.lotto_da_mondo(cm.x, cm.y + 600.0)]
+	# Dal 16/12/2026 contano solo i casali abitati (niente casali fantasma): una casa per casale.
+	var case_casale_prima: Dictionary = s.case_casale.duplicate()
+	for k in 3:
+		s.case_casale[s.casali[k] + Vector2i(1, 0)] = k
 	var sparso := float(s.calcola_rischio_scorrerie()["p"])
+	s.case_casale = case_casale_prima
 	controlla(sparso > base * 1.2, "i casali espongono di più (%.4f contro %.4f)" % [sparso, base])
 	s.casali = []
 	var dopo := s.anno

@@ -2,6 +2,16 @@
 
 Voci più recenti in cima.
 
+## 16/12/2026 — casali fantasma corretti
+**Decisioni di Fede:** "non ho giocato, ma procedi" (10:01): via libera alla correzione dei casali fantasma e al resto del lavoro. Poi una "ragionata" sul gioco: chiede i pilastri e come Claude definirebbe il gioco (risposte in chat: i sette pilastri di `pilastri-e-decisioni.md` più profondità e ritmo meditativo; definizione "un gestionale urbanistico-politico in cui governi una città nei secoli e il vero avversario è la città che hai già costruito", con lo scarto fra il prototipo delle prime due epoche e la promessa della stratificazione).
+**Fatto** (Claude):
+- `_sito_casale(occupati)`: il casale nuovo nasce solo dove entra una casa (stessa prova di `_lotto_nel_casale`); niente più casali vuoti nell'elenco.
+- Esposizione alle scorrerie, bersaglio delle scorrerie e la riga di Popolazione ("nei N casali") contano solo i casali abitati (`casali_vivi`).
+- Traffico: le case per casale contate una volta sola.
+- `verifica_villaggio.gd`: la prova "i casali espongono di più" mette una casa in ogni casale.
+**Prove:** giocatori "umani" brevi (tutti i profili): 1 partita su 24 cambia, medie uguali. Epoca 2 lunga (profili `fede` e `genere`): abitanti finali in media un po' più alti (es. Sbocco del fiume 1961 → 2243, 2291 → 2712), scorrerie un po' meno, carestie miste; nessun peggioramento netto. Ricerca del posto dei casali da 3,4 a 0,2–1,4 ms l'anno. 12 verifiche superate.
+**Prossimo passo:** la ragionata di Fede sul gioco; poi, secondo quello che decide, il resto della velocità (dissodamento, traffico, case fuori dalle zone, vista) o i sistemi comuni dell'epoca 3.
+
 ## 03/12/2026 (sera) — la simulazione più veloce nelle città grandi
 **Decisioni di Fede:** "vedi tu" sul prossimo lavoro (16:49; l'epoca 2 lunga non è un problema se diverte, può esserlo in debug); "al termine carica su GitHub".
 **Fatto** (Claude, voce I.9 e Antichità 0.2–0.4; stessi risultati, controllati riga per riga sulle partite lunghe dell'epoca 2 dei profili `fede` e `genere` e sulle 24 partite brevi di tutti i profili):

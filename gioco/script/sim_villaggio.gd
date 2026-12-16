@@ -2959,7 +2959,7 @@ func calcola_rischio_scorrerie() -> Dictionary:
 	var r_px := raggio_campi()
 	var usati := float(campi.size() + pascolo.size())
 	var margini_vuoti := 1.0 - clampf(usati / maxf(PI * r_px * r_px * 0.35, 1.0), 0.0, 1.0)
-	var esposizione := 0.3 + 0.25 * clampf(casali.size() / 3.0, 0.0, 1.0) + 0.25 * pascolo_lontano + 0.2 * margini_vuoti
+	var esposizione := 0.3 + 0.25 * clampf(casali_vivi().size() / 3.0, 0.0, 1.0) + 0.25 * pascolo_lontano + 0.2 * margini_vuoti
 	var nucleo := case_nel_nucleo()
 	var distanza := 0.0
 	for l in nucleo:
@@ -3000,8 +3000,9 @@ func _scorrerie() -> void:
 ## Dove colpirà: un casale, un pascolo lontano o il margine del contado.
 func _bersaglio_scorreria() -> Vector2:
 	var c := mondo_di_px(centro)
-	if not casali.is_empty() and rng_scorrerie.randf() < 0.5:
-		return centro_lotto(casali[rng_scorrerie.randi() % casali.size()])
+	var vivi := casali_vivi()
+	if not vivi.is_empty() and rng_scorrerie.randf() < 0.5:
+		return centro_lotto(casali[int(vivi[rng_scorrerie.randi() % vivi.size()])])
 	var lontani: Array = []
 	for i in pascolo:
 		if mondo_di_px(px_di(i)).distance_to(c) > PASCOLO_LONTANO:
@@ -4078,8 +4079,11 @@ func _aggiorna_traffico() -> void:
 			aggiungi.call(e["punto"], 3.0)
 	if luogo_sacro_pronto():
 		aggiungi.call(luogo_sacro, pop * 0.1)
+	var per_casale := {}
+	for v in case_casale.values():
+		per_casale[v] = int(per_casale.get(v, 0)) + 1
 	for k in casali.size():
-		var nel := case_casale.values().count(k)
+		var nel := int(per_casale.get(k, 0))
 		aggiungi.call(centro_lotto(casali[k]), nel * ABITANTI_PER_CASA * 0.5)
 	if misura_tempi:
 		_segna_tempo("traffico: mete", _t_mete)
@@ -7163,7 +7167,7 @@ func _disponi_casali(servono: int, paga: bool) -> void:
 				break
 		if k < 0:
 			var _t_sito := Time.get_ticks_usec() if misura_tempi else 0
-			var nuovo := _sito_casale()
+			var nuovo := _sito_casale(occupati)
 			if misura_tempi:
 				_segna_tempo("case: sito casale", _t_sito)
 			if nuovo.x == -99999:
@@ -7191,10 +7195,15 @@ func _disponi_casali(servono: int, paga: bool) -> void:
 			case_casale.erase(l)
 
 
-func _sito_casale() -> Vector2i:
+## Il posto per un casale nuovo. Dal 16/12/2026 (Fede: "procedi" sulla correzione dei casali
+## fantasma) si sceglie il posto migliore dove entra davvero una casa (la stessa prova di
+## _lotto_nel_casale): prima nasceva a volte un casale dove nessuna casa poteva stare, e restava
+## nell'elenco vuoto, contato nel pannello Popolazione e preso di mira dalle scorrerie.
+func _sito_casale(occupati: Dictionary = {}) -> Vector2i:
 	var c := mondo_di_px(centro)
 	var migliore := Vector2i(-99999, 0)
 	var punteggio := -1e9
+	var posti: Array = []   # [punteggio, ordine, lotto]
 	var paura := memoria / 100.0
 	var passo := 2
 	var r := ceili(CASALE_DISTANZA_MAX / dati.metri_per_px)
@@ -7217,11 +7226,6 @@ func _sito_casale() -> Vector2i:
 			var i := px(q)
 			if not edificabile(i) or coltivati.has(i) or sentieri.has(i):
 				continue
-			# Se anche con tutti i 49 vicini coltivati non si supera il migliore trovato, si salta
-			# (03/12/2026, città grandi: stesso risultato, meno conti).
-			var tetto_sc := 49 * 0.2 - piena(i) * (0.5 + paura) * 8.0 + acqua_qualsiasi(i) - d / 1000.0 * (1.0 + 3.0 * memoria_scorrerie / 100.0)
-			if tetto_sc <= punteggio:
-				continue
 			var lontano := true
 			for sc_w in centri_casali:
 				if sc_w.distance_to(w) < CASALE_SPAZIO:
@@ -7242,9 +7246,11 @@ func _sito_casale() -> Vector2i:
 			# altro posto.
 			if bosco_in_piedi(i):
 				sc -= BOSCO_CASALE
-			if sc > punteggio:
-				punteggio = sc
-				migliore = lotto_da_mondo(w.x, w.y)
+			posti.append([sc, posti.size(), lotto_da_mondo(w.x, w.y)])
+	posti.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] or (a[0] == b[0] and a[1] < b[1]))
+	for p in posti:
+		if _lotto_nel_casale(p[2], occupati).x != -99999:
+			return p[2]
 	return migliore
 
 
@@ -7600,7 +7606,7 @@ func cause_di(nome: String) -> Array[String]:
 	match nome:
 		"Abbondanza", "Popolazione":
 			if not casali.is_empty():
-				out.append("%d abitanti nel villaggio e %d nei %d casali del contado: il villaggio tiene fino a %d abitanti, le famiglie in più vanno a vivere vicino ai loro campi%s." % [roundi(abitanti_nucleo()), roundi(abitanti_casali()), casali.size(), roundi(NUCLEO_MASSIMO + posti_zona), " (la zona dell'abitato apre altri posti)" if posti_zona > 0.0 else ""])
+				out.append("%d abitanti nel villaggio e %d nei %d casali del contado: il villaggio tiene fino a %d abitanti, le famiglie in più vanno a vivere vicino ai loro campi%s." % [roundi(abitanti_nucleo()), roundi(abitanti_casali()), casali_vivi().size(), roundi(NUCLEO_MASSIMO + posti_zona), " (la zona dell'abitato apre altri posti)" if posti_zona > 0.0 else ""])
 			if abbondanza >= SOGLIA_CRESCITA + 0.02:
 				out.append("La popolazione cresce: c'è cibo da parte, salute e spazio.")
 			elif abbondanza <= SOGLIA_CRESCITA - 0.02:
