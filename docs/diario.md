@@ -2,6 +2,11 @@
 
 Voci più recenti in cima.
 
+## 17/12/2026 — la voce R.3 nel dettaglio
+**Fede, 17:25:** "ok procedi oltre". **Fatto:** il dettaglio della voce R.3 (la politica a tre tendenze) in `revisione-sistemi.md` § 9, come proposta ragionata sui pilastri: tre tendenze visibili (chi decide, verso fuori, di che cosa vive) mosse da ciò che si costruisce; governo, giudizio, richieste dei gruppi e piccoli effetti, senza edifici bloccati; consenso basso che rallenta e crisi solo dopo trent'anni sotto 20 con due avvisi; tre o quattro politiche per epoca (via "Villaggio affollato", "Sorgenti" e i "caso per caso"); i semi delle conseguenze differite.
+**Decisioni:** nessuna nuova (tutto **P**).
+**Prossimo passo:** l'ok di Fede alle quattro domande del § 9.7, poi il codice.
+
 ## 16/12/2026 (4) — la revisione R.2 e il pannello gestionale
 **Fede, 12:20:** "le 4 proposte sono ok" (le risposte di Claude sui pilastri, `revisione-sistemi.md` § 8.5: interruttori delle fonti tolti, flessione che rallenta soltanto, caccia e pesca a livelli, senza legna le case non salgono) e "è importante che il pannello delle politiche si strutturi come un pannello gestionale, in modo da gestire le varie politiche" (**D**).
 **Fatto** (§ 8.6 e § 8.7, numeri e forma del pannello **P**):

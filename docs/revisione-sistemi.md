@@ -185,3 +185,57 @@ In più, per il pilastro 6: dal pannello della filiera un clic porta alla mappa 
 - **Pannello gestionale** (§ 8.6): `Hud.SCHEDE_GESTIONE`, `TEMI_AREE`, `Partita.dati_riepilogo`, `dati_case`, `dati_pericoli`, `regola_in_parole`.
 - **Avviso delle scorte** al più una volta ogni 100 anni (`ANNI_AVVISO_FAME`): senza il limite arrivava ogni 5–10 anni a una città ferma al limite dei suoi campi.
 - **Prove:** 12 verifiche superate. 24 partite brevi: abitanti 938 contro 949 (−1%), il resto uguale. Registro degli avvisi (5 partite): 36 notifiche grigie contro 34, pause e notifiche rosse uguali. Partite lunghe fino al 700 a.C. (fede e genere): abitanti +1%, carestie gravi sempre 0; gli **anni di flessione** salgono (da 10 a 40 a partita, contati con le carestie nella colonna `carestie`): senza perdite la città resta più spesso al limite dei suoi campi e si ferma, invece di calare. È la regola "rallenta, non distrugge"; se in prova pesa, si può aggiungere qualche famiglia che parte in cerca di terra (P).
+
+## 9. La voce R.3 nel dettaglio: la politica a tre tendenze (P, 17/12/2026; Fede: "ok procedi oltre")
+Proposta di Claude, ragionata sui pilastri come il § 8.5 (costruire la città; ritmo meditativo; leggere la città è giocare; nessuna soluzione giusta, solo conseguenze; "non una rincorsa alla crisi"). Da confermare prima del codice.
+
+### 9.1 Le tre tendenze, visibili
+Oggi l'identità ha quattro assi nascosti (`terra`, `apertura`, `decide`, `governo`) mossi quasi solo dalle politiche. Diventano **tre tendenze che si vedono** e che nascono da ciò che si costruisce:
+| Tendenza | Da un capo all'altro | Cosa la muove (pesi P) |
+|---|---|---|
+| **Chi decide** | pochi ↔ molti | granaio comune con le chiavi alle comuni, raccolto in comune → molti; casa del capo, tumuli, chiavi del granaio alle eminenti, raccolto alle famiglie, case di livello 4 molto più grandi delle altre → pochi |
+| **Verso fuori** | chiusa ↔ aperta | approdo, ponte, scambio, mercanti accolti, stranieri accolti → aperta; recinto, torre, stranieri respinti, tributo ai mercanti → chiusa |
+| **Di che cosa vive** | terra · commercio · sacro (tre pesi che fanno cento) | la parte del cibo e del lavoro che viene da campi, pascoli e recinto del bestiame (terra); da scambio, approdo, officine e mercanti (commercio); da luogo sacro, santuario, tumuli e necropoli (sacro) |
+- Si muovono piano (decenni), con una freccia che dice dove vanno.
+- **Dove si leggono:** una tessera "Carattere della città" nel Riepilogo della Gestione e l'area **Gruppi di potere**, che diventa **Politica**: tre barre e una frase ("una città di pochi, chiusa, che vive della terra"). Nelle **Conseguenze**, quando si posa qualcosa, una riga "Tendenze" ("verso molti · verso aperta").
+
+### 9.2 Cosa decidono
+- **La forma di governo alle soglie** viene da "chi decide" (molti → Comunità, nel mezzo → Consiglio dei clan, pochi → Casa dominante); la deriva del governo nell'abitato (un secolo di spinta) resta, letta sulla stessa tendenza.
+- **Il giudizio della cronaca** a fine epoca e ogni secolo ("la città dei mercanti", "la città del tempio", "la città dei campi").
+- **Cosa chiedono i gruppi** (§ 9.3).
+- **Piccoli effetti visibili**, mai edifici bloccati: aperta → più famiglie arrivano e più mercanti, ma più febbri; chiusa → meno scorrerie riuscite, meno arrivi; molti → opere comuni più rapide; pochi → case più grandi in fretta (livelli) e prestigio. Le tendenze **colorano** la città, non chiudono strade.
+
+### 9.3 Gruppi e consenso
+- **Gruppi:** villaggio anziani, famiglie, sacerdote; abitato eminenti, comuni, sacerdote. Ognuno dice **cosa vuole**, in una riga che nasce dalle tendenze e dalla città ("le comuni chiedono un pozzo nel quartiere basso", "gli eminenti vogliono la strada fino allo scambio"), e cosa pensa di ciò che si posa (Conseguenze e Rapporti di forza come oggi).
+- **Il consenso è una lettura sola** (la legittimità); gli umori dei gruppi stanno nei Rapporti di forza.
+- **Consenso basso rallenta, non distrugge** (D): sotto 35 i cantieri vanno più lenti di metà, arrivano meno famiglie e le case non salgono (già fatto). La crisi vera solo **sotto 20 per trent'anni**, con **due avvisi prima** (a 20 anni e a 10): nel villaggio alcune famiglie se ne vanno (l'emigrazione di un terzo), nell'abitato il governo passa di mano.
+
+### 9.4 Politiche: tre o quattro per epoca, ognuna con un effetto che si vede
+| Epoca | Politiche (P) | Cosa si toglie |
+|---|---|---|
+| Villaggio | **Divisione del raccolto** (in comune / alle famiglie), **Accoglienza degli stranieri** (aperta / chiusa), **Ai segni di pericolo** (andare avanti / raccogliere le case / vegliare) | "Villaggio affollato": quando il villaggio è pieno, le famiglie vanno nei casali (lo decide la zona agricola che disegni); "Sorgenti" diventa un avviso con il rimedio; tutte le opzioni "caso per caso", che fermavano il gioco a ogni presagio |
+| Abitato | le tre di prima, con **Le chiavi del granaio comune** (comuni / eminenti) al posto della divisione del raccolto quando c'è il granaio comune, e **I mercanti** (accoglierli / chiedere un tributo) dalla tappa del bronzo | le decisioni una tantum che diventano politiche o semi (§ 9.5) |
+Ogni politica nella sua area della Gestione mostra la tendenza che muove e l'effetto sulla città.
+
+### 9.5 Conseguenze differite: i semi
+Una scelta di oggi **semina** un ritorno fra 50 e 200 anni. La semina si scrive nella cronaca ("se ne parlerà ancora"), il ritorno cita la scelta ("cent'anni fa si accolsero i forestieri: oggi hanno il loro quartiere"). I ritorni sono avvisi, **senza pausa**; una scelta si chiede solo alle soglie.
+| Seme (quando) | Ritorno (P) |
+|---|---|
+| Capo di guerra a lungo al comando | 100 anni dopo la sua casata chiede il potere: verso pochi, e il governo scivola alla Casa dominante se "chi decide" non è già verso molti |
+| Stranieri accolti (molti) | 80–150 anni dopo nasce il loro quartiere (case raccolte con un nome loro), più aperta e più commercio |
+| Stranieri respinti | 100 anni dopo la valle vi conosce come chiusi: meno mercanti, più segni di pericolo |
+| Luogo sacro o bosco sacro demoliti | la memoria: il sacerdote non dimentica (consenso più basso per un secolo), e il luogo torna nei racconti |
+| Mercanti con il tributo | 80 anni dopo le carovane girano al largo: lo scambio rende meno per mezzo secolo |
+| Chiavi del granaio alle eminenti | 100 anni dopo le eminenti sono più forti: verso pochi, case di livello 4 più facili |
+| Abitato vicino accolto (unione) | 100 anni dopo i suoi clan chiedono un posto nel consiglio: verso molti se si concede, malumore se no (una scelta, perché arriva a una tappa) |
+
+### 9.6 Cosa si toglie e cosa resta
+- **Si toglie:** gli assi nascosti `terra` e `governo`; le politiche "Villaggio affollato" e "Sorgenti"; le opzioni "caso per caso"; le decisioni una tantum fuori dalle soglie (diventano politiche o semi).
+- **Resta:** le soglie con la loro scelta, i gruppi e i Rapporti di forza, il capo di guerra, i mercanti, l'unione (come semi), la disuguaglianza (che si vede nei livelli delle case).
+- **Prove:** proiezioni (`divertimento.py`: pause e attese) e giocatori "umani"; il conto delle pause deve scendere.
+
+### 9.7 Le domande per Fede (con la risposta che Claude propone)
+1. **Le tendenze colorano soltanto** (governo, giudizio, richieste, piccoli effetti), senza bloccare edifici: sì?
+2. **Via "Villaggio affollato", "Sorgenti" e i "caso per caso"**: sì?
+3. **I semi della tabella**, con ritorni senza pausa: sì?
+4. **La crisi solo sotto 20 per trent'anni**, con due avvisi prima: sì?
